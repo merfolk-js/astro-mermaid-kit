@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { remarkMermaid } from './adapters/remark.js';
 import { EXPRESSIVE_CODE_STUB } from './expressive-code.js';
 import type { ExpressiveCodeModulePlugin } from './expressive-code.js';
-import { mermaidGrammar } from './grammar.js';
+import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
 import { mermaidKit } from './integration.js';
 import { isResolvedWording } from './captions.js';
 import type { CaptionWording } from './captions.js';
@@ -162,7 +162,7 @@ describe('detecting the highlighter', () => {
     const { pluginOptions, updateConfig } = await sourceViewFor({});
     expect(pluginOptions?.sourceView).toBe('shiki');
     expect(updateConfig).toHaveBeenCalledWith({
-      markdown: { shikiConfig: { langs: [mermaidGrammar] } },
+      markdown: { shikiConfig: { langs: [mermaidGrammar, mermaidInMarkdown] } },
     });
   });
 });
@@ -172,7 +172,9 @@ describe('langs', () => {
     const { updateConfig } = await setup({ langs: ['mermaid', 'mmd', 'diagram'] });
     expect(updateConfig).toHaveBeenCalledWith({
       markdown: {
-        shikiConfig: { langs: [{ ...mermaidGrammar, aliases: ['mmd', 'diagram'] }] },
+        shikiConfig: {
+          langs: [{ ...mermaidGrammar, aliases: ['mmd', 'diagram'] }, mermaidInMarkdown],
+        },
       },
     });
   });

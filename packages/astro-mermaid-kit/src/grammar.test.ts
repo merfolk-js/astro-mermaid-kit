@@ -2,7 +2,7 @@
 import { createHighlighter } from 'shiki';
 import bundled from 'shiki/langs/mermaid.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { mermaidGrammar } from './grammar.js';
+import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
 
 type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
 
@@ -102,5 +102,50 @@ describe('Mermaid grammar', () => {
     'mindmap\n  root\n    leaf',
   ])('highlights a type the bundled grammar covers exactly as before: %s', (code) => {
     expect(tokens(ours, code)).toEqual(tokens(stock, code));
+  });
+});
+
+describe('Mermaid in a Markdown code block', () => {
+  const EXAMPLE = [
+    'Text.',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    '  A[Write] --> B[Build]',
+    '```',
+    '',
+    '```js',
+    'const a = 1;',
+    '```',
+  ].join('\n');
+  const inMarkdown = async (
+    langs: Parameters<typeof createHighlighter>[0]['langs'],
+    lang: string,
+  ) => {
+    const highlighter = await createHighlighter({ themes: ['github-light'], langs });
+    const lines = highlighter.codeToTokensBase(EXAMPLE, {
+      lang: lang as 'md',
+      theme: 'github-light',
+    });
+    return {
+      diagram: new Set([...lines[3]!, ...lines[4]!].map((token) => token.color)),
+      js: new Set(lines[8]!.map((token) => token.color)),
+    };
+  };
+
+  it('is one colour without the injection', async () => {
+    expect((await inMarkdown(['md', mermaidGrammar], 'md')).diagram.size).toBe(1);
+  });
+
+  it('is highlighted as Mermaid with it, in Markdown and MDX, and other fences are as before', async () => {
+    const plain = await inMarkdown(['md', 'js', mermaidGrammar], 'md');
+    for (const lang of ['md', 'mdx']) {
+      const { diagram, js } = await inMarkdown(
+        [lang, 'js', mermaidGrammar, mermaidInMarkdown],
+        lang,
+      );
+      expect(diagram.size).toBeGreaterThan(1);
+      if (lang === 'md') expect(js).toEqual(plain.js);
+    }
   });
 });

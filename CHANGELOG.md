@@ -5,6 +5,15 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.5.0
+
+### Added
+
+- `mermaidInMarkdown`, exported from `@merfolk-js/astro-mermaid-kit/grammar`: a grammar injection
+  that highlights a `mermaid` fence shown inside a Markdown or MDX code block as Mermaid. Shiki's
+  Markdown grammar left the diagram source in one colour. On a Shiki site the kit registers it
+  itself; an Expressive Code or Starlight site adds it beside `mermaidGrammar` in `shiki.langs`.
+
 ### Mermaid 13
 
 - The kit now needs Mermaid 13 (`mermaid` `^13.0.0`); it no longer runs on Mermaid 12. With

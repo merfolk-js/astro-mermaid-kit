@@ -6,7 +6,7 @@ import { describeFence } from './adapters/shared.js';
 import type { ResolvedAdapterInput } from './adapters/shared.js';
 import { expressiveCodeModule } from './expressive-code.js';
 import { renderFeedImages } from './feed/render.js';
-import { mermaidGrammar } from './grammar.js';
+import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
 import { clientConfig, resolveOptions } from './options.js';
 import type { MermaidKitOptions, ResolvedOptions, SiteEnv } from './options.js';
 import { initState, paletteCssPath, resetManifest } from './state.js';
@@ -136,7 +136,11 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
         });
 
         if (site.highlighter === 'shiki') {
-          updateConfig({ markdown: { shikiConfig: { langs: [grammarFor(resolved.langs)] } } });
+          // The injection after the grammar it includes: a `mermaid` fence shown inside a Markdown
+          // code block is highlighted too.
+          updateConfig({
+            markdown: { shikiConfig: { langs: [grammarFor(resolved.langs), mermaidInMarkdown] } },
+          });
         }
 
         // With either turned off, the site adds it where it wants with <MermaidAssets />.
