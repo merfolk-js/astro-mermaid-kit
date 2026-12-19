@@ -9,7 +9,7 @@ swaps each figure for a PNG or SVG of the diagram, drawn at build time.
 
 Documentation, with every diagram type drawn by the kit: <https://astro.merfolkjs.com>.
 
-> **Status:** 0.4.1. The package stays on 0.x while its options and markup settle,
+> **Status:** 0.5.0. The package stays on 0.x while its options and markup settle,
 > so options may change in a minor release.
 
 ## Install
@@ -466,23 +466,29 @@ a dark rocket that vanishes on a dark page.
 ## Expressive Code
 
 On a site with Expressive Code, including Starlight, the source view is a real `mermaid` code block
-that Expressive Code highlights. Register the kit's grammar in your Expressive Code config. It is
-Shiki's Mermaid grammar plus rules for `timeline` and the diagram types that grammar does not know.
+that Expressive Code highlights. Register the kit's two grammars in your Expressive Code config. `mermaidGrammar`
+is Shiki's Mermaid grammar plus rules for `timeline` and the diagram types that grammar does not
+know. `mermaidInMarkdown` highlights a `mermaid` fence shown inside a Markdown or MDX code block,
+which Shiki's Markdown grammar leaves in one colour.
 
 ```ts
 import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
-import { mermaidGrammar } from '@merfolk-js/astro-mermaid-kit/grammar';
+import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/astro-mermaid-kit/grammar';
 
 export default defineConfig({
-  integrations: [mermaidKit(), expressiveCode({ shiki: { langs: [mermaidGrammar] } })],
+  integrations: [
+    mermaidKit(),
+    expressiveCode({ shiki: { langs: [mermaidGrammar, mermaidInMarkdown] } }),
+  ],
 });
 ```
 
-On Starlight, the same setting goes in `starlight({ expressiveCode: { shiki: { langs: [mermaidGrammar] } } })`.
+On Starlight, the same setting goes in
+`starlight({ expressiveCode: { shiki: { langs: [mermaidGrammar, mermaidInMarkdown] } } })`.
 
-On a Shiki site the kit adds the grammar to `markdown.shikiConfig.langs` itself.
+On a Shiki site the kit adds both to `markdown.shikiConfig.langs` itself.
 
 ## `<MermaidDiagram>`
 

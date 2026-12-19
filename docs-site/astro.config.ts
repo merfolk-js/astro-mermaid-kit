@@ -4,7 +4,7 @@ import type { RehypePlugin } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
-import { mermaidGrammar } from '@merfolk-js/astro-mermaid-kit/grammar';
+import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/astro-mermaid-kit/grammar';
 import { getIcons } from '@iconify/utils';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import { rehypeExternalLinks } from './src/rehype-external-links';
@@ -124,7 +124,7 @@ export default defineConfig({
           href: 'https://github.com/merfolk-js/astro-mermaid-kit',
         },
       ],
-      expressiveCode: { shiki: { langs: [mermaidGrammar] } },
+      expressiveCode: { shiki: { langs: [mermaidGrammar, mermaidInMarkdown] } },
       sidebar: [
         {
           label: 'Guide',

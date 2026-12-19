@@ -90,3 +90,46 @@ export const mermaidGrammar: LanguageRegistration = {
     },
   },
 };
+
+const FENCE = 'punctuation.definition.markdown';
+
+/**
+ * A grammar injection: a `mermaid` fence shown inside a Markdown or MDX code block is highlighted
+ * as Mermaid. Shiki's Markdown grammar highlights nested fences only for the languages it lists,
+ * and Mermaid is not one of them, so without this the diagram source in an example comes out in
+ * one colour. Register it after `mermaidGrammar`, which it includes. The kit does so itself on a
+ * Shiki site; an Expressive Code site names both in its own `shiki.langs`.
+ */
+export const mermaidInMarkdown: LanguageRegistration = {
+  name: 'mermaid-in-markdown',
+  scopeName: 'markdown.mermaid-fence.injection',
+  injectTo: ['text.html.markdown', 'source.mdx'],
+  // `L:` puts the rule ahead of Markdown's own plain fenced block.
+  injectionSelector: 'L:text.html.markdown, L:source.mdx',
+  embeddedLangs: ['mermaid'],
+  repository: {},
+  patterns: [
+    {
+      name: 'markup.fenced_code.block.markdown',
+      // An opening fence of backticks or tildes with the `mermaid` language, to the closing
+      // fence of the same kind and at least the same length.
+      begin: '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(mermaid)(\\s+[^`~]*)?$)',
+      beginCaptures: {
+        3: { name: FENCE },
+        4: { name: 'fenced_code.block.language.markdown' },
+        5: { name: 'fenced_code.block.language.attributes.markdown' },
+      },
+      end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
+      endCaptures: { 3: { name: FENCE } },
+      patterns: [
+        {
+          begin: '(^|\\G)(\\s*)(.*)',
+          while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
+          contentName: 'meta.embedded.block.mermaid',
+          // The scope name of the Mermaid grammar above.
+          patterns: [{ include: grammar.scopeName }],
+        },
+      ],
+    },
+  ],
+};
