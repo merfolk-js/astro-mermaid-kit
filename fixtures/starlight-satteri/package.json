@@ -11,6 +11,6 @@
     "@mermaid-lint/core": "^0.76.0",
     "astro": "7.5.1",
     "@merfolk-js/astro-mermaid-kit": "workspace:*",
-    "mermaid": "^12.4.1"
+    "mermaid": "^13.0.0"
   }
 }
