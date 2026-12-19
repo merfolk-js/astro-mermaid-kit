@@ -103,13 +103,14 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
 
         // astro dev: Astro keeps packages that ship .astro files, the kit among them, out of
         // Vite's dependency optimiser. The runtime <MermaidAssets> loads starts inside the kit,
-        // so nothing would pre-bundle Mermaid, and its CommonJS dependencies (dayjs) would reach
-        // the browser unbundled and fail. Name the runtime and what it loads:
+        // so nothing would pre-bundle Mermaid or the CommonJS code its ELK package loads (elkjs),
+        // which would reach the browser unbundled and fail. Name the runtime and what it loads:
         // - the client entry, so the injected script's import is optimised at startup, not
         //   discovered on the first page load (which costs a reload);
-        // - `mermaid` from the site's root, where its peer dependency is installed;
-        // - mermaid-lightbox through the kit, whose dependency it is: under pnpm the site
-        //   cannot resolve it directly.
+        // - the kit's dev-deps module, which imports Mermaid and its icons and ELK packages.
+        //   They are not named themselves: see src/client/dev-deps.ts for why;
+        // - mermaid-lightbox through the kit, whose dependency it is: under pnpm the site cannot
+        //   resolve it directly.
         // A build ignores optimizeDeps.
         // <MermaidDiagram> gets Expressive Code's <Code> from this plugin, which names the
         // package only on a site that runs Expressive Code (see astro:config:done).
@@ -127,7 +128,7 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
             optimizeDeps: {
               include: [
                 '@merfolk-js/astro-mermaid-kit/client',
-                'mermaid',
+                '@merfolk-js/astro-mermaid-kit/client/dev-deps',
                 '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
               ],
             },

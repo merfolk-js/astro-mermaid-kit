@@ -14,7 +14,8 @@ a dialog; and a button that shows the highlighted source.
 ## Requirements
 
 - Astro 7 (`astro` `^7.0.0`)
-- Mermaid 12 (`mermaid` `^12.4.0`), installed by the site
+- Mermaid 13 (`mermaid` `^13.0.0`), installed by the site. Releases up to 0.4.1 need Mermaid 12
+  (`^12.4.0`).
 - Node 22.12 or later
 
 ## Install
@@ -85,10 +86,13 @@ On a Shiki site the kit adds the grammar to `markdown.shikiConfig.langs` itself.
 
 ## Diagram types
 
-Mermaid itself draws the diagrams, so the kit handles the types Mermaid 12 draws. ZenUML is the
-exception: it needs Mermaid's separate ZenUML plugin, which the kit does not load. The
-[Gallery](../gallery/) shows one diagram of each other type; `graph` is left out as an alias of
-`flowchart`.
+Mermaid itself draws the diagrams, so the kit handles the types Mermaid 13 draws, ZenUML among
+them. The [Gallery](../gallery/) shows one diagram of most types; `graph` is left out as an alias
+of `flowchart`.
+
+Mermaid 13 draws labels as SVG text. Line breaks, bold and italic work in a label; other HTML
+is shown as written, and `$$…$$` math is not typeset, because the kit does not load Mermaid's HTML
+labels and math extensions.
 
 ## Next
 

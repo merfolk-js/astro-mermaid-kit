@@ -113,6 +113,6 @@ describe.each(FIXTURES)('the figure on $name', (fixture) => {
   it('loads the browser runtime with its config inlined', () => {
     const scripts = pageScripts(fixture, parse(page(fixture, 'flowchart')));
     expect(scripts).toContain("html[data-theme='dark']");
-    expect(scripts).toContain('dagre');
+    expect(scripts).toContain('wrappingWidth');
   });
 });

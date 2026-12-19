@@ -153,11 +153,11 @@ describe('feedHtml', () => {
 
   it('image and link: a site caption table names the diagram', async () => {
     init({
-      captions: { types: { kanban: { label: 'task board' }, wardley: { label: 'Wardley map' } } },
+      captions: { types: { kanban: { label: 'task board' }, roadmap: { label: 'Roadmap chart' } } },
     });
     for (const [source, alt] of [
       ['kanban\n  todo', 'A task board'],
-      ['wardley-beta\n  x', 'A Wardley map'],
+      ['roadmap-beta\n  x', 'A Roadmap chart'],
     ]) {
       expect(await feedHtml(figureHtml(source), { url: URL_ })).toBe(imageP(alt, source));
       expect(await feedHtml(figureHtml(source), { url: URL_, mode: 'link' })).toBe(

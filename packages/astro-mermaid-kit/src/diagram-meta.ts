@@ -63,6 +63,25 @@ const DIAGRAM_TYPES: Record<string, DiagramType> = {
   architecture: { label: 'architecture diagram', slug: 'architecture', after: ' diagram' },
   radar: { label: 'radar chart', slug: 'radar', after: ' chart' },
   treemap: { label: 'treemap', slug: 'treemap' },
+  agentflow: { label: 'agent flow diagram', slug: 'agentflow', after: ' diagram' },
+  cynefin: { label: 'Cynefin diagram', slug: 'cynefin', after: ' diagram' },
+  eventmodeling: { label: 'event modeling diagram', slug: 'eventmodeling', after: ' diagram' },
+  ishikawa: { label: 'Ishikawa diagram', slug: 'ishikawa', after: ' diagram' },
+  json: { label: 'JSON diagram', slug: 'json', after: ' diagram' },
+  // Drawn by the same diagram as `json`, and documented on its page.
+  yaml: { label: 'YAML diagram', slug: 'json', after: ' diagram' },
+  // Also `railroad-ebnf`, `railroad-abnf` and `railroad-peg`: the key is the part before the `-`.
+  railroad: { label: 'railroad diagram', slug: 'railroad', after: ' diagram' },
+  treeview: { label: 'tree view', slug: 'treeView', after: ' diagram' },
+  usecase: {
+    label: 'use case diagram',
+    slug: 'usecase',
+    after: ' diagram',
+    article: 'A',
+    labelArticle: 'A',
+  },
+  venn: { label: 'Venn diagram', slug: 'venn', after: ' diagram' },
+  wardley: { label: 'Wardley map', slug: 'wardley', after: ' map' },
 };
 
 /** "An" before a vowel, else "A". */

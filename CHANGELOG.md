@@ -5,6 +5,42 @@ release may change options or markup.
 
 ## Unreleased
 
+### Mermaid 13
+
+- The kit now needs Mermaid 13 (`mermaid` `^13.0.0`); it no longer runs on Mermaid 12. With
+  `validate`, it needs `@mermaid-lint/core` 0.79.0 or later, the first release that checks diagrams
+  with Mermaid 13.
+- The kit no longer pins `layout: 'dagre'`, `look: 'classic'`, `themeCSS` or
+  `flowchart.subGraphTitleMargin.bottom`. Mermaid 13 removed `themeCSS` and `look` and warned about
+  each on every render; it ignores the bottom margin; and a pinned `layout` overrode the layouts
+  architecture and mindmap diagrams choose for themselves. Mermaid 13's default layout is its own
+  `layered` engine, not ELK, so ELK stays opt-in without a pin. The kit's stylesheet now sets
+  label weight to 500, which `themeCSS` did before.
+- Mermaid 13 draws diagrams anew: labels are SVG text, not HTML in a `foreignObject`, edge labels
+  sit on a bordered tag, and node sizes and positions differ. Line breaks, bold and italic still
+  work in a label; other HTML is shown as written and `$$…$$` math is not typeset, as the kit does
+  not load Mermaid's HTML labels and math extensions. ZenUML diagrams now draw.
+- Icon packs and the ELK layout are extensions in Mermaid 13. The kit depends on
+  `@mermaid-js/plugin-icons` and `@mermaid-js/layout-elk` and registers them itself, so `iconPacks`
+  and `layout: 'elk'` work as before with nothing to install. The icons extension is loaded only on
+  a site with icon packs, and ELK only on a page with a diagram that asks for it.
+- In `astro dev`, Vite pre-bundles Mermaid and the two extensions through a new module of the kit,
+  `@merfolk-js/astro-mermaid-kit/client/dev-deps`, not as `mermaid` itself. With Mermaid 13 named
+  directly, a diagram type first drawn after Vite had found another dependency failed to load
+  (504 Outdated Optimize Dep) until the dev server restarted.
+- A Gantt chart is still drawn as wide as its container. Mermaid 13 no longer measures the
+  container and draws the chart 1200 px wide, which a narrower column scaled down, text included;
+  the kit now sets `gantt.useWidth` to the content width of the page's first Gantt chart. A site's
+  own `gantt.useWidth` in `mermaidConfig` wins.
+- A kanban column's title keeps the cluster-title style (small bold capitals in the palette's
+  `clusterTitle` colour), which Mermaid 13's new markup had dropped.
+- Feed images get new file names, because the name covers the Mermaid config. Images from an
+  earlier build are not reused.
+- Captions and the Enlarge button name eleven more diagram keywords: `agentflow`, `cynefin`,
+  `eventmodeling`, `ishikawa`, `json`, `yaml`, `railroad`, `treeview`, `usecase`, `venn` and
+  `wardley`. A site that added one of these under `captions.types` now rewords a built-in type:
+  the fields it gives still win, and the ones it leaves out come from the kit's entry.
+
 ### Docs
 
 - The documentation site is live at <https://astro.merfolkjs.com>, with the merfolk-js logo and

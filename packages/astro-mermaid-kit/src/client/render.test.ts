@@ -2,12 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mermaidInitConfig, resolveOptions } from '../options.js';
 import type { ClientConfig } from './index.js';
-import { createRenderer, currentMode } from './render.js';
+import { createRenderer, currentMode, withGanttWidth } from './render.js';
 
 const mermaidApi = vi.hoisted(() => ({
   initialize: vi.fn(),
   run: vi.fn(),
   registerIconPacks: vi.fn(),
+  registerPlugins: vi.fn(async () => {}),
+  registerLayoutLoaders: vi.fn(),
 }));
 vi.mock('mermaid', () => ({ default: mermaidApi }));
 
@@ -33,6 +35,45 @@ afterEach(() => {
   document.documentElement.className = '';
   document.body.replaceChildren();
   vi.clearAllMocks();
+});
+
+describe('withGanttWidth', () => {
+  const GANTT = 'gantt\n  title Plan\n  section One\n  Task :a, 2026-01-01, 7d';
+  function pre(clientWidth: number, padding = '0px'): HTMLElement {
+    const el = document.createElement('pre');
+    el.style.paddingLeft = padding;
+    el.style.paddingRight = padding;
+    Object.defineProperty(el, 'clientWidth', { value: clientWidth });
+    document.body.append(el);
+    return el;
+  }
+
+  it("gives a Gantt chart the content width of the page's first one", () => {
+    const base = { theme: 'base', gantt: { barHeight: 20 } };
+    const out = withGanttWidth(base, [pre(900), pre(640, '8px')], ['graph TD', GANTT]);
+    expect(out).toEqual({ theme: 'base', gantt: { barHeight: 20, useWidth: 624 } });
+    expect(base).toEqual({ theme: 'base', gantt: { barHeight: 20 } });
+  });
+
+  it('finds a Gantt chart behind front matter', () => {
+    const out = withGanttWidth({}, [pre(500)], [`---\ntitle: Plan\n---\n${GANTT}`]);
+    expect(out).toEqual({ gantt: { useWidth: 500 } });
+  });
+
+  it('leaves the config alone on a page without a Gantt chart', () => {
+    const base = { theme: 'base' };
+    expect(withGanttWidth(base, [pre(500)], ['graph TD\n  gantt --> b'])).toBe(base);
+  });
+
+  it("keeps the site's own gantt.useWidth", () => {
+    const base = { gantt: { useWidth: 1000 } };
+    expect(withGanttWidth(base, [pre(500)], [GANTT])).toBe(base);
+  });
+
+  it('leaves the config alone when the chart has no width yet', () => {
+    const base = { theme: 'base' };
+    expect(withGanttWidth(base, [pre(0)], [GANTT])).toBe(base);
+  });
 });
 
 describe('currentMode', () => {
@@ -219,19 +260,16 @@ describe('rendering with the kit init config', () => {
     expect(mermaidApi.initialize).toHaveBeenNthCalledWith(2, real.dark);
   });
 
-  it('pins the Mermaid 11 layout, look and label sizing and leaves room below subgraph titles', async () => {
+  it('pins the base theme and the Mermaid 11 label sizing and leaves room above subgraph titles', async () => {
     await createRenderer(real).render('light');
     expect(mermaidApi.initialize).toHaveBeenLastCalledWith(
       expect.objectContaining({
         startOnLoad: false,
-        layout: 'dagre',
-        look: 'classic',
         theme: 'base',
-        themeCSS: expect.stringContaining('font-weight: 500'),
         flowchart: expect.objectContaining({
           wrappingWidth: 200,
           minNodeWidth: 0,
-          subGraphTitleMargin: expect.objectContaining({ bottom: 16 }),
+          subGraphTitleMargin: expect.objectContaining({ top: 4 }),
         }),
       }),
     );
@@ -248,16 +286,26 @@ describe('icon packs', () => {
     document.body.replaceChildren();
     await createRenderer(withPacks).render('light');
     expect(mermaidApi.registerIconPacks).not.toHaveBeenCalled();
+    expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
   });
 
-  it('registers the packs before the first run, and once for every later render', async () => {
+  it("does not load Mermaid's icons extension on a site without packs", async () => {
+    await createRenderer(config).render('light');
+    expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
+  });
+
+  it('registers the icons extension, then the packs, before the first run, and once for every later render', async () => {
     const order: string[] = [];
+    mermaidApi.registerPlugins.mockImplementation(async () => void order.push('extension'));
     mermaidApi.registerIconPacks.mockImplementation(() => order.push('register'));
     mermaidApi.initialize.mockImplementation(() => order.push('initialize'));
     const renderer = createRenderer(withPacks);
     await renderer.render('light');
     await renderer.render('dark');
-    expect(order).toEqual(['register', 'initialize', 'initialize']);
+    expect(order).toEqual(['extension', 'register', 'initialize', 'initialize']);
+    expect(mermaidApi.registerPlugins).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'icons' }),
+    ]);
     expect(mermaidApi.registerIconPacks).toHaveBeenCalledWith([
       { name: 'kit', icons: { prefix: 'kit', icons: { box: { body: '<rect/>' } } } },
     ]);

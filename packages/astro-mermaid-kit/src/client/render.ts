@@ -3,6 +3,7 @@
 // mode.
 import { registerIconPacks } from './icons.js';
 import type { ClientConfig } from './index.js';
+import { registerLayouts } from './layouts.js';
 
 export type Mode = 'light' | 'dark';
 
@@ -21,6 +22,31 @@ export interface Renderer {
    * neither rendered nor being rendered.
    */
   refresh(mode: Mode): Promise<void>;
+}
+
+/**
+ * Mermaid 12 drew a Gantt chart as wide as its container. Mermaid 13 measures no element in
+ * `run()` and draws the chart 1200 px wide, which a narrower column then scales down, text
+ * included. So a page with a Gantt chart gets `gantt.useWidth`: the content width of its first
+ * one. The site's own `gantt.useWidth` wins, and a chart with no width yet (hidden) changes
+ * nothing.
+ */
+export function withGanttWidth(
+  base: Record<string, unknown>,
+  nodes: readonly HTMLElement[],
+  sources: readonly string[],
+): Record<string, unknown> {
+  const gantt = (base.gantt ?? {}) as Record<string, unknown>;
+  if (gantt.useWidth !== undefined) return base;
+  const first = nodes.find((_, i) => /^\s*gantt\s*$/m.test(sources[i] ?? ''));
+  if (!first) return base;
+  const style = getComputedStyle(first);
+  const width = Math.floor(
+    first.clientWidth -
+      (parseFloat(style.paddingLeft) || 0) -
+      (parseFloat(style.paddingRight) || 0),
+  );
+  return width > 0 ? { ...base, gantt: { ...gantt, useWidth: width } } : base;
 }
 
 /**
@@ -57,12 +83,14 @@ export function createRenderer(
       try {
         // Loaded on demand so pages without diagrams never download the library.
         const { default: mermaid } = await import('mermaid');
-        // Before the first run, so the first drawing already has its icons.
-        registerIconPacks(mermaid, config.iconPacks);
+        // Before the first run, so the first drawing already has its icons and its layout.
+        await Promise.all([registerIconPacks(mermaid, config.iconPacks), registerLayouts(mermaid)]);
         mermaid.initialize(
-          (mode === 'dark' ? config.dark : config.light) as Parameters<
-            typeof mermaid.initialize
-          >[0],
+          withGanttWidth(
+            mode === 'dark' ? config.dark : config.light,
+            nodes,
+            sources,
+          ) as Parameters<typeof mermaid.initialize>[0],
         );
         // `suppressErrors` keeps one bad diagram from stopping the ones after it. A
         // diagram that fails keeps its source text, and the next render retries it.

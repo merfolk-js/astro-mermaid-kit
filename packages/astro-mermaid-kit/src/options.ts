@@ -198,11 +198,6 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedO
   };
 }
 
-// Medium-weight labels: the regular weight reads thin at diagram sizes, especially light on
-// dark. Set here, in the CSS Mermaid scopes to each SVG, because Mermaid measures labels
-// before the SVG reaches the page. Mermaid 12 parses this as a stylesheet, so it needs
-// selectors; it scopes them to the diagram. <b>/<strong> labels stay bold.
-const THEME_CSS = 'text, tspan, span, p { font-weight: 500; }';
 const FONT_FAMILY =
   'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
@@ -231,29 +226,28 @@ function deepMerge(
 /** The object passed to `mermaid.initialize()` for one colour mode. */
 export function mermaidInitConfig(o: ResolvedOptions, mode: Mode): Record<string, unknown> {
   const pinned: Record<string, unknown> = {
+    // Mermaid 13's default from npm as well. Stated, so only the kit's own `run()` draws.
     startOnLoad: false,
-    // Without this, Mermaid draws a "Syntax error" picture in place of a diagram that
+    // Without this, `run()` draws a "Syntax error" picture in place of a diagram that
     // fails, and the reader never sees its source.
     suppressErrorRendering: true,
-    // Mermaid 12 made ELK and the `neo` look the defaults. Pin the Mermaid 11 layout and
-    // look, for two reasons. ELK is a separate chunk of about 1.5 MB (460 kB gzipped, against
-    // 47 kB for dagre) that every page with a flowchart would otherwise download; and the
-    // palettes were tuned on dagre layouts. ELK stays opt-in: a site opts in with `mermaidConfig: { layout: 'elk' }`, and one
-    // diagram with its frontmatter config; tests/build-output/elk.test.ts and
-    // tests/e2e/elk.spec.ts cover both.
-    layout: 'dagre',
-    look: 'classic',
-    // Mermaid 12 also wraps flowchart labels at 120px (was 200px) and widens every node to
-    // at least 120px. Keep the Mermaid 11 sizing. The subgraph title margin is layout
-    // space, so it has to come from Mermaid rather than CSS.
+    // No `layout` and no `look`: Mermaid 13's default layout is its built-in `layered` engine
+    // (Mermaid 12 defaulted to ELK, which the kit pinned away), and `look` is gone, its classic
+    // geometry now part of the `base` theme. Pinning `layout` would also override the engines
+    // architecture and mindmap diagrams pick for themselves. ELK stays opt-in: a site opts in
+    // with `mermaidConfig: { layout: 'elk' }`, and one diagram with its frontmatter config;
+    // tests/build-output/elk.test.ts and tests/e2e/elk.spec.ts cover both.
+    //
+    // Mermaid 12 and 13 wrap flowchart labels at 120px (Mermaid 11: 200px) and widen every
+    // node to at least 120px. Keep the Mermaid 11 sizing. The subgraph title margin is layout
+    // space, so it has to come from Mermaid rather than CSS; Mermaid reads only `top`.
     flowchart: {
       wrappingWidth: 200,
       minNodeWidth: 0,
-      subGraphTitleMargin: { top: 4, bottom: 16 },
+      subGraphTitleMargin: { top: 4 },
     },
     theme: 'base',
     fontFamily: FONT_FAMILY,
-    themeCSS: THEME_CSS,
     themeVariables: themeVariables(o.palette[mode], mode),
   };
   return deepMerge(pinned, o.mermaidConfig);

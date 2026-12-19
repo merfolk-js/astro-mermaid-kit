@@ -168,29 +168,37 @@ describe('mermaidInitConfig', () => {
   // The starter's strings (src/scripts/mermaid/theme.ts).
   const FONT_FAMILY =
     'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const THEME_CSS = 'text, tspan, span, p { font-weight: 500; }';
 
-  it('pins the Mermaid 11 look and the starter strings', () => {
+  it('pins the base theme, the Mermaid 11 label sizing and the starter font', () => {
     const resolved = resolveOptions({}, plain);
     const config = mermaidInitConfig(resolved, 'light');
     expect(config).toMatchObject({
-      layout: 'dagre',
-      look: 'classic',
       theme: 'base',
       startOnLoad: false,
       flowchart: {
         wrappingWidth: 200,
         minNodeWidth: 0,
-        subGraphTitleMargin: { top: 4, bottom: 16 },
+        subGraphTitleMargin: { top: 4 },
       },
-      themeCSS: THEME_CSS,
       fontFamily: FONT_FAMILY,
     });
     expect(config.flowchart).toEqual({
       wrappingWidth: 200,
       minNodeWidth: 0,
-      subGraphTitleMargin: { top: 4, bottom: 16 },
+      subGraphTitleMargin: { top: 4 },
     });
+  });
+
+  it('sets no key Mermaid 13 removed or ignores, and leaves the layout to Mermaid', () => {
+    const resolved = resolveOptions({}, plain);
+    for (const mode of ['light', 'dark'] as const) {
+      const config = mermaidInitConfig(resolved, mode);
+      // `themeCSS` and `look` each give a warning on every render. A pinned `layout` would
+      // override the engines architecture and mindmap diagrams choose for themselves.
+      expect(config).not.toHaveProperty('themeCSS');
+      expect(config).not.toHaveProperty('look');
+      expect(config).not.toHaveProperty('layout');
+    }
   });
 
   it("turns off Mermaid's error picture, so a diagram that fails can show its source", () => {
@@ -225,7 +233,7 @@ describe('mermaidInitConfig', () => {
     expect(after.flowchart).toEqual({
       wrappingWidth: 300,
       minNodeWidth: 0,
-      subGraphTitleMargin: { top: 4, bottom: 16 },
+      subGraphTitleMargin: { top: 4 },
     });
     expect(after.themeVariables).toEqual({
       ...(before.themeVariables as object),

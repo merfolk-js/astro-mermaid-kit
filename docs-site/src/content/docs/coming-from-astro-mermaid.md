@@ -31,11 +31,11 @@ export default defineConfig({
   Other `loader` functions have no equivalent: the kit sends packs to the browser as data, and
   refuses a function when the config loads. See [`iconPacks`](../options/#iconpacks).
 - The ELK layout: `astro-mermaid` turns it on when you install `@mermaid-js/layout-elk`. Here
-  nothing is installed, as Mermaid 12 ships ELK, and it is off by default: the kit pins `dagre`,
-  so no page downloads the ELK chunk (about 1.5 MB) unless you ask. Set
-  `mermaidConfig: { layout: 'elk' }` for the whole site, or ask for it in one diagram's
-  frontmatter and leave the rest on `dagre`. Remove `@mermaid-js/layout-elk` from your
-  dependencies. See [The ELK layout](../options/#the-elk-layout) for the cost and the reasoning.
+  the kit installs that package itself, and ELK is off by default, so no page downloads the ELK
+  chunk (about 1.5 MB) unless you ask. Set `mermaidConfig: { layout: 'elk' }` for the whole
+  site, or ask for it in one diagram's frontmatter and leave the rest on Mermaid's own layout.
+  Remove `@mermaid-js/layout-elk` from your dependencies. See [The ELK layout](../options/#the-elk-layout) for the
+  cost and the reasoning.
 - `enableLog`: no equivalent. The kit logs only errors.
 
 See [Options](../options/) for every setting and [Palettes](../palettes/) for colours.

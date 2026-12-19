@@ -6,8 +6,12 @@ import { diagramImagePath } from './image-path.js';
 const env = { highlighter: 'shiki', starlight: false } as const;
 const resolve = (user: MermaidKitOptions = {}) => resolveOptions(user, env);
 const SOURCE = 'flowchart LR\n  A --> B';
-/** What 0.1.0 named the default PNG of `SOURCE`. */
-const PINNED_PNG = '_mermaid/bb76e9c0fd7531f2.png';
+/**
+ * The name of the default PNG of `SOURCE`. From 0.1.0 until the move to Mermaid 13 it was
+ * `_mermaid/bb76e9c0fd7531f2.png`: the pinned Mermaid config, which the name covers, lost the
+ * keys Mermaid 13 removed, and Mermaid 13 draws every picture anew anyway.
+ */
+const PINNED_PNG = '_mermaid/7fc4ff4f0d2d282e.png';
 
 describe('diagramImagePath', () => {
   it('names the image _mermaid/<16 hex>.<format>, with no leading slash', () => {
@@ -66,7 +70,7 @@ describe('diagramImagePath', () => {
     }
   });
 
-  it('keeps the file names 0.1.0 gave', () => {
+  it('keeps the file names it gave before', () => {
     // Fixed values: a change here renames every feed image on every site.
     expect(diagramImagePath(SOURCE, resolve(), 'png')).toBe(PINNED_PNG);
     expect(diagramImagePath(SOURCE, resolve({ feed: { onUnavailable: 'error' } }), 'png')).toBe(
