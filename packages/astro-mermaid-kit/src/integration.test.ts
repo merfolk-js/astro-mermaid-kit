@@ -375,10 +375,12 @@ describe("Vite's dependency optimiser in astro dev", () => {
     );
   };
 
-  it('pre-bundles the client, Mermaid and the lightbox', async () => {
+  it('pre-bundles the client, the lightbox, and Mermaid with its extensions through dev-deps', async () => {
+    // Mermaid is not named itself: as an optimiser entry it keeps stale diagram chunks after
+    // Vite bundles again (see src/client/dev-deps.ts).
     expect(await includes()).toEqual([
       '@merfolk-js/astro-mermaid-kit/client',
-      'mermaid',
+      '@merfolk-js/astro-mermaid-kit/client/dev-deps',
       '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
     ]);
   });

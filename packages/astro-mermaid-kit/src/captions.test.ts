@@ -86,12 +86,12 @@ describe('resolveCaptions', () => {
 
   it('adds a new type, keyed as the built-in table keys keywords', () => {
     const { types } = resolveCaptions({
-      types: { 'Wardley-Beta': { label: 'Wardley map', after: ' map' } },
+      types: { 'Roadmap-Beta': { label: 'Roadmap chart', after: ' chart' } },
     }).captionWording;
-    expect(types.wardley).toEqual({
-      label: 'Wardley map',
+    expect(types.roadmap).toEqual({
+      label: 'Roadmap chart',
       labelArticle: 'A',
-      after: ' map',
+      after: ' chart',
       docUrl: 'https://mermaid.js.org/intro/syntax-reference.html',
     });
   });
@@ -115,7 +115,7 @@ describe('resolveCaptions', () => {
   });
 
   it('survives a JSON round trip, as it does in the build-state file', () => {
-    const { captionWording } = resolveCaptions({ types: { wardley: { label: 'Wardley map' } } });
+    const { captionWording } = resolveCaptions({ types: { roadmap: { label: 'Roadmap chart' } } });
     expect(JSON.parse(JSON.stringify(captionWording))).toEqual(captionWording);
   });
 
@@ -135,8 +135,8 @@ describe('resolveCaptions', () => {
     ],
     [
       'a new type with no label',
-      { types: { wardley: { after: ' map' } } },
-      'astro-mermaid-kit: captions.types.wardley.label is required: "wardley" is not a built-in diagram type, so it is a new one',
+      { types: { roadmap: { after: ' chart' } } },
+      'astro-mermaid-kit: captions.types.roadmap.label is required: "roadmap" is not a built-in diagram type, so it is a new one',
     ],
     [
       'an empty label',
@@ -222,7 +222,7 @@ describe('diagramMeta and spokenText with a site table', () => {
         after: '',
         docUrl: 'https://example.test/kanban',
       },
-      wardley: { label: 'Wardley map', after: ' map', article: 'A' },
+      roadmap: { label: 'Roadmap chart', after: ' chart', article: 'A' },
     },
   }).captionWording;
 
@@ -240,14 +240,18 @@ describe('diagramMeta and spokenText with a site table', () => {
   });
 
   it('names a new type', () => {
-    const meta = diagramMeta('wardley-beta\n  x', types);
-    expect(meta).toMatchObject({ label: 'Wardley map', keyword: 'wardley-beta', after: ' map' });
-    expect(spokenText(meta)).toBe('A Wardley map');
+    const meta = diagramMeta('roadmap-beta\n  x', types);
+    expect(meta).toMatchObject({
+      label: 'Roadmap chart',
+      keyword: 'roadmap-beta',
+      after: ' chart',
+    });
+    expect(spokenText(meta)).toBe('A Roadmap chart');
   });
 
   it('without a table, uses the built-in one', () => {
     expect(diagramMeta('kanban\n  todo').label).toBe('kanban board');
-    expect(diagramMeta('wardley\n  x').label).toBe('diagram');
+    expect(diagramMeta('roadmap\n  x').label).toBe('diagram');
   });
 });
 

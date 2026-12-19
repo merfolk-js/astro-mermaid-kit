@@ -126,28 +126,24 @@ stylesheet reads both, so a site can restyle them:
 }
 ```
 
-The kit pins these Mermaid settings, because Mermaid 12 changed them and the palettes were tuned
-for the old ones: `layout: 'dagre'`, `look: 'classic'`,
-`flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargin: { top: 4, bottom: 16 } }`,
-`theme: 'base'`, a system sans-serif font stack, and `themeCSS` that sets label weight to 500. It
-also pins `startOnLoad: false` and `suppressErrorRendering: true`. `mermaidConfig` can override any
-of them; `mermaidConfig.themeVariables` is merged over the palette's. Mermaid 12's default layout
-is ELK, a much larger download: see [The ELK layout](#the-elk-layout).
+The kit pins these Mermaid settings, which keep the label sizing and the theme the palettes were
+tuned for: `flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargin: { top: 4 } }`,
+`theme: 'base'` and a system sans-serif font stack. It also pins `startOnLoad: false` and
+`suppressErrorRendering: true`. `mermaidConfig` can override any of them;
+`mermaidConfig.themeVariables` is merged over the palette's. The kit's stylesheet sets label
+weight to 500. The kit names no `layout`: Mermaid 13 picks the layout for each diagram type, and
+ELK, a much larger download, stays opt-in: see [The ELK layout](#the-elk-layout).
 
 ### The ELK layout
 
 ELK is supported as an opt-in, for a site or for one diagram. It can untangle a large or dense
-flowchart that dagre draws with crossing edges.
+flowchart that Mermaid's own layout draws with crossing edges.
 
-**Why the kit pins `dagre`.** Mermaid 12 made ELK its own default layout. ELK is a separate chunk
-of about 1.5 MB, 460 kB gzipped, against 47 kB for dagre, so with Mermaid's default every page
-with a flowchart would download it. The pin is what keeps that chunk off pages that do not need
-it. The second reason is the palettes: their colours were tuned on dagre layouts.
-
-**Where this is going.** ELK stays opt-in and the default stays `dagre`. The download is paid per
-page, and only where a diagram is drawn with ELK, so a site can use it for the one diagram that
-needs it and pay nothing elsewhere. Nothing is installed to turn it on: Mermaid 12 ships ELK and
-loads it on demand.
+**Why it is opt-in.** ELK is a separate chunk of about 1.5 MB, 440 kB gzipped, against 80 kB for
+the `layered` layout Mermaid 13 uses for a flowchart by default. The download is paid per page, and
+only where a diagram is drawn with ELK, so a site can use it for the one diagram that needs it and
+pay nothing elsewhere. Nothing is installed to turn it on: the kit depends on
+`@mermaid-js/layout-elk` and registers it with Mermaid, which loads ELK on demand.
 
 For every diagram on the site:
 
@@ -155,7 +151,7 @@ For every diagram on the site:
 mermaidKit({ mermaidConfig: { layout: 'elk' } });
 ```
 
-For one diagram, in its own frontmatter, on a site that keeps `dagre`:
+For one diagram, in its own frontmatter, on a site that keeps Mermaid's own layout:
 
 ````md
 ```mermaid
@@ -168,16 +164,15 @@ flowchart LR
 ```
 ````
 
-- **What it costs.** ELK is a separate chunk of about 1.5 MB, 460 kB gzipped (Mermaid 12.4). A
+- **What it costs.** ELK is a separate chunk of about 1.5 MB, 440 kB gzipped (Mermaid 13.0). A
   page downloads it only when one of its diagrams is drawn with ELK. With the site-wide setting
   that is every page with a flowchart or another diagram type Mermaid lays out with it; a page
-  with only a sequence diagram, say, does not. Pages without it keep loading the 47 kB dagre
-  chunk.
+  with only a sequence diagram, say, does not.
 - **What stays the same.** The palette, the fonts and the kit's other pinned settings apply to an
   ELK diagram as to any other, in both colour modes, and [feed images](#feeds) are drawn with
   the layout the page uses.
-- **What changes.** Node positions and edge routes. The palettes' colours were tuned on dagre
-  layouts, so check a few of your diagrams in both modes.
+- **What changes.** Node positions and edge routes, so check a few of your diagrams in both
+  modes.
 
 A diagram that fails to draw in the browser keeps its source visible, and the console logs an error
 starting with `[astro-mermaid-kit]`. The other diagrams on the page still draw.
@@ -196,11 +191,11 @@ mermaidKit({
     types: {
       // Reword a built-in type: only the fields given change.
       kanban: { label: 'task board', before: 'task ', after: '' },
-      // Add a type Mermaid may add later, before the kit knows it.
-      wardley: {
-        label: 'Wardley map',
-        after: ' map',
-        docUrl: 'https://mermaid.js.org/syntax/wardley.html',
+      // Add a type the kit does not know yet: one Mermaid adds later, or one from an extension.
+      roadmap: {
+        label: 'roadmap chart',
+        after: ' chart',
+        docUrl: 'https://example.com/roadmap-syntax',
       },
     },
   },
@@ -215,8 +210,9 @@ mermaidKit({
 - The built-in keys are `flowchart`, `graph`, `sequencediagram`, `classdiagram`, `statediagram`,
   `erdiagram`, `journey`, `gantt`, `pie`, `quadrantchart`, `requirementdiagram`, `gitgraph`,
   `c4context`, `c4container`, `c4component`, `c4dynamic`, `c4deployment`, `mindmap`, `timeline`,
-  `zenuml`, `sankey`, `xychart`, `block`, `packet`, `kanban`, `architecture`, `radar` and
-  `treemap`. Each is its own entry: rewording `flowchart` leaves `graph TD` diagrams as they
+  `zenuml`, `sankey`, `xychart`, `block`, `packet`, `kanban`, `architecture`, `radar`,
+  `treemap`, `agentflow`, `cynefin`, `eventmodeling`, `ishikawa`, `json`, `yaml`, `railroad`,
+  `treeview`, `usecase`, `venn` and `wardley`. Each is its own entry: rewording `flowchart` leaves `graph TD` diagrams as they
   were, and each `c4…` keyword is reworded separately.
 - For a built-in key, only the fields you give change. Only a new type needs a `label`; leaving
   it out of a key that is not built in is an error that says so.
@@ -842,23 +838,27 @@ Its options map like this:
   Other `loader` functions have no equivalent: the kit sends packs to the browser as data, and
   refuses a function when the config loads. See [`iconPacks`](#icon-packs).
 - The ELK layout: `astro-mermaid` turns it on when you install `@mermaid-js/layout-elk`. Here
-  nothing is installed, as Mermaid 12 ships ELK, and it is off by default: the kit pins `dagre`,
-  so no page downloads the ELK chunk (about 1.5 MB) unless you ask. Set
-  `mermaidConfig: { layout: 'elk' }` for the whole site, or ask for it in one diagram's
-  frontmatter and leave the rest on `dagre`. Remove `@mermaid-js/layout-elk` from your
-  dependencies. See [The ELK layout](#the-elk-layout) for the cost and the reasoning.
+  the kit installs that package itself, and ELK is off by default, so no page downloads the ELK
+  chunk (about 1.5 MB) unless you ask. Set `mermaidConfig: { layout: 'elk' }` for the whole
+  site, or ask for it in one diagram's frontmatter and leave the rest on Mermaid's own layout.
+  Remove `@mermaid-js/layout-elk` from your dependencies. See [The ELK layout](#the-elk-layout) for the
+  cost and the reasoning.
 - `enableLog`: no equivalent. The kit logs only errors.
 
 ## Diagram types
 
-Mermaid itself draws the diagrams, so the kit handles the types Mermaid 12 draws. ZenUML is the
-exception: it needs Mermaid's separate ZenUML plugin, which the kit does not load. The
-[Gallery](https://astro.merfolkjs.com/gallery/) shows each type drawn by the kit.
+Mermaid itself draws the diagrams, so the kit handles the types Mermaid 13 draws, ZenUML among
+them. The [Gallery](https://astro.merfolkjs.com/gallery/) shows most of them drawn by the kit.
+
+Mermaid 13 draws labels as SVG text. Line breaks, bold and italic work in a label; other HTML
+is shown as written, and `$$…$$` math is not typeset, because the kit does not load Mermaid's HTML
+labels and math extensions.
 
 ## Requirements
 
 - Astro 7 (`astro` `^7.0.0`)
-- Mermaid 12 (`mermaid` `^12.4.0`), installed by the site
+- Mermaid 13 (`mermaid` `^13.0.0`), installed by the site. Releases up to 0.4.1 need Mermaid 12
+  (`^12.4.0`).
 - Node 22.12 or later
 - Browsers: the stylesheet is tested in current Chromium, Firefox and WebKit. Its vendor prefixes
   are added for Chrome and Edge 107, Firefox 104 and Safari 15.4, which is a prefixing target and

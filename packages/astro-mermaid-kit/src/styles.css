@@ -64,33 +64,33 @@ pre.mermaid svg {
   height: auto;
   margin-inline: auto;
 }
+/* Medium-weight labels: the regular weight reads thin at diagram sizes, especially light on
+   dark. Set on the drawing, so every label inherits it and a label Mermaid draws bold, such as
+   <b> text or a class name, stays bold. Mermaid 13 carries no stylesheet in the SVG and measures
+   labels at their own weight, so this is page CSS: the text is a few percent wider than the
+   box was sized for. The lightbox copy sits outside the page content, so it needs the same
+   rules, here and below. */
+:is(pre.mermaid, .mermaid-lightbox-inner) svg {
+  font-weight: 500;
+}
 /* Subgraph/cluster titles read as section headers, in the palette's
-   clusterTitle colour. !important because
-   mermaid injects ID-scoped label colours. The lightbox copy sits outside the
-   page content, so it needs the same rules. */
-:is(pre.mermaid, .mermaid-lightbox-inner) .cluster-label .nodeLabel {
-  font-weight: 700 !important;
+   clusterTitle colour. Mermaid 13 draws each as one <text class="cluster-label">, with its
+   colour in a `fill` attribute, which any CSS rule overrides. A kanban column's title is a
+   <text> inside <g class="cluster-label">. */
+:is(pre.mermaid, .mermaid-lightbox-inner) :is(text.cluster-label, .cluster-label > text) {
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.78em;
-  color: var(--mermaid-cluster-title) !important;
+  fill: var(--mermaid-cluster-title);
 }
 /* Sequence message labels sit on lifelines. A halo in the surface colour
-   breaks the line behind the text so it stays readable. !important because
-   mermaid injects ID-scoped `stroke: none` on message text. */
+   breaks the line behind the text so it stays readable. */
 :is(pre.mermaid, .mermaid-lightbox-inner) .messageText {
   paint-order: stroke fill;
-  stroke: var(--diagram-surface) !important;
-  stroke-width: 6px !important;
+  stroke: var(--diagram-surface);
+  stroke-width: 6px;
   stroke-linejoin: round;
-}
-/* Pad edge-label backgrounds without moving the text. */
-:is(pre.mermaid, .mermaid-lightbox-inner) .edgeLabel foreignObject {
-  overflow: visible !important;
-}
-:is(pre.mermaid, .mermaid-lightbox-inner) .edgeLabel p:not(:empty) {
-  padding: 2px 4px !important;
-  margin: -2px -4px !important;
 }
 /* Auto-generated caption under each diagram, in the palette's edge colour.
    `p.mermaid-caption` is one element more specific than a typography plugin's

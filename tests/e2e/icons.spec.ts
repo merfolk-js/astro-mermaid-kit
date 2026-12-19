@@ -5,7 +5,7 @@ import { collectErrors, expect, expectDiagramsRendered, setMode, test } from './
 // flat shape in one colour; Mermaid's placeholder for a missing icon is a blue box with "?".
 const inlineIcon = `pre.mermaid > svg rect[fill="${KIT_ICON_COLOUR}"]`;
 const urlIcon = `pre.mermaid > svg circle[fill="${KITREMOTE_ICON_COLOUR}"]`;
-const placeholder = 'pre.mermaid > svg rect[style*="#087ebf"]';
+const placeholder = 'pre.mermaid > svg rect[fill="#087ebf"]';
 const PACK_URL = /\/icons\/kitremote\.json$/;
 
 for (const route of ['architecture-icons', 'icon-shapes']) {

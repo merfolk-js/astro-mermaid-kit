@@ -43,6 +43,34 @@ describe('diagramMeta', () => {
     expect(diagramMeta('journey\n  title J').article).toBe('A');
   });
 
+  it('knows the types Mermaid 13 added to its own package', () => {
+    expect(diagramMeta('venn\n  set A')).toMatchObject({
+      label: 'Venn diagram',
+      docUrl: 'https://mermaid.js.org/syntax/venn.html',
+      article: 'A',
+      keyword: 'venn',
+      after: ' diagram',
+    });
+    // The part before the first `-` is the key, so every railroad grammar is one entry.
+    expect(diagramMeta('railroad-ebnf\n  a = "b" ;')).toMatchObject({
+      label: 'railroad diagram',
+      docUrl: 'https://mermaid.js.org/syntax/railroad.html',
+      keyword: 'railroad-ebnf',
+    });
+    expect(diagramMeta('treeView-beta\n  "a"')).toMatchObject({
+      label: 'tree view',
+      docUrl: 'https://mermaid.js.org/syntax/treeView.html',
+      keyword: 'treeView-beta',
+    });
+    // "A use case", not "An": the first letter misleads.
+    expect(diagramMeta('usecase\n  actor A')).toMatchObject({ article: 'A', labelArticle: 'A' });
+    expect(diagramMeta('yaml\n  a: 1').docUrl).toBe('https://mermaid.js.org/syntax/json.html');
+    expect(diagramMeta('wardley\n  title T')).toMatchObject({
+      label: 'Wardley map',
+      after: ' map',
+    });
+  });
+
   it('has no keyword for an unknown type', () => {
     expect(diagramMeta('madeUp\n  x')).toMatchObject({ label: 'diagram', keyword: '' });
   });

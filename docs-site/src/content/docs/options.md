@@ -66,11 +66,11 @@ mermaidKit({
     types: {
       // Reword a built-in type: only the fields given change.
       kanban: { label: 'task board', before: 'task ', after: '' },
-      // Add a type Mermaid may add later, before the kit knows it.
-      wardley: {
-        label: 'Wardley map',
-        after: ' map',
-        docUrl: 'https://mermaid.js.org/syntax/wardley.html',
+      // Add a type the kit does not know yet: one Mermaid adds later, or one from an extension.
+      roadmap: {
+        label: 'roadmap chart',
+        after: ' chart',
+        docUrl: 'https://example.com/roadmap-syntax',
       },
     },
   },
@@ -85,8 +85,9 @@ mermaidKit({
 - The built-in keys are `flowchart`, `graph`, `sequencediagram`, `classdiagram`, `statediagram`,
   `erdiagram`, `journey`, `gantt`, `pie`, `quadrantchart`, `requirementdiagram`, `gitgraph`,
   `c4context`, `c4container`, `c4component`, `c4dynamic`, `c4deployment`, `mindmap`, `timeline`,
-  `zenuml`, `sankey`, `xychart`, `block`, `packet`, `kanban`, `architecture`, `radar` and
-  `treemap`. Each is its own entry: rewording `flowchart` leaves `graph TD` diagrams as they
+  `zenuml`, `sankey`, `xychart`, `block`, `packet`, `kanban`, `architecture`, `radar`,
+  `treemap`, `agentflow`, `cynefin`, `eventmodeling`, `ishikawa`, `json`, `yaml`, `railroad`,
+  `treeview`, `usecase`, `venn` and `wardley`. Each is its own entry: rewording `flowchart` leaves `graph TD` diagrams as they
   were, and each `c4…` keyword is reworded separately.
 - For a built-in key, only the fields you give change. Only a new type needs a `label`; leaving
   it out of a key that is not built in is an error that says so.
@@ -381,33 +382,30 @@ stylesheet reads both, so a site can restyle them:
 
 ## Pinned Mermaid settings
 
-The kit pins these Mermaid settings, because Mermaid 12 changed them and the palettes were tuned for
-the old ones:
+The kit pins these Mermaid settings, which keep the label sizing and the theme the palettes were
+tuned for:
 
-- `layout: 'dagre'` and `look: 'classic'`. Mermaid 12's default layout is ELK, a much larger
-  download: see [The ELK layout](#the-elk-layout).
-- `flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargin: { top: 4, bottom: 16 } }`
+- `flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargin: { top: 4 } }`
 - `theme: 'base'`
 - a system sans-serif font stack
-- `themeCSS` that sets label weight to 500
 
 It also pins `startOnLoad: false` and `suppressErrorRendering: true`. `mermaidConfig` can override
-any of them. `mermaidConfig.themeVariables` is merged over the palette's.
+any of them. `mermaidConfig.themeVariables` is merged over the palette's. The kit's stylesheet sets
+label weight to 500.
+
+The kit names no `layout`: Mermaid 13 picks the layout for each diagram type. ELK, a much larger
+download, stays opt-in: see [The ELK layout](#the-elk-layout).
 
 ### The ELK layout
 
 ELK is supported as an opt-in, for a site or for one diagram. It can untangle a large or dense
-flowchart that dagre draws with crossing edges.
+flowchart that Mermaid's own layout draws with crossing edges.
 
-**Why the kit pins `dagre`.** Mermaid 12 made ELK its own default layout. ELK is a separate chunk
-of about 1.5 MB, 460 kB gzipped, against 47 kB for dagre, so with Mermaid's default every page
-with a flowchart would download it. The pin is what keeps that chunk off pages that do not need
-it. The second reason is the palettes: their colours were tuned on dagre layouts.
-
-**Where this is going.** ELK stays opt-in and the default stays `dagre`. The download is paid per
-page, and only where a diagram is drawn with ELK, so a site can use it for the one diagram that
-needs it and pay nothing elsewhere. Nothing is installed to turn it on: Mermaid 12 ships ELK and
-loads it on demand.
+**Why it is opt-in.** ELK is a separate chunk of about 1.5 MB, 440 kB gzipped, against 80 kB for
+the `layered` layout Mermaid 13 uses for a flowchart by default. The download is paid per page, and
+only where a diagram is drawn with ELK, so a site can use it for the one diagram that needs it and
+pay nothing elsewhere. Nothing is installed to turn it on: the kit depends on
+`@mermaid-js/layout-elk` and registers it with Mermaid, which loads ELK on demand.
 
 For every diagram on the site:
 
@@ -415,7 +413,7 @@ For every diagram on the site:
 mermaidKit({ mermaidConfig: { layout: 'elk' } });
 ```
 
-For one diagram, in its own frontmatter, on a site that keeps `dagre`:
+For one diagram, in its own frontmatter, on a site that keeps Mermaid's own layout:
 
 ````md
 ```mermaid
@@ -428,16 +426,15 @@ flowchart LR
 ```
 ````
 
-- **What it costs.** ELK is a separate chunk of about 1.5 MB, 460 kB gzipped (Mermaid 12.4). A
+- **What it costs.** ELK is a separate chunk of about 1.5 MB, 440 kB gzipped (Mermaid 13.0). A
   page downloads it only when one of its diagrams is drawn with ELK. With the site-wide setting
   that is every page with a flowchart or another diagram type Mermaid lays out with it; a page
-  with only a sequence diagram, say, does not. Pages without it keep loading the 47 kB dagre
-  chunk.
+  with only a sequence diagram, say, does not.
 - **What stays the same.** The palette, the fonts and the kit's other pinned settings apply to an
   ELK diagram as to any other, in both colour modes, and [feed images](../feeds/) are drawn with
   the layout the page uses.
-- **What changes.** Node positions and edge routes. The palettes' colours were tuned on dagre
-  layouts, so check a few of your diagrams in both modes.
+- **What changes.** Node positions and edge routes, so check a few of your diagrams in both
+  modes.
 
 ## When a diagram fails
 

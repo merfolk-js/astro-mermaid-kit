@@ -1,9 +1,13 @@
 import { collectErrors, expect, expectDiagramsRendered, test } from './helpers.js';
 
 // /elk-frontmatter/: one diagram that asks for the ELK layout in its own frontmatter config, on
-// a site that keeps the kit's pinned `dagre`. tests/build-output/elk.test.ts covers ELK for a
-// whole site, through `mermaidConfig`.
-const ELK_CHUNK = /\/_astro\/elk[-.][^/]*\.js/;
+// a site that keeps Mermaid's own layout. tests/build-output/elk.test.ts covers ELK for a whole
+// site, through `mermaidConfig`.
+// The chunk that carries elkjs: `adapter.js` of @mermaid-js/layout-elk, which the package loads
+// only when a diagram is laid out with ELK.
+const ELK_CHUNK = /\/_astro\/adapter[-.][^/]*\.js/;
+// Mermaid 13 draws an edge as a group: its line, then its arrowheads as `path.marker`.
+const EDGE = 'pre.mermaid > svg .flowchart-link > path:not(.marker)';
 
 /** The first node's colours, as computed. */
 const nodeColours = () => {
@@ -24,13 +28,13 @@ test('a diagram that asks for ELK in its frontmatter draws with it, in the palet
   await expectDiagramsRendered(page);
   // No diagram here asks for it, so the page never downloads the ELK chunk.
   expect(chunks).toEqual([]);
-  const dagre = await page.evaluate(nodeColours);
+  const layered = await page.evaluate(nodeColours);
 
   await page.goto('/elk-frontmatter/');
   await expectDiagramsRendered(page);
   expect(chunks.length).toBeGreaterThan(0);
-  expect(await page.evaluate(nodeColours)).toEqual(dagre);
+  expect(await page.evaluate(nodeColours)).toEqual(layered);
   // Five edges, all drawn.
-  await expect(page.locator('pre.mermaid > svg path.flowchart-link')).toHaveCount(5);
+  await expect(page.locator(EDGE)).toHaveCount(5);
   expect(errors).toEqual([]);
 });

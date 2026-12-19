@@ -11,10 +11,11 @@ import { FIXTURES, page, pageScripts, parse } from './fixtures.js';
 
 const run = promisify(execFile);
 
-// The ELK layout for a whole site: `mermaidConfig: { layout: 'elk' }` over the kit's pinned
-// `dagre`. satteri-ec is built with it (MERMAID_KIT_LAYOUT=elk) and with SVG feed images, and
-// compared with its own `dist/`, which keeps the pinned layout. One diagram asking for ELK in its
-// frontmatter is checked in the browser tests (tests/e2e/elk.spec.ts).
+// The ELK layout for a whole site: `mermaidConfig: { layout: 'elk' }`. The kit pins no layout, so
+// without it Mermaid uses its own `layered` engine. satteri-ec is built with ELK
+// (MERMAID_KIT_LAYOUT=elk) and with SVG feed images, and compared with its own `dist/`, which
+// keeps Mermaid's layout. One diagram asking for ELK in its frontmatter is checked in the browser
+// tests (tests/e2e/elk.spec.ts).
 const fixture = FIXTURES.find((f) => f.name === 'satteri-ec')!;
 const POST = 'blog/first-post';
 
@@ -34,7 +35,7 @@ const buildEnv = Object.fromEntries(
 
 const root = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-elk-'));
 const elkDist = join(root, 'dist');
-const dagreDist = join(fixture.dir, 'dist');
+const layeredDist = join(fixture.dir, 'dist');
 
 beforeAll(async () => {
   await run('pnpm', ['exec', 'astro', 'build', '--force'], {
@@ -109,7 +110,7 @@ async function draw(dist: string, route: string): Promise<Drawing> {
       return {
         fill: style.fill,
         stroke: style.stroke,
-        edges: [...svg.querySelectorAll('path.flowchart-link')].map((path) =>
+        edges: [...svg.querySelectorAll('.flowchart-link > path:not(.marker)')].map((path) =>
           path.getAttribute('d')!,
         ),
       };
@@ -122,8 +123,9 @@ async function draw(dist: string, route: string): Promise<Drawing> {
 
 const asked = (drawing: Drawing, chunk: RegExp) =>
   drawing.requests.filter((path) => chunk.test(path)).length;
-const ELK_CHUNK = /\/_astro\/elk[-.][^/]*\.js$/;
-const DAGRE_CHUNK = /\/_astro\/dagre[-.][^/]*\.js$/;
+// The chunk that carries elkjs: `adapter.js` of @mermaid-js/layout-elk, which the package loads
+// only when a diagram is laid out with ELK.
+const ELK_CHUNK = /\/_astro\/adapter[-.][^/]*\.js$/;
 
 /** The feed image of the first post, the same diagram as its page. */
 function feedImage(dist: string): string {
@@ -136,47 +138,48 @@ function feedImage(dist: string): string {
 }
 
 describe('the ELK layout for a whole site, through mermaidConfig', () => {
-  it('reaches the runtime config in both modes, over the pinned dagre', () => {
+  it('reaches the runtime config in both modes; without it the config names no layout', () => {
     const config = (dist: string) => pageScripts(dist, parse(page(fixture, POST, dist))).join('\n');
     // The bundler writes the config as an object literal, in whichever quotes it picks.
     const layout = (name: string) => new RegExp(`layout["']?:["'\`]${name}["'\`]`, 'g');
     expect(config(elkDist).match(layout('elk'))).toHaveLength(2);
-    expect(config(elkDist)).not.toMatch(layout('dagre'));
-    expect(config(dagreDist).match(layout('dagre'))).toHaveLength(2);
-    expect(config(dagreDist)).not.toMatch(layout('elk'));
-    // The kit's other pinned settings stay.
-    expect(config(elkDist).match(/look["']?:["'`]classic["'`]/g)).toHaveLength(2);
+    expect(config(layeredDist)).not.toMatch(layout('[a-z.]+'));
+    // The kit's pinned settings stay.
+    for (const dist of [elkDist, layeredDist]) {
+      expect(config(dist).match(/theme["']?:["'`]base["'`]/g)).toHaveLength(2);
+    }
   });
 
   it(`draws with ELK, in the palette's colours${NEEDS_CHROMIUM}`, async (context) => {
     if (!chromium) return context.skip();
     const elk = await draw(elkDist, POST);
-    const dagre = await draw(dagreDist, POST);
+    const layered = await draw(layeredDist, POST);
 
     expect(elk.errors).toEqual([]);
+    expect(layered.errors).toEqual([]);
     expect(asked(elk, ELK_CHUNK)).toBeGreaterThan(0);
-    expect(asked(elk, DAGRE_CHUNK)).toBe(0);
-    // The pinned layout keeps the ELK chunk off the page.
-    expect(asked(dagre, ELK_CHUNK)).toBe(0);
-    expect(asked(dagre, DAGRE_CHUNK)).toBeGreaterThan(0);
+    // A site that does not ask for ELK never downloads it.
+    expect(asked(layered, ELK_CHUNK)).toBe(0);
 
-    // The same diagram, laid out differently, in the same colours.
-    expect(elk.edges).toHaveLength(dagre.edges.length);
+    // The same diagram in the same colours. Its edges are not compared: ELK and Mermaid 13's own
+    // layout, both layered, draw this three-node chain alike. The chunk above is the proof that
+    // ELK drew it, as Mermaid loads it only for a diagram it lays out with ELK.
+    expect(elk.edges).toHaveLength(layered.edges.length);
     expect(elk.edges.length).toBeGreaterThan(0);
-    expect(elk.edges).not.toEqual(dagre.edges);
     expect({ fill: elk.fill, stroke: elk.stroke }).toEqual({
-      fill: dagre.fill,
-      stroke: dagre.stroke,
+      fill: layered.fill,
+      stroke: layered.stroke,
     });
   }, 120_000);
 
   it(`draws the feed image with ELK too, as the page draws it${NEEDS_CHROMIUM}`, async (context) => {
     if (!chromium) return context.skip();
     const svg = new JSDOM(feedImage(elkDist), { contentType: 'image/svg+xml' }).window.document;
-    const edges = [...svg.querySelectorAll('path.flowchart-link')].map((path) =>
+    const edges = [...svg.querySelectorAll('.flowchart-link > path:not(.marker)')].map((path) =>
       path.getAttribute('d'),
     );
     const onPage = await draw(elkDist, POST);
+    expect(edges.length).toBeGreaterThan(0);
     expect(edges).toEqual(onPage.edges);
   }, 120_000);
 });
