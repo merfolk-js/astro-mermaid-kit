@@ -7,9 +7,9 @@ release may change options or markup.
 
 ### Package
 
-- `package.json` names the author, Jason Worden, and gives a `funding` link to
-  [Ko-fi](https://ko-fi.com/jasonworden), which `npm fund` lists. The README names the maintainer
-  and points to CONTRIBUTING.md.
+- `package.json` names the author, Jason Worden, and gives `funding` links to
+  [GitHub Sponsors](https://github.com/sponsors/jasonworden) and [Ko-fi](https://ko-fi.com/jasonworden),
+  which `npm fund` lists. The README names the maintainer and points to CONTRIBUTING.md.
 
 ## 0.5.0
 

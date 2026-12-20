@@ -20,6 +20,6 @@ astro-mermaid-kit is part of [merfolk-js](https://github.com/merfolk-js), create
 [Jason Worden](https://github.com/jasonworden). Contributions are welcome: to work on it, see
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-If it saves you time, you can [support the work on Ko-fi](https://ko-fi.com/jasonworden).
+If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
 
 MIT licence.
