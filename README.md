@@ -16,7 +16,10 @@ This repository also holds:
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.
 - `docs/`: the design and the implementation plan.
 
-To work on it, see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in
-[CHANGELOG.md](CHANGELOG.md).
+astro-mermaid-kit is part of [merfolk-js](https://github.com/merfolk-js), created and maintained by
+[Jason Worden](https://github.com/jasonworden). Contributions are welcome: to work on it, see
+[CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+If it saves you time, you can [support the work on Ko-fi](https://ko-fi.com/jasonworden).
 
 MIT licence.

@@ -10,6 +10,14 @@
   ],
   "type": "module",
   "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/jasonworden"
+  },
   "homepage": "https://astro.merfolkjs.com",
   "repository": {
     "type": "git",
