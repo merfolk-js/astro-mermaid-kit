@@ -64,6 +64,21 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
     expect(doc.getElementById('off')!.textContent).not.toContain('Not shown');
   });
 
+  it('names each diagram after its written caption and its type, for the runtime', () => {
+    const names = (id: string) =>
+      [...doc.querySelectorAll(`#${id} pre.mermaid`)].map((pre) => pre.getAttribute('data-name'));
+    const expected = [
+      'Login flow, flowchart',
+      'From the auth spec, a draft with open TODO items & <b>no</b> HTML, flowchart',
+      'Is it done? Sequence diagram',
+      'Flowchart',
+    ];
+    expect(names('markdown')).toEqual(expected);
+    expect(names('component')).toEqual(expected);
+    expect(names('slot')).toEqual(['Any HTML, with a link, flowchart']);
+    expect(names('off')).toEqual(['Flowchart']);
+  });
+
   it('leaves the Enlarge label named after the diagram type', () => {
     for (const button of doc.querySelectorAll('.mermaid-enlarge')) {
       expect(button.getAttribute('aria-label')).toMatch(/^Enlarge (flowchart|sequence diagram)$/);

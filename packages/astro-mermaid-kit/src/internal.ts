@@ -2,8 +2,8 @@
 // compiled modules through this one entry point (`@merfolk-js/astro-mermaid-kit/internal`).
 export { mermaidAssets } from './assets.js';
 export { separatorAfter } from './captions.js';
-export { diagramMeta, enlargeButtonAttributes } from './diagram-meta.js';
-export { inlineHtml, inlineText, parseInline } from './inline-markdown.js';
+export { diagramMeta, diagramName, enlargeButtonAttributes } from './diagram-meta.js';
+export { htmlText, inlineHtml, inlineText, parseInline } from './inline-markdown.js';
 export { layoutAttributes } from './layout.js';
 export { codeThemeProps } from './source-themes.js';
 export { readState } from './state.js';

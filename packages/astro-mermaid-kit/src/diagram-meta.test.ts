@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessibleText, diagramMeta, spokenText } from './diagram-meta.js';
+import { accessibleText, diagramMeta, diagramName, spokenText } from './diagram-meta.js';
 
 describe('diagramMeta', () => {
   it('resolves a mindmap', () => {
@@ -133,5 +133,23 @@ describe('spokenText', () => {
     ['madeUp', 'A diagram'],
   ])('names %j as %j', (source, text) => {
     expect(spokenText(diagramMeta(source))).toBe(text);
+  });
+});
+
+describe('diagramName', () => {
+  it('is the type, capitalised, when there is no written caption', () => {
+    expect(diagramName('sequence diagram')).toBe('Sequence diagram');
+    expect(diagramName('XY chart', '  ')).toBe('XY chart');
+  });
+
+  it('puts the written caption first, then the type', () => {
+    expect(diagramName('sequence diagram', 'Login flow')).toBe('Login flow, sequence diagram');
+    expect(diagramName('Gantt chart', '  Release \n plan ')).toBe('Release plan, Gantt chart');
+  });
+
+  it('does not double punctuation after the caption', () => {
+    expect(diagramName('flowchart', 'Is it done?')).toBe('Is it done? Flowchart');
+    expect(diagramName('flowchart', 'Sign-in.')).toBe('Sign-in. Flowchart');
+    expect(diagramName('flowchart', 'Steps:')).toBe('Steps, flowchart');
   });
 });

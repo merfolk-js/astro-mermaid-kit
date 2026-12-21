@@ -34,6 +34,7 @@ describe('buildFigure', () => {
     expect(pre.data?.hProperties).toEqual({
       className: ['mermaid'],
       'data-diagram': 'kanban\n  todo',
+      'data-name': 'Kanban board',
     });
     expect(pre.children).toEqual([{ type: 'SRC' }]);
     expect(button.data?.hName).toBe('button');
@@ -91,6 +92,16 @@ describe('buildFigure', () => {
   it('omits the source view when sourceView is false', () => {
     const [figure] = build('kanban', { ...all, sourceView: false }) as [El];
     expect(figure.children?.map((c) => c.data?.hName)).toEqual(['pre', 'button']);
+  });
+
+  it("names the diagram after the written caption and the type, for the runtime's aria-label", () => {
+    const named = (meta: Parameters<typeof buildFigure>[3], options = all) =>
+      (buildFigure('sequenceDiagram\n  A->>B: hi', options, slots, meta) as unknown as El[])[0]!
+        .children![0]!.data?.hProperties?.['data-name'];
+    expect(named({})).toBe('Sequence diagram');
+    expect(named({ caption: 'The **login** `flow`' })).toBe('The login flow, sequence diagram');
+    // A caption that does not show is not in the name.
+    expect(named({ caption: 'Login flow' }, { ...all, captions: false })).toBe('Sequence diagram');
   });
 
   it('omits the caption when captions is false', () => {

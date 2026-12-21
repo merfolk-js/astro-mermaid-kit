@@ -120,6 +120,16 @@ describe.each(fixtures)('custom caption wording on $name', (fixture) => {
     }
   });
 
+  it("names each diagram with the site's label, as a fence and a component", () => {
+    const page = doc('written-caption');
+    for (const id of ['markdown', 'component']) {
+      const [first, , third, fourth] = [...page.querySelectorAll(`#${id} pre.mermaid`)];
+      expect(first!.getAttribute('data-name')).toBe('Login flow, process map');
+      expect(third!.getAttribute('data-name')).toBe('Is it done? Sequence diagram');
+      expect(fourth!.getAttribute('data-name')).toBe('Process map');
+    }
+  });
+
   it('leaves graph, a separate entry from flowchart, with its built-in wording', () => {
     check(doc('graph').querySelector('div.mermaid-figure')!, {
       text: 'A graph flowchart',

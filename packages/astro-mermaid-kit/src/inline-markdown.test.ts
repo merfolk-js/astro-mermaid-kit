@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inlineHtml, inlineText, parseInline } from './inline-markdown.js';
+import { htmlText, inlineHtml, inlineText, parseInline } from './inline-markdown.js';
 
 const html = (text: string) => inlineHtml(parseInline(text));
 
@@ -90,5 +90,17 @@ describe('inlineHtml', () => {
 describe('inlineText', () => {
   it('is the text without markup', () => {
     expect(inlineText(parseInline('The [auth **spec**](/s), `v2`!'))).toBe('The auth spec, v2!');
+  });
+});
+
+describe('htmlText', () => {
+  it('drops tags and reads character references back', () => {
+    expect(htmlText('<a href="/x">Log &amp; <em>sign</em></a> &lt;in&gt; &#39;now&#x27;')).toBe(
+      "Log & sign <in> 'now'",
+    );
+  });
+
+  it('leaves unknown or invalid references as written', () => {
+    expect(htmlText('&copy; &#0; &#x110000;')).toBe('&copy; &#0; &#x110000;');
   });
 });

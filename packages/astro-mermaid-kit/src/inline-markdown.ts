@@ -128,6 +128,34 @@ export function inlineText(nodes: InlineNode[]): string {
   return nodes.map((node) => ('value' in node ? node.value : inlineText(node.children))).join('');
 }
 
+const NAMED_REFERENCES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: '\u00a0',
+};
+
+/**
+ * The text of an HTML fragment, such as a rendered caption slot: tags dropped, and numeric and
+ * the common named character references read back. Other named references stay as written.
+ */
+export function htmlText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(
+      /&(?:#x([\da-f]+)|#(\d+)|([a-z]+));/gi,
+      (ref, hex?: string, dec?: string, name?: string) => {
+        if (!name) {
+          const code = hex ? parseInt(hex, 16) : Number(dec);
+          return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ref;
+        }
+        return NAMED_REFERENCES[name.toLowerCase()] ?? ref;
+      },
+    );
+}
+
 const escapeHtml = (value: string): string =>
   value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 

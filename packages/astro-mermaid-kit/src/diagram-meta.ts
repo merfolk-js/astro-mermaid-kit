@@ -240,3 +240,19 @@ export function accessibleText(source: string): string | undefined {
     .filter((part): part is string => Boolean(part));
   return parts.length > 0 ? parts.join('. ') : undefined;
 }
+
+/**
+ * The accessible name the browser runtime gives a drawn diagram whose source has no `accTitle`
+ * (see `nameDiagram` in src/client/render.ts). The figure carries it on `pre.mermaid` as
+ * `data-name`. It is the diagram's type, capitalised ("Sequence diagram"), after the written
+ * caption when one shows ("Login flow, sequence diagram"), so the name says both what the
+ * diagram is about and what kind of picture it is.
+ */
+export function diagramName(label: string, written = ''): string {
+  const caption = written.replace(/\s+/g, ' ').trim();
+  const capitalised = label.charAt(0).toUpperCase() + label.slice(1);
+  if (!caption) return capitalised;
+  // After a sentence the type starts a new one; after other punctuation a comma would double it.
+  if (/[.!?]$/.test(caption)) return `${caption} ${capitalised}`;
+  return `${caption.replace(/[,;:]+$/, '')}, ${label}`;
+}
