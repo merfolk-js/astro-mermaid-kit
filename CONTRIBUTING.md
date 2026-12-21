@@ -65,9 +65,26 @@ Releases are off until the repository variable `NPM_RELEASE_ENABLED` is set to `
 Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository
 and `release.yml` on npmjs.com first; without it the publish fails.
 
+A new trusted publisher expires after 2 days unless a publish through it succeeds. Add it right
+before the version bump merges. An expired one can't be renewed: delete it on npmjs.com and create
+it again.
+
 To release, bump `version` in `packages/astro-mermaid-kit/package.json` on `main`. When the `ci`
 workflow passes on that push, the release workflow publishes the version if it is not on npm yet,
-by npm trusted publishing, then tags the tested commit `v<version>`.
+by npm trusted publishing, then tags the tested commit `v<version>`. It runs three jobs:
+
+- `build` (read-only): checks whether the version is on npm, then installs, builds and packs the
+  tarball, checks that its `package.json` has no `workspace:` or `catalog:` ranges, and uploads it
+  as an artifact.
+- `publish`: the only job with `id-token: write`. It checks out nothing and installs nothing: it
+  downloads the tarball, checks its SHA-256 and runs `npm publish --ignore-scripts` on it, so no
+  dependency or build script runs while it can get a publish token.
+- `tag`: tags the commit with `contents: write` and no `id-token`. If only this job fails, re-run
+  the failed jobs; the version is not published again.
+
+If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually expired or doesn't
+match this repository and `release.yml`. Re-run the failed jobs with debug logging on to get npm's
+verbose log.
 
 ## Docs site
 

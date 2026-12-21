@@ -1,8 +1,8 @@
 name: Set up
 description: Install pnpm, Node and the locked dependencies.
 
-# Used by every job in ci.yml. release.yml sets up inline: it installs only when there is a
-# version to publish, and needs setup-node's `registry-url`.
+# Used by every job in ci.yml. release.yml sets up inline: its build job installs only when there
+# is a version to publish, and without a cache.
 inputs:
   node-version:
     description: Node version to use instead of the default in .nvmrc (the test matrix legs).
