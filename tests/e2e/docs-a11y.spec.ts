@@ -77,3 +77,15 @@ for (const theme of THEMES) {
     });
   }
 }
+
+// The home page hero's drawing stays on a phone, after the buttons, without widening the page.
+test('the home page hero art shows on a phone with no sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await expect(page.locator('.kit-hero-art')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get started', exact: true })).toBeInViewport();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
