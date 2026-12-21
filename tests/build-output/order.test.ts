@@ -21,22 +21,23 @@ const outDir = (name: string, order: Order) => join(root, name, order);
 const logs = new Map<string, string>();
 
 beforeAll(async () => {
-  // The fixtures build side by side; one fixture's two builds share its cache, so they take turns.
+  // Every build side by side, each with its own cache, where the kit keeps its state.
   await Promise.all(
-    ORDERED.map(async (fixture) => {
-      for (const order of ORDERS) {
+    ORDERED.flatMap((fixture) =>
+      ORDERS.map(async (order) => {
         const { stdout, stderr } = await astroBuild({
           cwd: fixture.dir,
           env: {
             ...process.env,
             MERMAID_KIT_ORDER: order,
             MERMAID_KIT_OUT: outDir(fixture.name, order),
+            MERMAID_KIT_CACHE: join(root, fixture.name, `${order}-cache`),
           },
           maxBuffer: 64 * 1024 * 1024,
         });
         logs.set(`${fixture.name}:${order}`, stdout + stderr);
-      }
-    }),
+      }),
+    ),
   );
 }, 300_000);
 

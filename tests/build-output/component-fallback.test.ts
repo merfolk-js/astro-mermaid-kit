@@ -48,11 +48,10 @@ let withoutKit: Build;
 let expressiveCodeOff: Build;
 
 beforeAll(async () => {
-  // One at a time, as in component-settings.test.ts.
-  withoutKit = await build('satteri-shiki', 'without-kit', { MERMAID_KIT_ABSENT: '1' });
-  expressiveCodeOff = await build('starlight-satteri', 'ec-off', {
-    MERMAID_KIT_STARLIGHT_EC: 'false',
-  });
+  [withoutKit, expressiveCodeOff] = await Promise.all([
+    build('satteri-shiki', 'without-kit', { MERMAID_KIT_ABSENT: '1' }),
+    build('starlight-satteri', 'ec-off', { MERMAID_KIT_STARLIGHT_EC: 'false' }),
+  ]);
 }, 300_000);
 
 afterAll(() => {

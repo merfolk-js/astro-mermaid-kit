@@ -23,18 +23,20 @@ const root = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-lines-'));
 const logs = new Map<string, string>();
 
 beforeAll(async () => {
-  for (const fixture of fixtures) {
-    const { stdout, stderr } = await astroBuild({
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        MERMAID_KIT_OUT: join(root, fixture.name, 'dist'),
-        MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    logs.set(fixture.name, stdout + stderr);
-  }
+  await Promise.all(
+    fixtures.map(async (fixture) => {
+      const { stdout, stderr } = await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          MERMAID_KIT_OUT: join(root, fixture.name, 'dist'),
+          MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      logs.set(fixture.name, stdout + stderr);
+    }),
+  );
 }, 300_000);
 
 afterAll(() => {

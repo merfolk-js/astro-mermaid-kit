@@ -66,37 +66,45 @@ beforeAll(async () => {
   const variants = (Object.keys(VARIANTS) as Variant[]).filter(
     (variant) => chromium || WITHOUT_CHROMIUM.includes(variant),
   );
-  // One at a time: Astro writes a fixture's prerender chunks to its own `.astro/` folder, which
-  // two builds of the same fixture would share (astroBuild() also waits for other files' builds
-  // of it). Each build still gets its own cache, where the kit keeps its state and feed manifest.
-  for (const variant of variants) {
-    const { stdout, stderr } = await astroBuild({
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        ...VARIANTS[variant],
-        MERMAID_KIT_OUT: outDir(variant),
-        MERMAID_KIT_CACHE: join(root, variant, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    logs.set(variant, stdout + stderr);
-  }
-  try {
-    await astroBuild({
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        ...REQUIRED_WITHOUT_PLAYWRIGHT,
-        MERMAID_KIT_OUT: failedOut,
-        MERMAID_KIT_CACHE: join(root, 'failed', 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  } catch (error) {
-    const { code, stdout, stderr } = error as { code?: unknown; stdout?: string; stderr?: string };
-    failed = { code, output: `${stdout ?? ''}${stderr ?? ''}` };
-  }
+  // Every build side by side, each with its own cache, where the kit keeps its state and feed
+  // manifest.
+  const fail = async () => {
+    try {
+      await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          ...REQUIRED_WITHOUT_PLAYWRIGHT,
+          MERMAID_KIT_OUT: failedOut,
+          MERMAID_KIT_CACHE: join(root, 'failed', 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch (error) {
+      const { code, stdout, stderr } = error as {
+        code?: unknown;
+        stdout?: string;
+        stderr?: string;
+      };
+      failed = { code, output: `${stdout ?? ''}${stderr ?? ''}` };
+    }
+  };
+  await Promise.all([
+    ...variants.map(async (variant) => {
+      const { stdout, stderr } = await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          ...VARIANTS[variant],
+          MERMAID_KIT_OUT: outDir(variant),
+          MERMAID_KIT_CACHE: join(root, variant, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      logs.set(variant, stdout + stderr);
+    }),
+    fail(),
+  ]);
 }, 480_000);
 
 afterAll(() => {

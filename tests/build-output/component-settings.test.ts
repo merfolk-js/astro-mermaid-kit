@@ -31,20 +31,22 @@ const outDir = (variant: Variant) => join(root, variant, 'dist');
 const logs = new Map<Variant, string>();
 
 beforeAll(async () => {
-  // One at a time: two builds of one fixture would share its `.astro/` folder.
-  for (const variant of Object.keys(VARIANTS) as Variant[]) {
-    const { stdout, stderr } = await astroBuild({
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        ...VARIANTS[variant],
-        MERMAID_KIT_OUT: outDir(variant),
-        MERMAID_KIT_CACHE: join(root, variant, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    logs.set(variant, stdout + stderr);
-  }
+  // Side by side: each build has its own cache, where the kit keeps its state.
+  await Promise.all(
+    (Object.keys(VARIANTS) as Variant[]).map(async (variant) => {
+      const { stdout, stderr } = await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          ...VARIANTS[variant],
+          MERMAID_KIT_OUT: outDir(variant),
+          MERMAID_KIT_CACHE: join(root, variant, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      logs.set(variant, stdout + stderr);
+    }),
+  );
 }, 300_000);
 
 afterAll(() => {
