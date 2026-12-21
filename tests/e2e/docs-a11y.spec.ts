@@ -55,10 +55,6 @@ function axe(page: Page): AxeBuilder {
   return (
     new AxeBuilder({ page })
       .disableRules([
-        // Mermaid draws each diagram as `<svg role="img">`, named only when its source declares
-        // `accTitle`. None of the docs site's diagrams do, and whether the kit should name them
-        // (from the caption, or the diagram type) is still to be decided.
-        'svg-img-alt',
         // Expressive Code gives every code block that scrolls `role="region"` with no name, so a
         // page with two such blocks has two landmarks that read the same (a best-practice rule).
         'landmark-unique',

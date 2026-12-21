@@ -1,4 +1,4 @@
-import { diagramMeta, enlargeButtonAttributes } from './diagram-meta.js';
+import { diagramMeta, diagramName, enlargeButtonAttributes } from './diagram-meta.js';
 import { separatorAfter } from './captions.js';
 import type { CaptionWording } from './captions.js';
 import type { FenceMeta } from './fence-meta.js';
@@ -122,10 +122,18 @@ export function buildFigure(
   const { label } = diagramMeta(source, options.captionWording.types);
   // The figure and its caption share the width and the side, so they stay together.
   const layout = layoutAttributes(meta);
+  // The written caption shows whenever captions are on, whatever `generated` says.
+  const written = options.captions && meta.caption?.trim() ? parseInline(meta.caption.trim()) : [];
   const children: FigureNode[] = [
-    element('pre', { className: ['mermaid'], 'data-diagram': source }, [
-      slots.diagramSource(source),
-    ]),
+    element(
+      'pre',
+      {
+        className: ['mermaid'],
+        'data-diagram': source,
+        'data-name': diagramName(label, inlineText(written)),
+      },
+      [slots.diagramSource(source)],
+    ),
   ];
   if (options.lightbox) children.push(element('button', enlargeButtonAttributes(label), []));
   // Only the lightbox's </> button shows the source view, so it goes with the lightbox.

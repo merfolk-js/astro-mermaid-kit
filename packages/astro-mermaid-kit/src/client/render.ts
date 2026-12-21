@@ -50,6 +50,27 @@ export function withGanttWidth(
 }
 
 /**
+ * Mermaid draws a diagram as `<svg role="img">` and names it only when the source declares
+ * `accTitle` (then the SVG has `aria-labelledby` and a `<title>`). Otherwise a screen reader
+ * says just "image". This gives such an SVG the name the figure carries as `data-name` (see
+ * `diagramName` in src/diagram-meta.ts), or "Diagram" on a `pre.mermaid` that has none. Mermaid
+ * draws a new SVG on every render, so this runs after every render. The lightbox's enlarged copy
+ * is cloned from this SVG when it opens, so it has the name too.
+ */
+export function nameDiagram(pre: Element): void {
+  const svg = pre.querySelector('svg');
+  if (!svg) return;
+  if (
+    svg.hasAttribute('aria-labelledby') ||
+    svg.hasAttribute('aria-label') ||
+    svg.querySelector(':scope > title')
+  ) {
+    return;
+  }
+  svg.setAttribute('aria-label', pre.getAttribute('data-name')?.trim() || 'Diagram');
+}
+
+/**
  * Serializes renders: `mermaid.run()` mutates the diagram nodes, so two overlapping calls
  * (for example fast theme toggles) corrupt each other's input and throw "Syntax error in
  * text". Only one render runs at a time; a request that arrives mid-render is coalesced,
@@ -110,6 +131,7 @@ export function createRenderer(
       // fails, so put back the source of every diagram that has no drawing.
       nodes.forEach((el, i) => {
         if (!el.querySelector('svg')) el.textContent = sources[i]!;
+        else nameDiagram(el);
       });
       try {
         await afterRender?.();
