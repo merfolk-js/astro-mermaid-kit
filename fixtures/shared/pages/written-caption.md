@@ -28,3 +28,10 @@ A fence without one keeps the generated caption, and other meta is left alone.
 flowchart LR
   Plain --> Caption
 ```
+
+HTML and a lone `<` in a caption stay text, in the caption and in the diagram's name.
+
+```mermaid caption="<script>alert(1)</script> and 1 < 2"
+flowchart LR
+  Text --> Only
+```

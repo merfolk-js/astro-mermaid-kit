@@ -12,6 +12,8 @@ const type = (generated: string) => `<span class="mermaid-caption-type">${genera
 const text = (written: string) => `<span class="mermaid-caption-text">${written}</span>`;
 const separator = (value: string) => `<span class="mermaid-caption-separator">${value}</span>`;
 
+const HOSTILE = '<script>alert(1)</script> and 1 < 2, flowchart';
+
 describe.each(FIXTURES)('written captions on $name', (fixture) => {
   const doc = parse(page(fixture, 'written-caption'));
   const captions = (id: string) => [...doc.querySelectorAll(`#${id} p.mermaid-caption`)];
@@ -43,7 +45,7 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
 
   it('gives <MermaidDiagram> the same captions from its caption prop', () => {
     expect(captions('component').map(html)).toEqual(captions('markdown').map(html));
-    expect(captions('component')).toHaveLength(4);
+    expect(captions('component')).toHaveLength(5);
     for (const caption of captions('component')) {
       expect(caption.classList.contains('not-content')).toBe(fixture.starlight);
     }
@@ -72,11 +74,33 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
       'From the auth spec, a draft with open TODO items & <b>no</b> HTML, flowchart',
       'Is it done? Sequence diagram',
       'Flowchart',
+      HOSTILE,
     ];
     expect(names('markdown')).toEqual(expected);
     expect(names('component')).toEqual(expected);
     expect(names('slot')).toEqual(['Any HTML, with a link, flowchart']);
     expect(names('off')).toEqual(['Flowchart']);
+    // The slot's `&lt;script&gt;` reads back to the same text.
+    expect(names('escaped')).toEqual([HOSTILE]);
+  });
+
+  it('keeps HTML and a lone < in a caption as text in data-name, never markup', () => {
+    // In a quoted attribute only `"` and `&` need escaping, so the HTML may hold a literal `<`
+    // there. What matters is that the parser reads one attribute holding the text, and no
+    // element comes out of it.
+    for (const pre of doc.querySelectorAll('pre.mermaid')) {
+      for (const { name } of pre.attributes) {
+        expect(['class', 'data-diagram', 'data-name', 'data-lightbox']).toContain(name);
+      }
+    }
+    expect(
+      [...doc.querySelectorAll('pre.mermaid')].filter(
+        (pre) => pre.getAttribute('data-name') === HOSTILE,
+      ),
+    ).toHaveLength(3);
+    expect([...doc.querySelectorAll('script')].some((s) => s.textContent?.includes('alert'))).toBe(
+      false,
+    );
   });
 
   it('leaves the Enlarge label named after the diagram type', () => {

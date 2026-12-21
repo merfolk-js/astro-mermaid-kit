@@ -142,8 +142,8 @@ describe('<MermaidDiagram> props on a site with captions, lightbox and sourceVie
       (pre) => pre.getAttribute('data-name'),
     );
     expect(names).toEqual([
-      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart'],
-      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart'],
+      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart', 'Flowchart'],
+      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart', 'Flowchart'],
     ]);
   });
 });

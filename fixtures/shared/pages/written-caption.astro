@@ -16,6 +16,10 @@ import Base from '../layouts/Base.astro';
     />
     <MermaidDiagram code={'sequenceDiagram\n  Alice->>Bob: Done?'} caption="Is it done?" />
     <MermaidDiagram code={'flowchart LR\n  Plain --> Caption'} />
+    <MermaidDiagram
+      code={'flowchart LR\n  Text --> Only'}
+      caption="<script>alert(1)</script> and 1 < 2"
+    />
   </section>
   <section id="slot">
     <MermaidDiagram code={'flowchart LR\n  Slot --> Caption'} caption="The slot wins over this">
@@ -25,6 +29,11 @@ import Base from '../layouts/Base.astro';
   <section id="off">
     <MermaidDiagram code={'flowchart LR\n  No --> Caption'} caption={false}>
       <Fragment slot="caption">Not shown</Fragment>
+    </MermaidDiagram>
+  </section>
+  <section id="escaped">
+    <MermaidDiagram code={'flowchart LR\n  Slot --> Text'}>
+      <Fragment slot="caption">&lt;script&gt;alert(1)&lt;/script&gt; and 1 &lt; 2</Fragment>
     </MermaidDiagram>
   </section>
   <section id="acc">

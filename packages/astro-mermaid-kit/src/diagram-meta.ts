@@ -254,5 +254,7 @@ export function diagramName(label: string, written = ''): string {
   if (!caption) return capitalised;
   // After a sentence the type starts a new one; after other punctuation a comma would double it.
   if (/[.!?]$/.test(caption)) return `${caption} ${capitalised}`;
-  return `${caption.replace(/[,;:]+$/, '')}, ${label}`;
+  let end = caption.length;
+  while (end > 0 && ',;: '.includes(caption[end - 1]!)) end--;
+  return `${caption.slice(0, end)}, ${label}`;
 }

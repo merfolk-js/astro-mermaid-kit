@@ -56,3 +56,10 @@ test('the enlarged copy in the lightbox has the name too', async ({ page }) => {
   await expect(dialog).toHaveAccessibleName('Enlarged flowchart');
   await expect(dialog.getByRole('img', { name: 'Login flow, flowchart' })).toBeVisible();
 });
+
+test('a caption with HTML and a lone < is named as text, never markup', async ({ page }) => {
+  const name = '<script>alert(1)</script> and 1 < 2, flowchart';
+  await expect(page.getByRole('img', { name, exact: true })).toHaveCount(3);
+  await expect(svgs(page, 'escaped')).toHaveAttribute('aria-label', name);
+  await expect(page.locator('pre.mermaid script, .mermaid-caption script')).toHaveCount(0);
+});

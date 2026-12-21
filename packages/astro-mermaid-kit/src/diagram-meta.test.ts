@@ -151,5 +151,15 @@ describe('diagramName', () => {
     expect(diagramName('flowchart', 'Is it done?')).toBe('Is it done? Flowchart');
     expect(diagramName('flowchart', 'Sign-in.')).toBe('Sign-in. Flowchart');
     expect(diagramName('flowchart', 'Steps:')).toBe('Steps, flowchart');
+    expect(diagramName('flowchart', 'Steps ;:,')).toBe('Steps, flowchart');
+  });
+
+  it('takes linear time on long runs of commas', () => {
+    const start = performance.now();
+    expect(diagramName('flowchart', `a${',;'.repeat(100_000)}x`)).toBe(
+      `a${',;'.repeat(100_000)}x, flowchart`,
+    );
+    expect(diagramName('flowchart', ','.repeat(200_000))).toBe(', flowchart');
+    expect(performance.now() - start).toBeLessThan(200);
   });
 });
