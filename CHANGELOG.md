@@ -30,6 +30,12 @@ release may change options or markup.
 - The browser tests run axe on the built docs site (the home page, a docs page and a page with a
   diagram, each in the light and the dark theme) and fail on any violation.
 
+### CI
+
+- Releases publish from a GitHub environment that only `main` can deploy to, CI lints the workflows
+  with actionlint and zizmor, and pnpm waits 3 days before resolving a newly published dependency
+  version.
+
 ## 0.5.1
 
 ### Fixed
