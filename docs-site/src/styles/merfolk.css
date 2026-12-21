@@ -29,6 +29,7 @@
 
 h1#_top,
 .hero h1 {
+  /* eslint-disable-next-line css/use-baseline -- Limited availability; a browser without ui-rounded skips to system-ui. */
   font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
   font-weight: 600;
 }

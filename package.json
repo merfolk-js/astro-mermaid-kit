@@ -15,6 +15,7 @@
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off']) fs.rmSync(d, { recursive: true, force: true })\"",
     "docs:dev": "pnpm --filter docs-site dev",
     "docs:build": "pnpm --filter docs-site build",
+    "docs:lint": "pnpm --filter docs-site lint",
     "test:build-output": "vitest run --config vitest.build-output.config.ts",
     "test:e2e": "playwright test && pnpm test:dev",
     "test:packed": "node scripts/packed-install.mjs",

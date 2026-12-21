@@ -17,6 +17,9 @@ what users read.
 - **Logos in GitHub Markdown.** To show a different version per GitHub theme, embed both with
   `#gh-light-mode-only` and `#gh-dark-mode-only` fragments, not `<picture>` with a
   `prefers-color-scheme` source, which follows the reader's OS instead.
+- **The docs site targets Baseline 2025.** `pnpm docs:lint` flags CSS and browser JavaScript
+  outside it. In CSS, put such a feature inside `@supports`; use an exception comment only for
+  what `@supports` can't test safely, as "Browser support" in CONTRIBUTING.md says.
 - **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`.
 - **The docs deploy on every push to `main`.** Workers Builds does not wait for `ci`; the ruleset
   that requires `ci` before a merge is what keeps a failing change off the site. See "Docs site"

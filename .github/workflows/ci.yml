@@ -69,6 +69,11 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm format:check
 
+      # Features outside the docs site's browser support target (Baseline 2025).
+      - name: Docs lint (Baseline)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm docs:lint
+
       - name: Build
         id: build
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

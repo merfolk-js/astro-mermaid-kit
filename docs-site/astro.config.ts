@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import type { RehypePlugin } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import browserslist from 'browserslist';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
 import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/astro-mermaid-kit/grammar';
 import { getIcons } from '@iconify/utils';
@@ -38,6 +39,13 @@ export default defineConfig({
   // The kit's `<MermaidDiagram>` needs lossless HTML; Markdown fences do not, but it keeps the
   // build free of the integration's warning.
   compressHTML: true,
+  vite: {
+    build: {
+      // The browser support target (`browserslist` in package.json): what Vite lowers JavaScript
+      // syntax and CSS for. cssTarget follows it. See "Browser support" in CONTRIBUTING.md.
+      target: viteTargets(browserslist()),
+    },
+  },
   markdown: {
     // Links to other sites, the merfolkjs.com subdomains among them, open in a new tab.
     rehypePlugins: [
@@ -153,3 +161,27 @@ export default defineConfig({
     }),
   ],
 });
+
+// Browserslist names browsers `safari 26.2`; Vite wants `safari26.2`, the oldest version of each
+// browser it knows. Android Chrome and Firefox are left out: their desktop versions cover them.
+function viteTargets(browsers: string[]): string[] {
+  const names: Record<string, string> = {
+    chrome: 'chrome',
+    edge: 'edge',
+    firefox: 'firefox',
+    safari: 'safari',
+    ios_saf: 'ios',
+  };
+  const oldest = new Map<string, string>();
+  for (const entry of browsers) {
+    // A range such as `ios_saf 26.6-26.7` starts at its first version.
+    const [, browser = '', version = ''] = /^(\S+) ([\d.]+)/.exec(entry) ?? [];
+    const name = names[browser];
+    if (!name) continue;
+    const current = oldest.get(name);
+    if (!current || version.localeCompare(current, 'en', { numeric: true }) < 0) {
+      oldest.set(name, version);
+    }
+  }
+  return [...oldest].map(([name, version]) => `${name}${version}`);
+}

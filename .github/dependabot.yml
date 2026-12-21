@@ -39,6 +39,12 @@ updates:
           - happy-dom
           - jsdom
           - '@types/jsdom'
+      # The data behind the docs site's browser support target. See "Browser support" in
+      # CONTRIBUTING.md.
+      browsers:
+        patterns:
+          - browserslist
+          - baseline-browser-mapping
 
   - package-ecosystem: github-actions
     directory: /
