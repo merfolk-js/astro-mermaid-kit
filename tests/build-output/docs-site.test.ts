@@ -190,6 +190,10 @@ describe("the docs site's header, footer and phone menu", () => {
     expect(edit?.textContent).toContain('Edit page');
   });
 
+  it('offers no Edit page link on the home page, which is a landing page', () => {
+    expect(docsPage('').querySelector('a[href*="/edit/"]')).toBeNull();
+  });
+
   it("leaves the docs pages to Starlight's own phone menu", () => {
     expect(docsPage('getting-started').querySelector('#site-menu')).toBeNull();
   });
