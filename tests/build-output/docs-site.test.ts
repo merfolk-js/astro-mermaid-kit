@@ -80,6 +80,21 @@ describe('the docs site', () => {
     expect(docsPage('').querySelectorAll('div.mermaid-figure')).toHaveLength(1);
   });
 
+  it('draws the hero art on the home page only, hidden from assistive technology', () => {
+    const art = docsPage('').querySelectorAll('.hero ~ svg.kit-hero-art');
+    expect(art).toHaveLength(1);
+    expect(art[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect(art[0]!.getAttribute('focusable')).toBe('false');
+    // The headline and its buttons are still Starlight's.
+    expect(docsPage('').querySelector('.hero h1#_top')).not.toBeNull();
+    const github = docsPage('').querySelector('.hero a[href^="https://github.com/"]');
+    expect(github?.getAttribute('target')).toBe('_blank');
+    const notFound = parse(readFileSync(join(DIST, '404.html'), 'utf8'));
+    for (const doc of [notFound, ...PAGES.filter(Boolean).map(docsPage)]) {
+      expect(doc.querySelector('.kit-hero-art')).toBeNull();
+    }
+  });
+
   it('has one mermaid-figure per diagram type on the Gallery page', () => {
     const figures = docsPage('gallery').querySelectorAll('div.mermaid-figure');
     // One per type, and the architecture diagram drawn with icons from the `logos` pack.
@@ -175,6 +190,10 @@ describe("the docs site's header, footer and phone menu", () => {
     expect(edit?.textContent).toContain('Edit page');
   });
 
+  it('offers no Edit page link on the home page, which is a landing page', () => {
+    expect(docsPage('').querySelector('a[href*="/edit/"]')).toBeNull();
+  });
+
   it("leaves the docs pages to Starlight's own phone menu", () => {
     expect(docsPage('getting-started').querySelector('#site-menu')).toBeNull();
   });
@@ -205,7 +224,7 @@ describe("the docs site's llms.txt files", () => {
   it('keeps one copy of each drawn diagram, as a mermaid fence', () => {
     const full = read('llms-full.txt');
     // The home page comes first: from its title to the next page's.
-    const start = full.indexOf('# Mermaid diagrams for Astro, from a code fence\n');
+    const start = full.indexOf('# Mermaid diagrams for Astro, from a plain code fence\n');
     expect(start).toBeGreaterThan(-1);
     const home = full.slice(start, full.indexOf('\n# ', start + 1));
     // The home page shows its diagram's fence as an example, then the drawn figure. The figure
@@ -237,7 +256,7 @@ describe("the docs site's link previews and search tags", () => {
 
   it('gives the home page a title that does not repeat the site name', () => {
     expect(docsPage('').querySelector('title')?.textContent).toBe(
-      'astro-mermaid-kit: Mermaid diagrams for Astro, from a code fence',
+      'astro-mermaid-kit: Mermaid diagrams for Astro, from a plain code fence',
     );
   });
 

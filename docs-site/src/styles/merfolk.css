@@ -11,6 +11,10 @@
   --sl-color-accent-high: #3fcfb8;
   --sl-color-black: #14161f;
   --sl-color-gray-6: #1d202c;
+  /* The logo's three colours, the same in both themes. The home page hero's drawing uses them. */
+  --logo-teal: #0e9f8e;
+  --logo-pink: #e23d78;
+  --logo-amber: #f08c00;
 }
 
 :root[data-theme='light'],

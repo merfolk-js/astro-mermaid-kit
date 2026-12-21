@@ -94,6 +94,8 @@ export default defineConfig({
         ThemeSelect: './src/components/ThemeSelect.astro',
         // "Edit page", in a new tab like the site's other links to GitHub.
         EditLink: './src/components/EditLink.astro',
+        // The home page hero with a drawing beside it.
+        Hero: './src/components/Hero.astro',
       },
       plugins: [
         // Writes /llms.txt, /llms-full.txt and /llms-small.txt for AI tools: see the Use with AI

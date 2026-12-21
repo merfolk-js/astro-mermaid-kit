@@ -1,0 +1,167 @@
+---
+// Starlight's Hero (0.43.2), with a drawing beside it on the home page: the kit as a closed case,
+// with a small diagram on its front where a first-aid kit has its cross. It is drawn in the same
+// hand as mermaidlint.com's hero: a few large flat shapes in the logo's colours, grey outlines and
+// thick round strokes, and three small bits around it.
+//
+// Starlight's own hero renders the title, tagline and buttons from the page's `hero` frontmatter,
+// unchanged. On a wide screen it already keeps the right part of its grid free for an image; the
+// drawing takes that place, so the text keeps its width. On narrower screens it comes after the
+// buttons. On any other page with a hero (Starlight's 404 page) the hero is Starlight's alone.
+//
+// The colours are the logo's (--logo-* in merfolk.css). The drawing is decorative, hidden from
+// assistive technology, and still.
+import Default from '@astrojs/starlight/components/Hero.astro';
+
+const isHome = Astro.locals.starlightRoute.id === '';
+---
+
+{
+  isHome ? (
+    <div class="kit-hero">
+      <Default />
+      <svg class="kit-hero-art" viewBox="22 36 382 320" aria-hidden="true" focusable="false">
+        <path class="pencil handle case-line" d="M176 92V78a20 20 0 0 1 20-20h28a20 20 0 0 1 20 20v14" />
+        <rect class="outline case" x="70" y="92" width="280" height="252" rx="32" />
+        <path class="lid" d="M74 144H346" />
+        <rect class="f-amber" x="108" y="131" width="26" height="26" rx="7" />
+        <rect class="f-amber" x="286" y="131" width="26" height="26" rx="7" />
+        <g class="edges">
+          <path class="s-pink" d="M196 200 140 284" />
+          <path class="s-teal" d="M224 200 280 284" />
+        </g>
+        <rect class="f-teal" x="164" y="166" width="92" height="48" rx="16" />
+        <path class="ink" d="M186 183h48M186 199h28" />
+        <circle class="f-pink" cx="140" cy="284" r="27" />
+        <path class="f-amber diamond" d="M280 260 304 284 280 308 256 284Z" />
+        <path class="pencil" d="M38 46l6 16M58 46l6 16M78 46l6 16" />
+        <path class="f-pink" d="M382 66l12 12-12 12-12-12Z" />
+        <circle class="f-amber" cx="384" cy="236" r="9" />
+        <rect
+          class="f-teal"
+          x="34"
+          y="300"
+          width="20"
+          height="20"
+          rx="6"
+          transform="rotate(18 44 310)"
+        />
+      </svg>
+    </div>
+  ) : (
+    <Default />
+  )
+}
+
+<style>
+  /* A dotted sheet behind the hero, fading out at the edges, with mermaidlint.com's values. */
+  .kit-hero {
+    position: relative;
+    isolation: isolate;
+  }
+  .kit-hero::before {
+    content: '';
+    position: absolute;
+    inset: -2rem -1rem;
+    z-index: -1;
+    background-image: radial-gradient(circle, var(--sl-color-gray-5) 1.2px, transparent 1.6px);
+    background-size: 1.5rem 1.5rem;
+    mask-image: radial-gradient(ellipse at 60% 45%, #000 25%, transparent 72%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* On a narrow screen the drawing comes after the buttons, centred and smaller, as on the
+     merfolk-js sites. */
+  .kit-hero-art {
+    display: block;
+    width: min(72%, 19rem);
+    height: auto;
+    margin: 0.5rem auto 1rem;
+    overflow: visible;
+  }
+  /* The headline's lines about the same length, with no short word left alone on the last. */
+  .kit-hero :global(h1) {
+    text-wrap: balance;
+  }
+
+  /* Starlight's hero has two columns from 50rem, the text in the first. Here the hero takes the
+     first column of its own and the drawing the second, at the same widths. */
+  @media (min-width: 50rem) {
+    .kit-hero {
+      display: grid;
+      grid-template-columns: 7fr 4fr;
+      gap: 3%;
+      align-items: center;
+    }
+    .kit-hero > :global(.hero) {
+      grid-template-columns: 100%;
+    }
+    .kit-hero-art {
+      width: min(100%, 25rem);
+      margin: 0 auto;
+    }
+  }
+
+  /* One stroke language, as on mermaidlint.com: 12-unit edges, 10-unit white ink and grey pencil
+     marks, and 8-unit grey outlines filled with the page colour, all with round ends. */
+  .edges path,
+  .ink,
+  .pencil,
+  .outline,
+  .lid {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .edges path {
+    stroke-width: 12;
+  }
+  .ink {
+    stroke: #fff;
+    stroke-width: 10;
+  }
+  .pencil {
+    stroke: var(--sl-color-gray-4);
+    stroke-width: 10;
+  }
+  .handle {
+    stroke-width: 12;
+  }
+  .outline {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-gray-4);
+    stroke-width: 8;
+  }
+  .lid {
+    stroke: var(--sl-color-gray-4);
+    stroke-width: 8;
+  }
+  .f-teal {
+    fill: var(--logo-teal);
+  }
+  .f-pink {
+    fill: var(--logo-pink);
+  }
+  .f-amber {
+    fill: var(--logo-amber);
+  }
+  .diamond {
+    stroke: var(--logo-amber);
+    stroke-width: 12;
+    stroke-linejoin: round;
+  }
+  .s-teal {
+    stroke: var(--logo-teal);
+  }
+  .s-pink {
+    stroke: var(--logo-pink);
+  }
+  /* The case is the drawing's strongest line: a lighter grey than the pencil marks in the dark
+     theme, a darker one in the light theme. */
+  .case,
+  .case-line,
+  .lid {
+    stroke: var(--sl-color-gray-2);
+  }
+</style>
