@@ -110,20 +110,16 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       # The feed tests draw diagram images with Playwright's Chromium. Installed per run from the
-      # locked @playwright/test, so the browser always matches it. The install is mostly downloads
-      # and apt, the builds mostly CPU, so the install runs in the background while they build.
-      - name: Build, and install Chromium
-        run: |
-          pnpm exec playwright install --with-deps chromium > "$RUNNER_TEMP/browsers.log" 2>&1 &
-          install=$!
-          pnpm build
-          pnpm build:fixtures
-          echo "::group::Chromium install"
-          status=0
-          wait "$install" || status=$?
-          cat "$RUNNER_TEMP/browsers.log"
-          echo "::endgroup::"
-          exit "$status"
+      # locked @playwright/test, so the browser always matches it. Before the fixture build, which
+      # draws satteri-ec's feed images with it.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build
+        run: pnpm build
+
+      - name: Build fixtures
+        run: pnpm build:fixtures
 
       - name: Build-output tests
         run: pnpm test:build-output
@@ -141,9 +137,14 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # --only-shell: the specs run headless, so Chromium's headless shell is enough. The browsers
-      # install in the background while the package and fixtures build, as in the test job.
+      # --only-shell: the specs run headless, so Chromium's headless shell is enough. The install
+      # is mostly downloads and apt, the builds mostly CPU, so the browsers install in the
+      # background while the package and fixtures build. No spec here checks feed images, so the
+      # fixture build skips them (ASTRO_MERMAID_KIT_NO_PLAYWRIGHT) rather than draw them only if
+      # Chromium happens to be installed by then.
       - name: Build, and install browsers
+        env:
+          ASTRO_MERMAID_KIT_NO_PLAYWRIGHT: '1'
         run: |
           pnpm exec playwright install --with-deps --only-shell chromium firefox webkit \
             > "$RUNNER_TEMP/browsers.log" 2>&1 &
@@ -157,8 +158,12 @@ jobs:
           echo "::endgroup::"
           exit "$status"
 
-      # `pnpm test:e2e` without `pnpm test:dev`, which the e2e-dev job runs alongside this one.
+      # `pnpm test:e2e` without `pnpm test:dev`, which the e2e-dev job runs alongside this one. On
+      # pull requests, two fixtures get a light pass (E2E_LIGHT, see playwright.config.ts); pushes
+      # to main run everything.
       - name: Browser tests
+        env:
+          E2E_LIGHT: ${{ github.event_name == 'pull_request' && '1' || '' }}
         run: pnpm exec playwright test
 
       - name: Upload traces

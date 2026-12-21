@@ -3,9 +3,22 @@ import { collectErrors, expect, expectDiagramsRendered, test } from './helpers.j
 
 /** Every page with diagrams that should all draw: the content pages, the component page and MDX. */
 const ROUTES = [...DIAGRAM_ROUTES, 'nested', 'component', 'mdx-page', 'written-caption'];
+/**
+ * The routes a light pass draws: those whose markup differs by Markdown processor and
+ * highlighter. The diagram types themselves draw the same on every fixture.
+ */
+const LIGHT_ROUTES = [
+  'mindmap-indent',
+  'html-in-source',
+  'nested',
+  'component',
+  'mdx-page',
+  'written-caption',
+];
 
 for (const route of ROUTES) {
-  test(`${route} draws every diagram without a console error`, async ({ page }) => {
+  test(`${route} draws every diagram without a console error`, async ({ page, light }) => {
+    test.skip(light && !LIGHT_ROUTES.includes(route), 'Light pass: drawn on the other fixtures');
     const errors = collectErrors(page);
     await page.goto(`/${route}/`);
     await expectDiagramsRendered(page);

@@ -6,11 +6,14 @@ export { expect };
 export interface FixtureOptions {
   /** The fixture site this project runs against, set per project in `playwright.config.ts`. */
   fixture: Fixture;
+  /** A light pass on this fixture: render.spec.ts draws only some routes (see playwright.config.ts). */
+  light: boolean;
 }
 
 export const test = base.extend<FixtureOptions>({
   // Overridden by every project; the placeholder only satisfies the type.
   fixture: [undefined as unknown as Fixture, { option: true }],
+  light: [false, { option: true }],
 });
 
 /** Collects console errors and uncaught exceptions, so a test can assert there were none. */

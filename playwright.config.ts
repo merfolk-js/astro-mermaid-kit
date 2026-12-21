@@ -19,6 +19,15 @@ const INJECT_OFF_SPEC = 'inject-off.spec.ts';
 const SMOKE_SPEC = 'smoke.spec.ts';
 const SMOKE_FIXTURES = ['satteri-shiki', 'satteri-ec'];
 const SMOKE_BROWSERS = { firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] };
+/**
+ * With `E2E_LIGHT=1` (set by CI on pull requests), these fixtures run a light pass: the smoke spec
+ * and the render routes whose markup differs by pipeline (`light` in render.spec.ts). The other
+ * three still run every spec, and between them cover both Markdown processors, both highlighters,
+ * Starlight, and every check that runs on one fixture only. Pushes to main run everything.
+ */
+const LIGHT = process.env.E2E_LIGHT === '1';
+const LIGHT_FIXTURES = ['unified-shiki', 'starlight-satteri'];
+const LIGHT_SPECS = [SMOKE_SPEC, 'render.spec.ts'];
 /** The built docs site, after the fixtures, and the one spec that runs against it. */
 const DOCS_PORT = port(FIXTURES.length + 1);
 const DOCS_SPEC = 'docs-a11y.spec.ts';
@@ -69,15 +78,20 @@ export default defineConfig<FixtureOptions>({
     },
   ],
   projects: [
-    ...FIXTURES.map((fixture, index) => ({
-      name: fixture.name,
-      testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC],
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: `http://localhost:${port(index)}`,
-        fixture,
-      },
-    })),
+    ...FIXTURES.map((fixture, index) => {
+      const light = LIGHT && LIGHT_FIXTURES.includes(fixture.name);
+      return {
+        name: fixture.name,
+        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC],
+        ...(light ? { testMatch: LIGHT_SPECS } : {}),
+        use: {
+          ...devices['Desktop Chrome'],
+          baseURL: `http://localhost:${port(index)}`,
+          fixture,
+          light,
+        },
+      };
+    }),
     {
       name: INJECT_OFF.name,
       testMatch: INJECT_OFF_SPEC,
