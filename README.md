@@ -5,7 +5,7 @@
 An Astro integration that turns `mermaid` code fences into captioned, themed, enlargeable figures,
 and gives RSS feeds an image of each diagram.
 
-Documentation: <https://astro.merfolkjs.com>. The package and its README are in
+Documentation: <https://merfolk-astro.jasonworden.com>. The package and its README are in
 [`packages/astro-mermaid-kit`](packages/astro-mermaid-kit/README.md).
 
 This repository also holds:

@@ -27,11 +27,13 @@ Run these from the repository root.
 | `pnpm test:dev`          | Packs the package, installs it into two copies of satteri-shiki and one of starlight-satteri outside the workspace, and checks in Chromium that a diagram draws in `astro dev`: with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view. A workspace link would hide dev-only failures. |
 | `pnpm test:packed`       | Packs the package, installs the tarball into copies of satteri-shiki, satteri-ec and starlight-satteri outside the workspace, each with its own install, and builds them.                                                                                                                                                                            |
 | `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                          |
+| `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                  |
 
-A full local check, in the order CI runs it:
+A full local check, in the order CI runs it (`pnpm lint:workflows` needs actionlint and zizmor,
+which `brew bundle` installs):
 
 ```bash
-pnpm typecheck && pnpm format:check && pnpm build && pnpm test && pnpm test:packed
+pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm build && pnpm test && pnpm test:packed
 pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 ```
 
@@ -63,8 +65,10 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add
 "Unreleased" section of `CHANGELOG.md`.
 
 Releases are off until the repository variable `NPM_RELEASE_ENABLED` is set to `true` (Settings,
-Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository
-and `release.yml` on npmjs.com first; without it the publish fails.
+Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository,
+`release.yml` and the environment `npm` on npmjs.com first; without it the publish fails. `npm` is
+a GitHub environment (Settings, Environments) that only `main` can deploy to, and the `publish` job
+runs in it, so a copy of the workflow on another branch can't publish.
 
 A new trusted publisher expires after 2 days unless a publish through it succeeds. Add it right
 before the version bump merges. An expired one can't be renewed: delete it on npmjs.com and create
@@ -77,19 +81,19 @@ by npm trusted publishing, then tags the tested commit `v<version>`. It runs thr
 - `build` (read-only): checks whether the version is on npm, then installs, builds and packs the
   tarball, checks that its `package.json` has no `workspace:` or `catalog:` ranges, and uploads it
   as an artifact.
-- `publish`: the only job with `id-token: write`. It checks out nothing and installs nothing: it
+- `publish`: the only job with `id-token: write`, in the `npm` environment. It checks out nothing and installs nothing: it
   downloads the tarball, checks its SHA-256 and runs `npm publish --ignore-scripts` on it, so no
   dependency or build script runs while it can get a publish token.
 - `tag`: tags the commit with `contents: write` and no `id-token`. If only this job fails, re-run
   the failed jobs; the version is not published again.
 
 If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually expired or doesn't
-match this repository and `release.yml`. Re-run the failed jobs with debug logging on to get npm's
+match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
 
 ## Docs site
 
-`docs-site/` is the documentation at <https://astro.merfolkjs.com>, a Starlight site built with the
+`docs-site/` is the documentation at <https://merfolk-astro.jasonworden.com>, a Starlight site built with the
 kit. `pnpm docs:dev` serves it locally; `pnpm build && pnpm docs:build` builds it to
 `docs-site/dist/`.
 

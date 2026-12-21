@@ -15,6 +15,8 @@
   "routes": [
     { "pattern": "astro.merfolkjs.com", "custom_domain": true },
     { "pattern": "astro-mermaid-kit.merfolkjs.com", "custom_domain": true },
+    // Temporary mirror for networks that block merfolkjs.com while the domain is new.
+    { "pattern": "merfolk-astro.jasonworden.com", "custom_domain": true },
   ],
   // Serve the site only on the domain above, so no copy of it lives on workers.dev.
   "workers_dev": false,
