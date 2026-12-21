@@ -1,0 +1,23 @@
+# AGENTS.md
+
+Guidance for AI agents and contributors working in this repository.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) is the guide: read it before changing anything. It covers
+setup, the scripts and the full local check in CI's order, the layout, commits and releases, and
+the docs site and its deploy. [README.md](packages/astro-mermaid-kit/README.md) in the package is
+what users read.
+
+## Points that are easy to miss
+
+- **Brand files are copies.** The docs site's lockup (`docs-site/src/assets/`), favicon set and
+  share card (`docs-site/public/`) are copied from merfolk-js/brand, and the colours in
+  `docs-site/src/styles/merfolk.css` are typed in from its tokens. Use them as they are. When the
+  brand changes, copy them again; merfolk-js/brand's AGENTS.md lists this repository among the
+  ones to update.
+- **Logos in GitHub Markdown.** To show a different version per GitHub theme, embed both with
+  `#gh-light-mode-only` and `#gh-dark-mode-only` fragments, not `<picture>` with a
+  `prefers-color-scheme` source, which follows the reader's OS instead.
+- **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`.
+- **The docs deploy on every push to `main`.** Workers Builds does not wait for `ci`; the ruleset
+  that requires `ci` before a merge is what keeps a failing change off the site. See "Docs site"
+  in CONTRIBUTING.md.
