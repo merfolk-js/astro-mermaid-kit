@@ -24,6 +24,9 @@ release may change options or markup.
 - The docs site's home page no longer shows an "Edit page" link; the docs pages keep theirs.
 - The docs site's hero outline buttons are filled with the page colour, so the hero's dot grid no
   longer shows through them, and tint over that colour on hover.
+- The docs site targets Baseline 2025 (Chrome and Edge 141, Firefox 145, Safari 26.2 and later):
+  its build lowers JavaScript and CSS for those browsers rather than Vite's default, Baseline
+  Widely available. The published package is unchanged.
 - The docs site's "On this page" bar on narrow screens shows the section being read on the left
   and the toggle on the right, on a solid background.
 
@@ -34,6 +37,8 @@ release may change options or markup.
 
 ### CI
 
+- CI runs `pnpm docs:lint`, which flags CSS and browser JavaScript in the docs site that is
+  outside its Baseline 2025 target.
 - Releases publish from a GitHub environment that only `main` can deploy to, CI lints the workflows
   with actionlint and zizmor, and pnpm waits 3 days before resolving a newly published dependency
   version.

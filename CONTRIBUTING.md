@@ -27,13 +27,14 @@ Run these from the repository root.
 | `pnpm test:dev`          | Packs the package, installs it into two copies of satteri-shiki and one of starlight-satteri outside the workspace, and checks in Chromium that a diagram draws in `astro dev`: with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view. A workspace link would hide dev-only failures. |
 | `pnpm test:packed`       | Packs the package, installs the tarball into copies of satteri-shiki, satteri-ec and starlight-satteri outside the workspace, each with its own install, and builds them.                                                                                                                                                                            |
 | `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                          |
+| `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                 |
 | `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                  |
 
 A full local check, in the order CI runs it (`pnpm lint:workflows` needs actionlint and zizmor,
 which `brew bundle` installs):
 
 ```bash
-pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm build && pnpm test && pnpm test:packed
+pnpm lint:workflows && pnpm typecheck && pnpm format:check && pnpm docs:lint && pnpm build && pnpm test && pnpm test:packed
 pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 ```
 
@@ -107,6 +108,78 @@ dashboard (Rules → Redirect Rules) sends it to `astro.merfolkjs.com` with a 30
 and query. Workers Builds does not wait for
 `ci`; the ruleset on `main`, which requires `ci`, is what keeps a failing change from going live.
 Builds of other branches are off, so pull requests get no preview.
+
+### Browser support
+
+The docs site targets [Baseline](https://web.dev/baseline) **2025**: the features that became
+Baseline by the end of 2025. Today that means Chrome and Edge 141 or later, Firefox 145 or later,
+and Safari 26.2 or later on macOS and iOS; `pnpm --filter docs-site exec browserslist` lists them.
+This covers the docs site only. The package ships source that each user's own build compiles.
+
+Readers often arrive from a search, on a work machine whose browser is managed and updated late.
+A fixed target about a year old keeps the site readable for them and still allows modern CSS.
+Vite's own default target is Baseline Widely available, older than this, so the site sets its
+target explicitly and the build doesn't lower and prefix CSS for browsers it doesn't target.
+
+A browser older than the target still gets every page. It may miss what's newer than it.
+
+| Where                                                    | What it does                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `browserslist` in `docs-site/package.json`               | The query, `baseline 2025`                                                                            |
+| `vite.build.target` in `docs-site/astro.config.ts`       | Read from the query. What Vite lowers and prefixes CSS for, and lowers `<script>` blocks' own code to |
+| `baseline-js/use-baseline` (`eslint-plugin-baseline-js`) | Flags JavaScript features outside the target in the `<script>` blocks of `.astro` files               |
+| `css/use-baseline` (`@eslint/css`)                       | Flags CSS features outside the target in `.css` files                                                 |
+
+`pnpm docs:lint` runs both rules, from `docs-site/eslint.config.mjs`; CI runs it in the `quality`
+job. `BASELINE` there and the query in `docs-site/package.json` name the same target: change them
+together.
+
+Some things don't follow it:
+
+- **Not linted:** `<style>` blocks in `.astro` files, because `@eslint/css` reads only `.css`
+  files; HTML elements and attributes; Starlight's own components and styles; and code that runs
+  at build time in Node rather than in a browser (the components' frontmatter, `src/*.ts` and the
+  config). Vite still builds all of the site's CSS and JavaScript for the target.
+- **A year doesn't move.** Unlike "Widely available", `baseline 2025` names the same features
+  every year; bump it by hand, in both places, when the site should use newer ones. The browser
+  versions in it still grow with each release: browserslist reads them from
+  `baseline-browser-mapping`, which Dependabot updates with browserslist (the `browsers` group).
+  If the build warns that the data is more than two months old, update both.
+
+#### A feature outside the target
+
+A feature outside the target is fine to use if the page still works without it.
+
+**In CSS, put it inside `@supports`.** `css/use-baseline` accepts a feature inside an `@supports`
+block that tests for it, so no exception is needed, and browsers without it skip the block. Nest
+it inside the rule when the rule has other declarations:
+
+```css
+.sl-markdown-content p {
+  hyphens: auto;
+
+  /* Outside the Baseline target; without it, paragraphs wrap as usual. */
+  @supports (text-wrap: pretty) {
+    text-wrap: pretty;
+  }
+}
+```
+
+**Use an exception comment only when `@supports` can't test it safely**, and say what happens
+without the feature:
+
+- A font keyword such as `ui-rounded`: `font-family` accepts any name, so
+  `@supports (font-family: ui-rounded)` is true everywhere. A browser without it moves on to the
+  next font in the list.
+- JavaScript: `baseline-js/use-baseline` flags a feature even behind a check such as
+  `'requestIdleCallback' in window`, so give it a fallback and an exception.
+
+```css
+/* eslint-disable-next-line css/use-baseline -- Limited availability; a browser without ui-rounded skips to system-ui. */
+```
+
+In a `<script>` block, the same with `// eslint-disable-next-line baseline-js/use-baseline -- …`.
+Keep ignores to one line; `git grep "use-baseline --"` lists them all.
 
 The logo, favicons and share card come from [merfolk-js/brand](https://github.com/merfolk-js/brand):
 `logo/projects/astro-mermaid-kit-on-*.svg` in `docs-site/src/assets/`, `favicon/*` and the card
