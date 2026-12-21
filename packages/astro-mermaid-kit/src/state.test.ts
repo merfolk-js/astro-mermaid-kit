@@ -12,6 +12,7 @@ import {
   readManifest,
   readState,
   recordFeedImage,
+  recordShikiThemes,
   resetManifest,
 } from './state.js';
 
@@ -48,6 +49,13 @@ describe('state directory', () => {
   it.each(['build', 'dev'])('round-trips the %s command', (command) => {
     initState(pathToFileURL(`${cacheRoot}/`), options, { base: '/blog/', command });
     expect(readState()).toEqual({ options, base: '/blog/', command });
+  });
+
+  it('adds the code theme settings, keeping the rest of the state', () => {
+    init();
+    const shiki = { themes: { light: 'github-light', dark: 'github-dark' }, wrap: true };
+    recordShikiThemes(shiki);
+    expect(readState()).toEqual({ options, base: '/blog/', shiki });
   });
 
   it('writes the palette variables to palette.css', () => {

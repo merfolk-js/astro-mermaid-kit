@@ -9,7 +9,9 @@ import { renderFeedImages } from './feed/render.js';
 import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
 import { clientConfig, resolveOptions } from './options.js';
 import type { MermaidKitOptions, ResolvedOptions, SiteEnv } from './options.js';
-import { initState, paletteCssPath, resetManifest } from './state.js';
+import { shikiThemeSettings } from './source-themes.js';
+import type { ShikiThemeSettings } from './source-themes.js';
+import { initState, paletteCssPath, recordShikiThemes, resetManifest } from './state.js';
 import { createValidator } from './validate.js';
 
 /** Integrations that bring Expressive Code. Starlight adds it inside its own setup hook. */
@@ -163,6 +165,11 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
       // Every integration's setup has run, Starlight's included, so the list says whether
       // Expressive Code really runs. Starlight with `expressiveCode: false` does not add it.
       'astro:config:done': ({ config, logger }) => {
+        // The final code themes, after every integration's setup, for the <MermaidDiagram>
+        // source view on a Shiki site: it then matches a fence's, which Astro highlights itself.
+        recordShikiThemes(
+          shikiThemeSettings(config.markdown.shikiConfig as unknown as ShikiThemeSettings),
+        );
         expressiveCodeRuns =
           sourceView === 'expressive-code' && hasIntegration(config, 'astro-expressive-code');
         if (sourceView === 'expressive-code' && !expressiveCodeRuns) {

@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import { mermaidGrammar } from '@merfolk-js/astro-mermaid-kit/grammar';
 import {
+  codeThemeProps,
   diagramMeta,
   enlargeButtonAttributes,
   inlineHtml,
@@ -11,9 +12,6 @@ import {
   readState,
   separatorAfter,
 } from '@merfolk-js/astro-mermaid-kit/internal';
-// `<Code>`'s default theme, passed as an object: Expressive Code removes the bundled themes it
-// does not use from Shiki's theme list, so `<Code>` cannot find one by name on its sites.
-import githubDark from 'shiki/themes/github-dark.mjs';
 // Expressive Code's `<Code>` on a site that runs Expressive Code, and `undefined` on every other
 // site: the integration's Vite plugin serves the real component in place of this file.
 import { Code as ExpressiveCode } from './expressive-code-stub.ts';
@@ -47,7 +45,7 @@ interface Props {
 const { code, caption = true, sourceView = true, lightbox = true, width, align } = Astro.props;
 // The same attributes `buildFigure` puts on the figure and the caption.
 const layout = layoutAttributes({ width, align });
-const { options } = readState();
+const { options, shiki } = readState();
 const { mermaidLink, types, generated, order, separator } = options.captionWording;
 const { label, docUrl, article, before, keyword, after } = diagramMeta(code, types);
 // The same classes `buildFigure` puts on the figure and the caption.
@@ -70,12 +68,20 @@ const between = writtenFirst ? separatorAfter(writtenText, separator) : separato
 const showLightbox = options.lightbox && lightbox !== false;
 // Only the lightbox's </> button shows the source view, so it goes with the lightbox.
 const showSourceView = showLightbox && options.sourceView !== false && sourceView !== false;
+// Shiki's `<Code>` renders the source view unless it is plain or Expressive Code's. It takes the
+// site's own code themes (`markdown.shikiConfig`), as a fence's source view does: one theme, or a
+// light and a dark one. As objects, which `<Code>` finds on any site.
+const usesShiki =
+  showSourceView &&
+  options.sourceView !== 'plain' &&
+  !(options.sourceView === 'expressive-code' && ExpressiveCode);
+const shikiProps = usesShiki ? await codeThemeProps(shiki) : undefined;
 // The runtime's lightbox skips a diagram marked off, so it adds no button of its own.
 const diagramAttributes = options.lightbox && !showLightbox ? { 'data-lightbox': 'off' } : {};
 ---
 
 {/* Written without line breaks between tags, so the HTML has no whitespace the Markdown figure lacks. With sourceView 'plain' (syntaxHighlight: false) the source is unhighlighted, as in the Markdown figure. With 'expressive-code' it is Expressive Code's <Code>, which reads the site's Expressive Code config as a fence does; where Expressive Code turns out not to run (Starlight with expressiveCode: false) there is no such component, and it is Shiki's. */}
-<div class:list={figureClass} {...layout}><pre class="mermaid" data-diagram={code} {...diagramAttributes}>{code}</pre>{showLightbox && <button {...enlargeButtonAttributes(label)} />}{showSourceView && <div class="mermaid-source" hidden>{options.sourceView === 'plain' ? <pre><code>{code}</code></pre> : options.sourceView === 'expressive-code' && ExpressiveCode ? <ExpressiveCode code={code} lang="mermaid" /> : <Code code={code} lang={mermaidGrammar} theme={githubDark} />}</div>}</div>
+<div class:list={figureClass} {...layout}><pre class="mermaid" data-diagram={code} {...diagramAttributes}>{code}</pre>{showLightbox && <button {...enlargeButtonAttributes(label)} />}{showSourceView && <div class="mermaid-source" hidden>{options.sourceView === 'plain' ? <pre><code>{code}</code></pre> : options.sourceView === 'expressive-code' && ExpressiveCode ? <ExpressiveCode code={code} lang="mermaid" /> : <Code code={code} lang={mermaidGrammar} {...shikiProps} />}</div>}</div>
 {showCaption && <p class:list={captionClass} {...layout}>{(() => {
   const type = [`${article} `, <a href={docUrl} {...link}>{keyword ? [before, <code>{keyword}</code>, after] : label}</a>, mermaidLink && [' in ', <a href="https://mermaid.js.org/intro/" {...link}>Mermaid</a>]];
   if (!showWritten) return type;

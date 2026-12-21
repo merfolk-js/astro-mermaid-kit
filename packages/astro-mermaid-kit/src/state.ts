@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ResolvedOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
+import type { ShikiThemeSettings } from './source-themes.js';
 
 export const STATE_ENV = 'ASTRO_MERMAID_KIT_STATE_DIR';
 
@@ -22,6 +23,11 @@ export interface SiteState {
    * helpers read it, as `feed.onUnavailable: 'error'` fails builds and not `astro dev`.
    */
   command?: string;
+  /**
+   * The site's code theme settings from `markdown.shikiConfig`, recorded once every integration
+   * has run. The `<MermaidDiagram>` source view uses them on a Shiki site.
+   */
+  shiki?: ShikiThemeSettings;
 }
 
 export interface FeedImageEntry {
@@ -44,6 +50,13 @@ export function initState(cacheDir: URL, resolved: ResolvedOptions, site: SiteSt
   writeFileSync(join(dir, PALETTE_FILE), paletteCss(resolved.palette, resolved.darkSelector));
   process.env[STATE_ENV] = dir;
   return dir;
+}
+
+/** Adds the site's final code theme settings to `config.json`, in `astro:config:done`. */
+export function recordShikiThemes(shiki: ShikiThemeSettings): void {
+  const file = join(stateDir(), CONFIG_FILE);
+  const state = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  writeFileSync(file, JSON.stringify({ ...state, shiki }, null, 2));
 }
 
 function stateDir(): string {
