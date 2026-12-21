@@ -16,6 +16,7 @@ const VARIANTS = {
   plain: { MERMAID_KIT_SYNTAX_HIGHLIGHT: 'false' },
   partsOff: { MERMAID_KIT_PARTS: 'off' },
   noLightbox: { MERMAID_KIT_PARTS: 'no-lightbox' },
+  codeThemes: { MERMAID_KIT_CODE_THEMES: 'light-dark' },
 } satisfies Record<string, Record<string, string>>;
 type Variant = keyof typeof VARIANTS;
 
@@ -93,6 +94,32 @@ describe('<MermaidDiagram> with syntaxHighlight: false', () => {
 
   it.each(COMPONENT_ROUTES)('matches the Markdown figure for %s', (route) => {
     const markdown = parse(page(fixture, route, outDir('plain'))).body;
+    expect(figureHtml(component().getElementById(route)!)).toBe(figureHtml(markdown));
+  });
+});
+
+// A Shiki site with a light and a dark code theme: the component's source view takes the site's
+// `markdown.shikiConfig`, as a fence's does, rather than a fixed theme.
+describe('<MermaidDiagram> on a site with a light and a dark code theme', () => {
+  const component = () => parse(page(fixture, 'component', outDir('codeThemes')));
+
+  it.each(COMPONENT_ROUTES)('highlights the %s source with both themes and word wrap', (route) => {
+    const pre = component()
+      .getElementById(route)!
+      .querySelector('.mermaid-source > pre.astro-code')!;
+    expect([...pre.classList]).toEqual([
+      'astro-code',
+      'astro-code-themes',
+      'github-light',
+      'github-dark',
+    ]);
+    expect(pre.getAttribute('style')).toMatch(/--shiki-dark:#[0-9a-f]{6}/i);
+    expect(pre.getAttribute('style')).toMatch(/white-space: ?pre-wrap/);
+    expect(pre.querySelector('span[style*="--shiki-dark:"]')).not.toBeNull();
+  });
+
+  it.each(COMPONENT_ROUTES)('matches the Markdown figure for %s', (route) => {
+    const markdown = parse(page(fixture, route, outDir('codeThemes'))).body;
     expect(figureHtml(component().getElementById(route)!)).toBe(figureHtml(markdown));
   });
 });

@@ -5,6 +5,13 @@ release may change options or markup.
 
 ## Unreleased
 
+### Fixed
+
+- On a Shiki site, the source view under a `<MermaidDiagram>` diagram uses the site's code themes
+  from `markdown.shikiConfig` (`theme`, or `themes` with `defaultColor`, and `wrap`), as a fence's
+  source view does. It always used `github-dark`, so on a site with a light and a dark code theme
+  it stayed dark in light mode while fence source views switched.
+
 ### Package
 
 - `package.json` names the author, Jason Worden, and gives `funding` links to

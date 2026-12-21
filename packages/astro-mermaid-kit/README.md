@@ -516,8 +516,10 @@ is:
   otherwise. There is nothing more to install. Where Expressive Code is not enabled after all, as
   on Starlight with `expressiveCode: false`, the component uses Shiki as below and the build logs
   a warning; set `sourceView: 'shiki'` so fences use Shiki with the kit's grammar too.
-- On a Shiki site it is Astro's `<Code>` with the kit's grammar and the fixed `github-dark` theme.
-  `astro-expressive-code` is not needed and is not loaded. `sourceView: 'shiki'` gives this on
+- On a Shiki site it is Astro's `<Code>` with the kit's grammar and the site's code themes from
+  `markdown.shikiConfig` (`theme`, or `themes` with `defaultColor`, and `wrap`), as a fence's
+  source view has: with a light and a dark theme, it follows the site theme too. With neither set,
+  that is Astro's default, `github-dark`. `astro-expressive-code` is not needed and is not loaded. `sourceView: 'shiki'` gives this on
   an Expressive Code site too.
 - With `syntaxHighlight: false` the source is plain `pre > code`, as in the Markdown figure.
 - `sourceView: false` leaves it out.

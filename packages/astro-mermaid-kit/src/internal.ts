@@ -5,4 +5,5 @@ export { separatorAfter } from './captions.js';
 export { diagramMeta, enlargeButtonAttributes } from './diagram-meta.js';
 export { inlineHtml, inlineText, parseInline } from './inline-markdown.js';
 export { layoutAttributes } from './layout.js';
+export { codeThemeProps } from './source-themes.js';
 export { readState } from './state.js';

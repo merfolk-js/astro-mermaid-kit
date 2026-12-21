@@ -17,8 +17,9 @@ export function placeKit(kit: AstroIntegration, others: AstroIntegration[]): Ast
  * Settings every fixture shares: lossless HTML, `outDir` from `MERMAID_KIT_OUT` and `cacheDir`
  * from `MERMAID_KIT_CACHE` when set. A test that builds a fixture while another test builds it
  * too gives each build its own cache, where the kit keeps its state and feed manifest. The
- * settings tests also set `MERMAID_KIT_COMPRESS_HTML=jsx` and `MERMAID_KIT_SYNTAX_HIGHLIGHT=false`
- * on a fixture that sets no `markdown` options of its own.
+ * settings tests also set `MERMAID_KIT_COMPRESS_HTML=jsx`, `MERMAID_KIT_SYNTAX_HIGHLIGHT=false`
+ * and `MERMAID_KIT_CODE_THEMES=light-dark` (a light and a dark Shiki theme, with word wrap) on a
+ * fixture that sets no `markdown` options of its own.
  */
 export const shared: AstroUserConfig = {
   // The URL icon pack is served from here.
@@ -26,6 +27,16 @@ export const shared: AstroUserConfig = {
   compressHTML: process.env.MERMAID_KIT_COMPRESS_HTML === 'jsx' ? 'jsx' : true,
   ...(process.env.MERMAID_KIT_SYNTAX_HIGHLIGHT === 'false'
     ? { markdown: { syntaxHighlight: false } }
+    : {}),
+  ...(process.env.MERMAID_KIT_CODE_THEMES === 'light-dark'
+    ? {
+        markdown: {
+          shikiConfig: {
+            themes: { light: 'github-light', dark: 'github-dark' },
+            wrap: true,
+          },
+        },
+      }
     : {}),
   ...(process.env.MERMAID_KIT_OUT ? { outDir: process.env.MERMAID_KIT_OUT } : {}),
   ...(process.env.MERMAID_KIT_CACHE ? { cacheDir: process.env.MERMAID_KIT_CACHE } : {}),
