@@ -4,3 +4,10 @@ packages:
   - docs-site
 allowBuilds:
   esbuild: true
+# Don't resolve a version published in the last 3 days (in minutes): most malicious releases are
+# pulled within hours. Dependabot waits a week (.github/dependabot.yml); this covers installs by
+# hand and new transitive versions. These two scopes are released from repositories we control.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@merfolk-js/*'
+  - '@mermaid-lint/*'

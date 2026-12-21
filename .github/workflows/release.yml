@@ -156,6 +156,9 @@ jobs:
     if: ${{ needs.build.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Only `main` can deploy to this environment, and the trusted publisher on npmjs.com names it,
+    # so a copy of this workflow run from another branch gets an OIDC token npm won't accept.
+    environment: npm
     permissions:
       contents: read # download-artifact
       id-token: write # mint the OIDC token npm trusted publishing exchanges

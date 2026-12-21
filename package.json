@@ -20,6 +20,7 @@
     "test:packed": "node scripts/packed-install.mjs",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
+    "lint:workflows": "actionlint && zizmor --offline .github",
     "test:dev": "node scripts/dev-check.mjs"
   },
   "devDependencies": {
