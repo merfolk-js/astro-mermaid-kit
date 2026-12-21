@@ -22,6 +22,8 @@ release may change options or markup.
   diagram on its front, after the buttons on a phone. Its
   headline reads "Mermaid diagrams for Astro, from a plain code fence", balanced over its lines.
 - The docs site's home page no longer shows an "Edit page" link; the docs pages keep theirs.
+- The docs site's hero outline buttons are filled with the page colour, so the hero's dot grid no
+  longer shows through them, and tint over that colour on hover.
 - The docs site's "On this page" bar on narrow screens shows the section being read on the left
   and the toggle on the right, on a solid background.
 
