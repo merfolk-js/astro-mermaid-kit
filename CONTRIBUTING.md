@@ -89,7 +89,7 @@ verbose log.
 
 ## Docs site
 
-`docs-site/` is the documentation at <https://astro.merfolkjs.com>, a Starlight site built with the
+`docs-site/` is the documentation at <https://merfolk-astro.jasonworden.com>, a Starlight site built with the
 kit. `pnpm docs:dev` serves it locally; `pnpm build && pnpm docs:build` builds it to
 `docs-site/dist/`.
 

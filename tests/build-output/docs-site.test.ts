@@ -186,8 +186,8 @@ describe("the docs site's home page", () => {
       a.getAttribute('href'),
     );
     expect(hrefs).toEqual([
-      'https://astro-starter.merfolkjs.com/',
-      'https://starlight-starter.merfolkjs.com/',
+      'https://merfolk-astro-starter.jasonworden.com/',
+      'https://merfolk-starlight-starter.jasonworden.com/',
     ]);
   });
 });
@@ -198,8 +198,8 @@ describe("the docs site's llms.txt files", () => {
   it('writes the index and links the other two', () => {
     const index = read('llms.txt');
     expect(index).toMatch(/^# astro-mermaid-kit\n/);
-    expect(index).toContain('https://astro.merfolkjs.com/llms-full.txt');
-    expect(index).toContain('https://astro.merfolkjs.com/llms-small.txt');
+    expect(index).toContain('https://merfolk-astro.jasonworden.com/llms-full.txt');
+    expect(index).toContain('https://merfolk-astro.jasonworden.com/llms-small.txt');
   });
 
   it('keeps one copy of each drawn diagram, as a mermaid fence', () => {
@@ -216,7 +216,7 @@ describe("the docs site's llms.txt files", () => {
 });
 
 describe("the docs site's link previews and search tags", () => {
-  const SITE = 'https://astro.merfolkjs.com';
+  const SITE = 'https://merfolk-astro.jasonworden.com';
   const meta = (doc: ReturnType<typeof docsPage>, attr: string, name: string) =>
     doc.querySelector(`meta[${attr}="${name}"]`)?.getAttribute('content');
 
