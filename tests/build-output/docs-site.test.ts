@@ -158,7 +158,7 @@ describe("the docs site's header, footer and phone menu", () => {
   it.each(PAGES)('opens every link to another site in a new tab on /%s', (route) => {
     const doc = docsPage(route);
     const external = [...doc.querySelectorAll('a[href^="http"]')].filter(
-      (a) => new URL(a.getAttribute('href')!).host !== 'astro.merfolkjs.com',
+      (a) => new URL(a.getAttribute('href')!).host !== 'merfolk-astro.jasonworden.com',
     );
     expect(external.length).toBeGreaterThan(0);
     for (const a of external) {

@@ -40,7 +40,9 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     // Links to other sites, the merfolkjs.com subdomains among them, open in a new tab.
-    rehypePlugins: [[rehypeExternalLinks as RehypePlugin, { site: 'https://merfolk-astro.jasonworden.com' }]],
+    rehypePlugins: [
+      [rehypeExternalLinks as RehypePlugin, { site: 'https://merfolk-astro.jasonworden.com' }],
+    ],
   },
   integrations: [
     mermaidKit({ validate: 'mermaid-lint', iconPacks }),
@@ -61,7 +63,10 @@ export default defineConfig({
         // The share card, drawn with merfolk-js/brand's card layout (scripts/og.mjs).
         {
           tag: 'meta',
-          attrs: { property: 'og:image', content: 'https://merfolk-astro.jasonworden.com/og-card.png' },
+          attrs: {
+            property: 'og:image',
+            content: 'https://merfolk-astro.jasonworden.com/og-card.png',
+          },
         },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
