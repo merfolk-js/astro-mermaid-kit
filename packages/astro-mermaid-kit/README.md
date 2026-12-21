@@ -9,7 +9,7 @@ swaps each figure for a PNG or SVG of the diagram, drawn at build time.
 
 Documentation, with every diagram type drawn by the kit: <https://astro.merfolkjs.com>.
 
-> **Status:** 0.5.0. The package stays on 0.x while its options and markup settle,
+> **Status:** 0.5.1. The package stays on 0.x while its options and markup settle,
 > so options may change in a minor release.
 
 ## Install

@@ -5,6 +5,8 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.5.1
+
 ### Fixed
 
 - On a Shiki site, the source view under a `<MermaidDiagram>` diagram uses the site's code themes
