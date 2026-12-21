@@ -5,6 +5,17 @@ release may change options or markup.
 
 ## Unreleased
 
+### Fixed
+
+- Each drawn diagram has an accessible name. Mermaid draws a diagram as `<svg role="img">` and
+  names it only from `accTitle`, so a screen reader said just "image" and axe reported
+  `svg-img-alt`. The browser runtime now gives such an SVG an `aria-label` after every render
+  (theme switches and view transitions included): the diagram's type ("Sequence diagram"), after
+  the written caption when one shows ("Login flow, sequence diagram"). The figure carries it as
+  `data-name` on `pre.mermaid`. A diagram with `accTitle` keeps Mermaid's name, and the lightbox's
+  enlarged copy has the name too. A site that turned off axe's `svg-img-alt` rule for the kit's
+  diagrams can turn it back on.
+
 ### Changed
 
 - The docs site's "On this page" bar on narrow screens shows the section being read on the left

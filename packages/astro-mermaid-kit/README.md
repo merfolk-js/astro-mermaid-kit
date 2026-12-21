@@ -292,6 +292,29 @@ the paragraph it always had, with no spans. To put the two parts on separate lin
 The Enlarge button's label and the feed's alt text still come from the diagram's type, or from
 `accTitle` and `accDescr` in the feed.
 
+### Accessible names
+
+Mermaid draws each diagram as an image (`<svg role="img">`) and names it only when the source
+declares `accTitle`. The kit names every other drawn diagram, so a screen reader says more than
+"image" and axe's `svg-img-alt` rule passes. The name is the diagram's type, from the same table as
+the Enlarge button's label ("Sequence diagram"), after the written caption when one shows ("Login
+flow, sequence diagram"). [Wording for a type](#caption-wording) changes it too. A diagram whose source
+has `accTitle` keeps Mermaid's name:
+
+````md
+```mermaid
+sequenceDiagram
+  accTitle: Sign-in steps
+  accDescr: The visitor signs in and the server answers.
+  Visitor->>Server: Sign in
+```
+````
+
+The figure carries the name as `data-name` on `pre.mermaid`; the browser runtime sets it as the
+SVG's `aria-label` each time the diagram is drawn. The lightbox's enlarged copy keeps it, inside a
+dialog named "Enlarged sequence diagram". A diagram that fails to draw keeps its source text and
+gets no name.
+
 ## Palettes
 
 Two presets ship in the first release:

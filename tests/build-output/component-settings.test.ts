@@ -135,6 +135,17 @@ describe('<MermaidDiagram> props on a site with captions, lightbox and sourceVie
       expect(figure.nextElementSibling).toBeNull();
     },
   );
+
+  it('leaves a written caption that does not show out of the diagram name', () => {
+    const doc = parse(page(fixture, 'written-caption', outDir('partsOff')));
+    const names = [...doc.querySelectorAll('#markdown pre.mermaid, #component pre.mermaid')].map(
+      (pre) => pre.getAttribute('data-name'),
+    );
+    expect(names).toEqual([
+      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart', 'Flowchart'],
+      ...['Flowchart', 'Flowchart', 'Sequence diagram', 'Flowchart', 'Flowchart'],
+    ]);
+  });
 });
 
 describe('lightbox: false on the site', () => {

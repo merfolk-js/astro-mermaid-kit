@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inlineHtml, inlineText, parseInline } from './inline-markdown.js';
+import { htmlText, inlineHtml, inlineText, parseInline } from './inline-markdown.js';
 
 const html = (text: string) => inlineHtml(parseInline(text));
 
@@ -90,5 +90,34 @@ describe('inlineHtml', () => {
 describe('inlineText', () => {
   it('is the text without markup', () => {
     expect(inlineText(parseInline('The [auth **spec**](/s), `v2`!'))).toBe('The auth spec, v2!');
+  });
+});
+
+describe('htmlText', () => {
+  it('drops tags and reads character references back', () => {
+    expect(htmlText('<a href="/x">Log &amp; <em>sign</em></a> &lt;in&gt; &#39;now&#x27;')).toBe(
+      "Log & sign <in> 'now'",
+    );
+  });
+
+  it('reads escaped markup back as text, which callers escape again', () => {
+    expect(htmlText('&lt;script&gt;alert(1)&lt;/script&gt;')).toBe('<script>alert(1)</script>');
+  });
+
+  it('keeps an unclosed < and what follows it as text', () => {
+    expect(htmlText('1 <b>and</b> 2 < 3')).toBe('1 and 2 < 3');
+    expect(htmlText('a <b')).toBe('a <b');
+    expect(htmlText('<<b>>')).toBe('>');
+  });
+
+  it('takes linear time on long runs of <', () => {
+    const start = performance.now();
+    expect(htmlText('<'.repeat(100_000))).toBe('<'.repeat(100_000));
+    expect(htmlText('<a'.repeat(50_000) + '>')).toBe('');
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('leaves unknown or invalid references as written', () => {
+    expect(htmlText('&copy; &#0; &#x110000;')).toBe('&copy; &#0; &#x110000;');
   });
 });

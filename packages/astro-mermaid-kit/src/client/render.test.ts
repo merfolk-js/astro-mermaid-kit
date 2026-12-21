@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mermaidInitConfig, resolveOptions } from '../options.js';
 import type { ClientConfig } from './index.js';
-import { createRenderer, currentMode, withGanttWidth } from './render.js';
+import { createRenderer, currentMode, nameDiagram, withGanttWidth } from './render.js';
 
 const mermaidApi = vi.hoisted(() => ({
   initialize: vi.fn(),
@@ -309,5 +309,73 @@ describe('icon packs', () => {
     expect(mermaidApi.registerIconPacks).toHaveBeenCalledWith([
       { name: 'kit', icons: { prefix: 'kit', icons: { box: { body: '<rect/>' } } } },
     ]);
+  });
+});
+
+describe('nameDiagram', () => {
+  const pre = (html: string, name?: string) => {
+    document.body.innerHTML = `<pre class="mermaid"${name ? ` data-name="${name}"` : ''}>${html}</pre>`;
+    return document.querySelector('pre')!;
+  };
+
+  it("gives a drawn diagram the figure's name", () => {
+    const el = pre('<svg role="img"></svg>', 'Login flow, sequence diagram');
+    nameDiagram(el);
+    expect(el.querySelector('svg')!.getAttribute('aria-label')).toBe(
+      'Login flow, sequence diagram',
+    );
+  });
+
+  it('falls back to "Diagram" without a name', () => {
+    const el = pre('<svg role="img"></svg>');
+    nameDiagram(el);
+    expect(el.querySelector('svg')!.getAttribute('aria-label')).toBe('Diagram');
+  });
+
+  it('leaves a diagram named by its accTitle alone', () => {
+    for (const svg of [
+      '<svg aria-labelledby="t"><title id="t">Mine</title></svg>',
+      '<svg aria-label="Mine"></svg>',
+      '<svg><title>Mine</title></svg>',
+    ]) {
+      const el = pre(svg, 'Flowchart');
+      nameDiagram(el);
+      expect(el.querySelector('svg')!.getAttribute('aria-label')).toBe(
+        svg.includes('aria-label=') ? 'Mine' : null,
+      );
+    }
+  });
+
+  it('does nothing to a diagram that is not drawn', () => {
+    const el = pre('graph TD', 'Flowchart');
+    nameDiagram(el);
+    expect(el.innerHTML).toBe('graph TD');
+  });
+
+  it('names every drawn diagram on each render, and not one that failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    document.body.innerHTML =
+      '<pre class="mermaid" data-diagram="bad" data-name="Flowchart">bad</pre>' +
+      '<pre class="mermaid" data-diagram="graph TD" data-name="Flowchart">graph TD</pre>';
+    mermaidApi.run.mockImplementation(async () => {
+      document.querySelectorAll('pre.mermaid')[1]!.innerHTML = '<svg role="img"></svg>';
+    });
+    const renderer = createRenderer(config);
+    for (const mode of ['light', 'dark'] as const) {
+      await renderer.render(mode);
+      const [bad, good] = document.querySelectorAll('pre.mermaid');
+      expect(bad!.textContent).toBe('bad');
+      expect(good!.querySelector('svg')!.getAttribute('aria-label')).toBe('Flowchart');
+    }
+  });
+
+  it('names the diagram before the lightbox enhances it', async () => {
+    document.body.innerHTML =
+      '<pre class="mermaid" data-diagram="graph TD" data-name="Flowchart">graph TD</pre>';
+    let seen: string | null = null;
+    await createRenderer(config, () => {
+      seen = document.querySelector('svg')!.getAttribute('aria-label');
+    }).render('light');
+    expect(seen).toBe('Flowchart');
   });
 });
