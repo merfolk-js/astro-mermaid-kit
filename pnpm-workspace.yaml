@@ -7,7 +7,11 @@ allowBuilds:
 # Don't resolve a version published in the last 3 days (in minutes): most malicious releases are
 # pulled within hours. Dependabot waits a week (.github/dependabot.yml); this covers installs by
 # hand and new transitive versions. These two scopes are released from repositories we control.
+# mermaid is not ours, but a new mermaid-lint can need a new mermaid the day it ships;
+# `@mermaid-js/*` is released with it.
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@merfolk-js/*'
   - '@mermaid-lint/*'
+  - mermaid
+  - '@mermaid-js/*'
