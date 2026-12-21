@@ -123,12 +123,12 @@ target explicitly and the build doesn't lower and prefix CSS for browsers it doe
 
 A browser older than the target still gets every page. It may miss what's newer than it.
 
-| Where                                                    | What it does                                                                            |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `browserslist` in `docs-site/package.json`               | The query, `baseline 2025`                                                              |
-| `vite.build.target` in `docs-site/astro.config.ts`       | Read from the query. What Vite lowers JavaScript syntax and CSS to                      |
-| `baseline-js/use-baseline` (`eslint-plugin-baseline-js`) | Flags JavaScript features outside the target in the `<script>` blocks of `.astro` files |
-| `css/use-baseline` (`@eslint/css`)                       | Flags CSS features outside the target in `.css` files                                   |
+| Where                                                    | What it does                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `browserslist` in `docs-site/package.json`               | The query, `baseline 2025`                                                                            |
+| `vite.build.target` in `docs-site/astro.config.ts`       | Read from the query. What Vite lowers and prefixes CSS for, and lowers `<script>` blocks' own code to |
+| `baseline-js/use-baseline` (`eslint-plugin-baseline-js`) | Flags JavaScript features outside the target in the `<script>` blocks of `.astro` files               |
+| `css/use-baseline` (`@eslint/css`)                       | Flags CSS features outside the target in `.css` files                                                 |
 
 `pnpm docs:lint` runs both rules, from `docs-site/eslint.config.mjs`; CI runs it in the `quality`
 job. `BASELINE` there and the query in `docs-site/package.json` name the same target: change them

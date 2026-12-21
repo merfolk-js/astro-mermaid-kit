@@ -41,8 +41,10 @@ export default defineConfig({
   compressHTML: true,
   vite: {
     build: {
-      // The browser support target (`browserslist` in package.json): what Vite lowers JavaScript
-      // syntax and CSS for. cssTarget follows it. See "Browser support" in CONTRIBUTING.md.
+      // The browser support target (`browserslist` in package.json): what Vite lowers and prefixes
+      // CSS for (cssTarget follows it), and lowers the code written in `<script>` blocks to. Modules
+      // those scripts import are built for esnext whatever this says. See "Browser
+      // support" in CONTRIBUTING.md.
       target: viteTargets(browserslist()),
     },
   },
