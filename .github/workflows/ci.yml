@@ -106,8 +106,9 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      # --only-shell: the specs run headless, so Chromium's headless shell is enough.
       - name: Install browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
 
       - name: Build
         run: pnpm build
@@ -115,8 +116,9 @@ jobs:
       - name: Build fixtures
         run: pnpm build:fixtures
 
+      # `pnpm test:e2e` without `pnpm test:dev`, which the e2e-dev job runs alongside this one.
       - name: Browser tests
-        run: pnpm test:e2e
+        run: pnpm exec playwright test
 
       - name: Upload traces
         if: ${{ failure() }}
@@ -126,13 +128,35 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  # `pnpm test:dev`: the packed package in `astro dev`, in Chromium. Its own job, so it runs
+  # alongside the e2e job's browser tests. It needs the package build, not the fixtures.
+  e2e-dev:
+    name: e2e (astro dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Build
+        run: pnpm build
+
+      - name: Dev-server tests
+        run: pnpm test:dev
+
   # The single required status check: fails unless every job above succeeded. A skipped or
   # cancelled job fails it too.
   ci:
     name: ci
     # Keep always(): without it a failed need skips this job, and a skipped job reports no result.
     if: always()
-    needs: [quality, test, e2e]
+    needs: [quality, test, e2e, e2e-dev]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

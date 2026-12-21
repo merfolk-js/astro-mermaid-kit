@@ -32,6 +32,9 @@ export default defineConfig<FixtureOptions>({
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
+  // Playwright's default is half the cores, 2 on GitHub's 4-vCPU runner. The specs wait on the
+  // browser, not on each other, so CI uses every core.
+  workers: CI ? '100%' : undefined,
   reporter: CI ? [['github'], ['list']] : 'list',
   use: {
     // Start every test in light mode, whatever the machine's setting: Starlight follows it.

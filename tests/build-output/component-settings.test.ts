@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { COMPONENT_ROUTES, FIXTURES, figureHtml, page, parse, sourceOf } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // Astro's defaults, with one site setting changed per build.
 const fixture = FIXTURES.find((f) => f.name === 'satteri-shiki')!;
@@ -36,7 +33,7 @@ const logs = new Map<Variant, string>();
 beforeAll(async () => {
   // One at a time: two builds of one fixture would share its `.astro/` folder.
   for (const variant of Object.keys(VARIANTS) as Variant[]) {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+    const { stdout, stderr } = await astroBuild({
       cwd: fixture.dir,
       env: {
         ...buildEnv,

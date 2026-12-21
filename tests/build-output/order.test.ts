@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { CONTENT_ROUTES, FIXTURES, page } from './fixtures.js';
-
-const run = promisify(execFile);
 
 /** The fixtures whose other integrations add to the Markdown processor or the highlighter. */
 const ORDERED = FIXTURES.filter((fixture) =>
@@ -28,7 +25,7 @@ beforeAll(async () => {
   await Promise.all(
     ORDERED.map(async (fixture) => {
       for (const order of ORDERS) {
-        const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+        const { stdout, stderr } = await astroBuild({
           cwd: fixture.dir,
           env: {
             ...process.env,

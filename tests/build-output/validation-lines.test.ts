@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { FIXTURES } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // The fixtures with validation on: Starlight on Sätteri and on unified. Each builds a broken
 // fence from a content collection's .md file (Astro hands the processor its body without the
@@ -27,7 +24,7 @@ const logs = new Map<string, string>();
 
 beforeAll(async () => {
   for (const fixture of fixtures) {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+    const { stdout, stderr } = await astroBuild({
       cwd: fixture.dir,
       env: {
         ...buildEnv,

@@ -1,15 +1,12 @@
-import { execFile } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { findChromium } from '../../packages/astro-mermaid-kit/src/feed/chromium.js';
 import { KIT_ICON_COLOUR, KITREMOTE_ICON_COLOUR } from '../../fixtures/shared/icon-packs.js';
+import { astroBuild } from './build.js';
 import { FIXTURES, parse } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // Only satteri-ec has a blog and a feed: three posts, two of which share one diagram.
 const fixture = FIXTURES.find((f) => f.name === 'satteri-ec')!;
@@ -70,10 +67,10 @@ beforeAll(async () => {
     (variant) => chromium || WITHOUT_CHROMIUM.includes(variant),
   );
   // One at a time: Astro writes a fixture's prerender chunks to its own `.astro/` folder, which
-  // two builds of the same fixture would share. Each build still gets its own cache, where the
-  // kit keeps its state and feed manifest.
+  // two builds of the same fixture would share (astroBuild() also waits for other files' builds
+  // of it). Each build still gets its own cache, where the kit keeps its state and feed manifest.
   for (const variant of variants) {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+    const { stdout, stderr } = await astroBuild({
       cwd: fixture.dir,
       env: {
         ...buildEnv,
@@ -86,7 +83,7 @@ beforeAll(async () => {
     logs.set(variant, stdout + stderr);
   }
   try {
-    await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+    await astroBuild({
       cwd: fixture.dir,
       env: {
         ...buildEnv,
@@ -283,7 +280,7 @@ describe(`feed images on satteri-ec${NEEDS_CHROMIUM}`, () => {
   it.skipIf(!chromium)(
     'fails the build when an icon pack does not load',
     async () => {
-      const failure = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+      const failure = await astroBuild({
         cwd: fixture.dir,
         env: {
           ...buildEnv,
