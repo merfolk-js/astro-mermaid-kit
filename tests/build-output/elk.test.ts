@@ -1,15 +1,12 @@
-import { execFile } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { promisify } from 'node:util';
 import { chromium as playwright } from '@playwright/test';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { findChromium } from '../../packages/astro-mermaid-kit/src/feed/chromium.js';
+import { astroBuild } from './build.js';
 import { FIXTURES, page, pageScripts, parse } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // The ELK layout for a whole site: `mermaidConfig: { layout: 'elk' }`. The kit pins no layout, so
 // without it Mermaid uses its own `layered` engine. satteri-ec is built with ELK
@@ -38,7 +35,7 @@ const elkDist = join(root, 'dist');
 const layeredDist = join(fixture.dir, 'dist');
 
 beforeAll(async () => {
-  await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+  await astroBuild({
     cwd: fixture.dir,
     env: {
       ...buildEnv,

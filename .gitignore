@@ -6,6 +6,7 @@ dist/
 test-results/
 playwright-report/
 dist-inject-off/
+.test-builds/
 
 # Design and planning notes, kept locally
 docs/superpowers/

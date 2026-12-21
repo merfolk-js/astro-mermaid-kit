@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { FIXTURES } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // The fixtures with validation on: Starlight on Sätteri and on unified. Each builds a broken
 // fence from a content collection's .md file (Astro hands the processor its body without the
@@ -26,18 +23,20 @@ const root = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-lines-'));
 const logs = new Map<string, string>();
 
 beforeAll(async () => {
-  for (const fixture of fixtures) {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        MERMAID_KIT_OUT: join(root, fixture.name, 'dist'),
-        MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    logs.set(fixture.name, stdout + stderr);
-  }
+  await Promise.all(
+    fixtures.map(async (fixture) => {
+      const { stdout, stderr } = await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          MERMAID_KIT_OUT: join(root, fixture.name, 'dist'),
+          MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      logs.set(fixture.name, stdout + stderr);
+    }),
+  );
 }, 300_000);
 
 afterAll(() => {

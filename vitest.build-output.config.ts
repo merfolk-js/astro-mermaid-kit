@@ -4,8 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['tests/build-output/**/*.test.ts'],
-    // Some test files build fixtures again. Two builds of one fixture at once would share its
-    // `.astro/` folder, where Astro writes prerender chunks, so the files take turns.
-    fileParallelism: false,
+    // Some test files build fixtures again. The files run in parallel, and so do their builds:
+    // see astroBuild() in build.ts.
   },
 });

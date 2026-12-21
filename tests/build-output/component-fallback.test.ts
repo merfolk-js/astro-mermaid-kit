@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { COMPONENT_ROUTES, FIXTURES, page, parse } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // Two sites where `<MermaidDiagram>` has no Expressive Code component to use, and what it does.
 
@@ -38,7 +35,7 @@ async function build(fixtureName: string, name: string, env: Record<string, stri
     maxBuffer: 64 * 1024 * 1024,
   };
   try {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], options);
+    const { stdout, stderr } = await astroBuild(options);
     return { fixture, outDir, ok: true, log: stdout + stderr };
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
@@ -51,11 +48,10 @@ let withoutKit: Build;
 let expressiveCodeOff: Build;
 
 beforeAll(async () => {
-  // One at a time, as in component-settings.test.ts.
-  withoutKit = await build('satteri-shiki', 'without-kit', { MERMAID_KIT_ABSENT: '1' });
-  expressiveCodeOff = await build('starlight-satteri', 'ec-off', {
-    MERMAID_KIT_STARLIGHT_EC: 'false',
-  });
+  [withoutKit, expressiveCodeOff] = await Promise.all([
+    build('satteri-shiki', 'without-kit', { MERMAID_KIT_ABSENT: '1' }),
+    build('starlight-satteri', 'ec-off', { MERMAID_KIT_STARLIGHT_EC: 'false' }),
+  ]);
 }, 300_000);
 
 afterAll(() => {

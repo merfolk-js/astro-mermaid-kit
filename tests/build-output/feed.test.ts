@@ -1,15 +1,12 @@
-import { execFile } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { findChromium } from '../../packages/astro-mermaid-kit/src/feed/chromium.js';
 import { KIT_ICON_COLOUR, KITREMOTE_ICON_COLOUR } from '../../fixtures/shared/icon-packs.js';
+import { astroBuild } from './build.js';
 import { FIXTURES, parse } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // Only satteri-ec has a blog and a feed: three posts, two of which share one diagram.
 const fixture = FIXTURES.find((f) => f.name === 'satteri-ec')!;
@@ -69,37 +66,45 @@ beforeAll(async () => {
   const variants = (Object.keys(VARIANTS) as Variant[]).filter(
     (variant) => chromium || WITHOUT_CHROMIUM.includes(variant),
   );
-  // One at a time: Astro writes a fixture's prerender chunks to its own `.astro/` folder, which
-  // two builds of the same fixture would share. Each build still gets its own cache, where the
-  // kit keeps its state and feed manifest.
-  for (const variant of variants) {
-    const { stdout, stderr } = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        ...VARIANTS[variant],
-        MERMAID_KIT_OUT: outDir(variant),
-        MERMAID_KIT_CACHE: join(root, variant, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    logs.set(variant, stdout + stderr);
-  }
-  try {
-    await run('pnpm', ['exec', 'astro', 'build', '--force'], {
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        ...REQUIRED_WITHOUT_PLAYWRIGHT,
-        MERMAID_KIT_OUT: failedOut,
-        MERMAID_KIT_CACHE: join(root, 'failed', 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  } catch (error) {
-    const { code, stdout, stderr } = error as { code?: unknown; stdout?: string; stderr?: string };
-    failed = { code, output: `${stdout ?? ''}${stderr ?? ''}` };
-  }
+  // Every build side by side, each with its own cache, where the kit keeps its state and feed
+  // manifest.
+  const fail = async () => {
+    try {
+      await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          ...REQUIRED_WITHOUT_PLAYWRIGHT,
+          MERMAID_KIT_OUT: failedOut,
+          MERMAID_KIT_CACHE: join(root, 'failed', 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch (error) {
+      const { code, stdout, stderr } = error as {
+        code?: unknown;
+        stdout?: string;
+        stderr?: string;
+      };
+      failed = { code, output: `${stdout ?? ''}${stderr ?? ''}` };
+    }
+  };
+  await Promise.all([
+    ...variants.map(async (variant) => {
+      const { stdout, stderr } = await astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          ...VARIANTS[variant],
+          MERMAID_KIT_OUT: outDir(variant),
+          MERMAID_KIT_CACHE: join(root, variant, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      logs.set(variant, stdout + stderr);
+    }),
+    fail(),
+  ]);
 }, 480_000);
 
 afterAll(() => {
@@ -283,7 +288,7 @@ describe(`feed images on satteri-ec${NEEDS_CHROMIUM}`, () => {
   it.skipIf(!chromium)(
     'fails the build when an icon pack does not load',
     async () => {
-      const failure = await run('pnpm', ['exec', 'astro', 'build', '--force'], {
+      const failure = await astroBuild({
         cwd: fixture.dir,
         env: {
           ...buildEnv,

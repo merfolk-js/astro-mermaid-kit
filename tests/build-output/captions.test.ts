@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { astroBuild } from './build.js';
 import { FIXTURES, figureHtml, page, parse } from './fixtures.js';
-
-const run = promisify(execFile);
 
 // Caption wording from `captions` (fixture-config.ts, MERMAID_KIT_CAPTIONS=custom): flowchart
 // reworded with its own docs link, mindmap reworded, a new `wardley` type, and no " in Mermaid".
@@ -26,18 +23,20 @@ const root = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-captions-'));
 const outDir = (name: string) => join(root, name, 'dist');
 
 beforeAll(async () => {
-  for (const fixture of fixtures) {
-    await run('pnpm', ['exec', 'astro', 'build', '--force'], {
-      cwd: fixture.dir,
-      env: {
-        ...buildEnv,
-        MERMAID_KIT_CAPTIONS: 'custom',
-        MERMAID_KIT_OUT: outDir(fixture.name),
-        MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
-      },
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  }
+  await Promise.all(
+    fixtures.map((fixture) =>
+      astroBuild({
+        cwd: fixture.dir,
+        env: {
+          ...buildEnv,
+          MERMAID_KIT_CAPTIONS: 'custom',
+          MERMAID_KIT_OUT: outDir(fixture.name),
+          MERMAID_KIT_CACHE: join(root, fixture.name, 'cache'),
+        },
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+    ),
+  );
 }, 300_000);
 
 afterAll(() => {
