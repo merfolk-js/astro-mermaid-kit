@@ -91,7 +91,8 @@ h1#_top,
 }
 
 /* The home page's hero buttons: one weight of text, and a 2px accent outline on the secondary ones
-   so they hold their own beside the filled one (Starlight draws a 1px outline). */
+   so they hold their own beside the filled one (Starlight draws a 1px outline). The secondary ones
+   are filled with the page colour so the hero's dot grid does not show through them. */
 .hero .actions {
   gap: 0.75rem;
 }
@@ -101,9 +102,10 @@ h1#_top,
 .hero .sl-link-button.secondary {
   border-width: 2px;
   border-color: var(--sl-color-text-accent);
+  background-color: var(--sl-color-bg);
 }
 .hero .sl-link-button.secondary:hover {
-  background-color: color-mix(in srgb, var(--sl-color-text-accent) 12%, transparent);
+  background-color: color-mix(in srgb, var(--sl-color-text-accent) 12%, var(--sl-color-bg));
   color: var(--sl-color-white);
 }
 /* Side by side, the two config snippets take the same height, the shorter one padded at the foot. */
