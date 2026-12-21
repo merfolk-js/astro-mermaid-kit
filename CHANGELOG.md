@@ -5,6 +5,11 @@ release may change options or markup.
 
 ## Unreleased
 
+### Changed
+
+- The docs site's "On this page" bar on narrow screens shows the section being read on the left
+  and the toggle on the right, on a solid background.
+
 ## 0.5.1
 
 ### Fixed
