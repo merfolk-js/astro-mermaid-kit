@@ -10,6 +10,11 @@ release may change options or markup.
 - The docs site's "On this page" bar on narrow screens shows the section being read on the left
   and the toggle on the right, on a solid background.
 
+### Tests
+
+- The browser tests run axe on the built docs site (the home page, a docs page and a page with a
+  diagram, each in the light and the dark theme) and fail on any violation.
+
 ## 0.5.1
 
 ### Fixed

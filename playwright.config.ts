@@ -19,11 +19,14 @@ const INJECT_OFF_SPEC = 'inject-off.spec.ts';
 const SMOKE_SPEC = 'smoke.spec.ts';
 const SMOKE_FIXTURES = ['satteri-shiki', 'satteri-ec'];
 const SMOKE_BROWSERS = { firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] };
+/** The built docs site, after the fixtures, and the one spec that runs against it. */
+const DOCS_PORT = port(FIXTURES.length + 1);
+const DOCS_SPEC = 'docs-a11y.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
-// spec on two fixtures. They run against `astro preview`, so run `pnpm build` and
-// `pnpm build:fixtures` first.
+// spec on two fixtures. The `docs-site` project runs axe on the built docs site. They run against
+// `astro preview`, so run `pnpm build` and `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -54,11 +57,18 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${INJECT_OFF_PORT}/assets/`,
       reuseExistingServer: !CI,
     },
+    {
+      // docs-site/dist/, which `pnpm build:fixtures` builds last.
+      command: `pnpm exec astro preview --port ${DOCS_PORT} --ignore-lock`,
+      cwd: 'docs-site',
+      url: `http://localhost:${DOCS_PORT}/`,
+      reuseExistingServer: !CI,
+    },
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => ({
       name: fixture.name,
-      testIgnore: INJECT_OFF_SPEC,
+      testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC],
       use: {
         ...devices['Desktop Chrome'],
         baseURL: `http://localhost:${port(index)}`,
@@ -73,6 +83,12 @@ export default defineConfig<FixtureOptions>({
         baseURL: `http://localhost:${INJECT_OFF_PORT}`,
         fixture: INJECT_OFF.fixture,
       },
+    },
+    {
+      // axe on the docs site in Chromium. Its spec uses no fixture.
+      name: 'docs-site',
+      testMatch: DOCS_SPEC,
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${DOCS_PORT}` },
     },
     ...Object.entries(SMOKE_BROWSERS).flatMap(([browser, device]) =>
       SMOKE_FIXTURES.map((name) => {
