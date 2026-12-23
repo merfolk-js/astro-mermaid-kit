@@ -27,7 +27,7 @@ describe.each(FIXTURES)('width and alignment on $name', (fixture) => {
 
   it('keeps the written caption of a fence that sets a width too', () => {
     const caption = doc.querySelectorAll('#markdown p.mermaid-caption')[1]!;
-    expect(caption.textContent).toBe('Twenty rem at most. A flowchart in Mermaid');
+    expect(caption.textContent).toBe('A Mermaid flowchart: Twenty rem at most');
   });
 
   it('leaves a diagram without either as it was', () => {

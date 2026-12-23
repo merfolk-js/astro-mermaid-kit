@@ -18,11 +18,11 @@ describe('resolveOptions', () => {
       darkSelector: "html[data-theme='dark']",
       captions: true,
       captionWording: {
-        mermaidLink: true,
+        mermaid: true,
         types: BUILT_IN_TYPES,
         generated: 'always',
-        order: 'written-first',
-        separator: '. ',
+        order: 'generated-first',
+        separator: ': ',
       },
       lightbox: true,
       sourceView: 'plain',
@@ -286,11 +286,11 @@ describe('inject sub-keys that are not booleans', () => {
 describe('captions', () => {
   it('resolves the object form into captions on and the merged wording', () => {
     const resolved = resolveOptions(
-      { captions: { mermaidLink: false, types: { kanban: { label: 'task board' } } } },
+      { captions: { mermaid: false, types: { kanban: { label: 'task board' } } } },
       plain,
     );
     expect(resolved.captions).toBe(true);
-    expect(resolved.captionWording.mermaidLink).toBe(false);
+    expect(resolved.captionWording.mermaid).toBe(false);
     expect(resolved.captionWording.types.kanban!.label).toBe('task board');
   });
 

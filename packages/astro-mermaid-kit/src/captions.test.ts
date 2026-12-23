@@ -3,42 +3,49 @@ import { isResolvedWording, resolveCaptions, separatorAfter } from './captions.j
 import { BUILT_IN_TYPES, diagramMeta, spokenText } from './diagram-meta.js';
 
 /** How a written caption and the generated one share the line, by default. */
-const LAYOUT = { generated: 'always', order: 'written-first', separator: '. ' };
+const LAYOUT = { generated: 'always', order: 'generated-first', separator: ': ' };
 
 describe('resolveCaptions', () => {
-  it.each([undefined, true])('%j: captions on, the built-in table, the Mermaid link', (option) => {
+  it.each([undefined, true])('%j: captions on, the built-in table, the word Mermaid', (option) => {
     expect(resolveCaptions(option)).toEqual({
       captions: true,
-      captionWording: { mermaidLink: true, types: BUILT_IN_TYPES, ...LAYOUT },
+      captionWording: { mermaid: true, types: BUILT_IN_TYPES, ...LAYOUT },
     });
   });
 
   it('false: captions off, the built-in table still names diagrams', () => {
     expect(resolveCaptions(false)).toEqual({
       captions: false,
-      captionWording: { mermaidLink: true, types: BUILT_IN_TYPES, ...LAYOUT },
+      captionWording: { mermaid: true, types: BUILT_IN_TYPES, ...LAYOUT },
     });
   });
 
-  it('an object turns captions on, with mermaidLink as given', () => {
-    const { captions, captionWording } = resolveCaptions({ mermaidLink: false });
+  it('an object turns captions on, with mermaid as given', () => {
+    const { captions, captionWording } = resolveCaptions({ mermaid: false });
     expect(captions).toBe(true);
-    expect(captionWording.mermaidLink).toBe(false);
+    expect(captionWording.mermaid).toBe(false);
     expect(captionWording.types).toEqual(BUILT_IN_TYPES);
   });
 
   it('keeps generated, order and separator as given', () => {
     const { captionWording } = resolveCaptions({
       generated: 'unless-written',
-      order: 'generated-first',
-      separator: ': ',
+      order: 'written-first',
+      separator: ' / ',
     });
     expect(captionWording).toMatchObject({
       generated: 'unless-written',
-      order: 'generated-first',
-      separator: ': ',
+      order: 'written-first',
+      separator: ' / ',
     });
     expect(resolveCaptions({ separator: '' }).captionWording.separator).toBe('');
+  });
+
+  it('separates with a full stop when the written caption comes first, unless told otherwise', () => {
+    const separator = (option: object) => resolveCaptions(option).captionWording.separator;
+    expect(separator({ order: 'written-first' })).toBe('. ');
+    expect(separator({ order: 'generated-first' })).toBe(': ');
+    expect(separator({ order: 'written-first', separator: ' / ' })).toBe(' / ');
   });
 
   it.each([
@@ -101,7 +108,7 @@ describe('resolveCaptions', () => {
     expect(isResolvedWording(captionWording)).toBe(true);
     expect(isResolvedWording(resolveCaptions(false).captionWording)).toBe(true);
     expect(isResolvedWording(JSON.parse(JSON.stringify(captionWording)))).toBe(false);
-    expect(isResolvedWording({ mermaidLink: true, types: {} })).toBe(false);
+    expect(isResolvedWording({ mermaid: true, types: {} })).toBe(false);
   });
 
   it('keeps reserved names as own keys, and a source without an entry stays unknown', () => {
@@ -122,10 +129,11 @@ describe('resolveCaptions', () => {
   it.each([
     ['null', null, 'astro-mermaid-kit: captions must be a boolean or an object'],
     ['a string', 'yes', 'astro-mermaid-kit: captions must be a boolean or an object'],
+    ['mermaid 1', { mermaid: 1 }, 'astro-mermaid-kit: captions.mermaid must be a boolean'],
     [
-      'mermaidLink 1',
-      { mermaidLink: 1 },
-      'astro-mermaid-kit: captions.mermaidLink must be a boolean',
+      'mermaidLink, removed',
+      { mermaidLink: false },
+      'astro-mermaid-kit: captions.mermaidLink was removed',
     ],
     ['types an array', { types: [] }, 'astro-mermaid-kit: captions.types must be an object'],
     [

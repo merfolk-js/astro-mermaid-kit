@@ -57,7 +57,7 @@ function figureHtml(source = SOURCE, { caption = true } = {}): string {
     h('div', { className: ['mermaid-source'], hidden: true }, [h('pre', h('code', source))]),
   ]);
   const captionP = h('p', { className: ['mermaid-caption', 'not-prose'] }, [
-    'A ',
+    'A Mermaid ',
     h(
       'a',
       {
@@ -67,18 +67,12 @@ function figureHtml(source = SOURCE, { caption = true } = {}): string {
       },
       [h('code', 'flowchart')],
     ),
-    ' in ',
-    h(
-      'a',
-      { href: 'https://mermaid.js.org/intro/', target: '_blank', rel: 'noreferrer noopener' },
-      'Mermaid',
-    ),
   ]);
   return caption ? `${toHtml(figure)}\n${toHtml(captionP)}` : toHtml(figure);
 }
 
 const PLAIN_CAPTION =
-  '<p>A <a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer noopener"><code>flowchart</code></a> in <a href="https://mermaid.js.org/intro/" target="_blank" rel="noreferrer noopener">Mermaid</a></p>';
+  '<p>A Mermaid <a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer noopener"><code>flowchart</code></a></p>';
 
 const imageSrc = (source = SOURCE, format: 'png' | 'svg' = 'png') =>
   `https://x.test/docs/${diagramImagePath(source, resolved, format)}`;

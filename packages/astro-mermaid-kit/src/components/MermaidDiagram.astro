@@ -48,7 +48,7 @@ const { code, caption = true, sourceView = true, lightbox = true, width, align }
 // The same attributes `buildFigure` puts on the figure and the caption.
 const layout = layoutAttributes({ width, align });
 const { options, shiki } = readState();
-const { mermaidLink, types, generated, order, separator } = options.captionWording;
+const { mermaid, types, generated, order, separator } = options.captionWording;
 const { label, docUrl, article, before, keyword, after } = diagramMeta(code, types);
 // The same classes `buildFigure` puts on the figure and the caption.
 const figureClass = ['mermaid-figure', ...options.figureClasses];
@@ -88,7 +88,7 @@ const name = diagramName(label, showWritten ? writtenText : '');
 {/* Written without line breaks between tags, so the HTML has no whitespace the Markdown figure lacks. With sourceView 'plain' (syntaxHighlight: false) the source is unhighlighted, as in the Markdown figure. With 'expressive-code' it is Expressive Code's <Code>, which reads the site's Expressive Code config as a fence does; where Expressive Code turns out not to run (Starlight with expressiveCode: false) there is no such component, and it is Shiki's. */}
 <div class:list={figureClass} {...layout}><pre class="mermaid" data-diagram={code} data-name={name} {...diagramAttributes}>{code}</pre>{showLightbox && <button {...enlargeButtonAttributes(label)} />}{showSourceView && <div class="mermaid-source" hidden>{options.sourceView === 'plain' ? <pre><code>{code}</code></pre> : options.sourceView === 'expressive-code' && ExpressiveCode ? <ExpressiveCode code={code} lang="mermaid" /> : <Code code={code} lang={mermaidGrammar} {...shikiProps} />}</div>}</div>
 {showCaption && <p class:list={captionClass} {...layout}>{(() => {
-  const type = [`${article} `, <a href={docUrl} {...link}>{keyword ? [before, <code>{keyword}</code>, after] : label}</a>, mermaidLink && [' in ', <a href="https://mermaid.js.org/intro/" {...link}>Mermaid</a>]];
+  const type = [mermaid ? 'A Mermaid ' : `${article} `, <a href={docUrl} {...link}>{keyword ? [before, <code>{keyword}</code>, after] : label}</a>];
   if (!showWritten) return type;
   const text = <span class="mermaid-caption-text" set:html={writtenHtml} />;
   if (!showGenerated) return text;

@@ -4,7 +4,7 @@
  *   Enlarge button's accessible name;
  * - `before` / `after`: words placed around the keyword in the caption, so the
  *   exact keyword shows as code while the caption stays descriptive
- *   ("A `kanban` board in Mermaid", "A user `journey` in Mermaid");
+ *   ("A Mermaid `kanban` board", "A Mermaid user `journey`");
  * - `slug`: its Mermaid syntax-reference page (https://mermaid.js.org/syntax/<slug>.html).
  *
  * Shared by the Markdown adapters (through `buildFigure` in figure.ts) and the
@@ -134,7 +134,7 @@ export interface DiagramMeta {
   /** Spoken name, for the Enlarge button. */
   label: string;
   docUrl: string;
-  /** "A" or "An", for the caption's first visible word. */
+  /** "A" or "An", for the caption's first visible word when it leaves out "Mermaid". */
   article: 'A' | 'An';
   /** "A" or "An" before the spoken label, for feed alt and link text. */
   labelArticle: 'A' | 'An';

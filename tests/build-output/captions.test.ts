@@ -6,7 +6,7 @@ import { astroBuild } from './build.js';
 import { FIXTURES, figureHtml, page, parse } from './fixtures.js';
 
 // Caption wording from `captions` (fixture-config.ts, MERMAID_KIT_CAPTIONS=custom): flowchart
-// reworded with its own docs link, mindmap reworded, a new `wardley` type, and no " in Mermaid".
+// reworded with its own docs link, mindmap reworded, a new `wardley` type, and no "Mermaid".
 // Built on both processors: Sätteri and unified (remark).
 const fixtures = FIXTURES.filter((f) => ['satteri-shiki', 'unified-shiki'].includes(f.name));
 
@@ -67,7 +67,7 @@ const NEW_TYPE: Wording = {
   label: 'Wardley map',
 };
 
-/** The caption has the text, one link (no " in Mermaid"), and the Enlarge label matches. */
+/** The caption has the text, one link, and the Enlarge label matches. */
 function check(figure: Element, { text, href, label }: Wording) {
   const caption = figure.nextElementSibling!;
   expect(caption.matches('p.mermaid-caption')).toBe(true);
@@ -104,18 +104,18 @@ describe.each(fixtures)('custom caption wording on $name', (fixture) => {
     }
   });
 
-  it("puts the generated caption first, with the site's separator, as a fence and a component", () => {
+  it("puts the written caption first with order: 'written-first', as a fence and a component", () => {
     const page = doc('written-caption');
     for (const id of ['markdown', 'component']) {
       const [first, , third] = [...page.querySelectorAll(`#${id} p.mermaid-caption`)];
-      expect(first!.textContent).toBe('A process flowchart: Login flow');
+      expect(first!.textContent).toBe('Login flow. A process flowchart');
       expect([...first!.children].map((part) => part.className)).toEqual([
-        'mermaid-caption-type',
-        'mermaid-caption-separator',
         'mermaid-caption-text',
+        'mermaid-caption-separator',
+        'mermaid-caption-type',
       ]);
-      // Generated first, so the separator is kept whole after it.
-      expect(third!.textContent).toBe('A sequenceDiagram: Is it done?');
+      // The separator's full stop is dropped after a caption that ends in punctuation.
+      expect(third!.textContent).toBe('Is it done? A sequenceDiagram');
     }
   });
 
