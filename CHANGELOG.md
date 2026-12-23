@@ -8,8 +8,8 @@ release may change options or markup.
 ### Fixed
 
 - A page opened at a `#heading` stays there when the diagrams above the heading are drawn. A
-  drawing is seldom as tall as the source it replaces, and Firefox often didn't make up for the
-  difference, so the page ended up above or below the heading. After the first drawing, the
+  drawing is seldom as tall as the source it replaces, and browsers don't always make up for the
+  difference, so the page could end up above or below the heading. After the first drawing, the
   browser runtime now scrolls by as far as the heading has moved, at once and without animation.
   It leaves the page alone if the reader has scrolled, typed, touched or clicked, when a theme
   change redraws the diagrams, and when the address has no hash.

@@ -4,7 +4,8 @@ const INTERACTIONS = ['wheel', 'pointerdown', 'touchstart', 'keydown'];
 /**
  * Keeps a page opened at a `#heading` there while its diagrams are first drawn. A drawing is
  * seldom as tall as the source it replaces, so a heading below it moves. Browsers can hold the
- * page in place by themselves (scroll anchoring), but Firefox often doesn't right after a load.
+ * page in place by themselves (scroll anchoring), but on some pages none does, and on others
+ * Firefox does only some of the time.
  *
  * Notes where the heading is when the page loads; until then the browser scrolls to it itself.
  * The returned function, called after the first drawing, scrolls by as far as the heading has
