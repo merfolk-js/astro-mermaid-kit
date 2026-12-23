@@ -5,6 +5,15 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.6.1
+
+### Fixed
+
+- The colon in "A Mermaid `flowchart`: Login flow" is easier to see. It was small and slanted, right
+  against the keyword's box and underline; it now has a little space before it and is upright and
+  bold. Captions with `order: 'written-first'` look as they did. To change it, set your own
+  `.mermaid-caption-separator` rule.
+
 ## 0.6.0
 
 ### Changed

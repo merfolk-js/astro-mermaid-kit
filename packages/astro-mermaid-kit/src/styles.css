@@ -140,6 +140,14 @@ p.mermaid-caption[data-align='right'] {
 .mermaid-figure[data-align='right'] pre.mermaid svg {
   margin-inline: auto 0;
 }
+/* The colon after the type sits right against the keyword's box and its underline, where a small
+   slanted one is lost. A little space, upright and bold, keeps it readable. Only when the type
+   comes first; :where() lets a site's own .mermaid-caption-separator rule win. */
+.mermaid-caption-type + :where(.mermaid-caption-separator) {
+  margin-inline-start: 0.15em;
+  font-style: normal;
+  font-weight: 700;
+}
 /* The caption is italic, so emphasis in a written caption is set upright. */
 .mermaid-caption-text em {
   font-style: normal;

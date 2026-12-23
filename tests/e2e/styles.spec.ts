@@ -86,3 +86,23 @@ test('the caption keyword has the kit box, and a site rule for inline code wins'
   await expect(code).toHaveCSS('border-top-style', 'none');
   await expect(code).toHaveCSS('padding-left', '0px');
 });
+
+test('the separator after the type is upright, bold and set apart, and a site rule wins', async ({
+  page,
+}) => {
+  await page.goto('/written-caption/');
+  const separator = page.locator('.mermaid-caption-separator').first();
+  const typeFirst = await separator.evaluate(
+    (element) => !!element.previousElementSibling?.matches('.mermaid-caption-type'),
+  );
+  // One fixture puts the written caption first: its separator keeps the caption's own style.
+  await expect(separator).toHaveCSS('font-style', typeFirst ? 'normal' : 'italic');
+  await expect(separator).toHaveCSS('font-weight', typeFirst ? '700' : '400');
+  const margin = await separator.evaluate((element) =>
+    parseFloat(getComputedStyle(element).marginInlineStart),
+  );
+  if (typeFirst) expect(margin).toBeGreaterThan(1);
+  else expect(margin).toBe(0);
+  await page.addStyleTag({ content: '.mermaid-caption-separator { font-weight: 400; }' });
+  await expect(separator).toHaveCSS('font-weight', '400');
+});
