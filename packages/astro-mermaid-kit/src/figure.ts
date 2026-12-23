@@ -45,7 +45,7 @@ const externalLink = (url: string, children: FigureNode[]): FigureNode => ({
   children,
 });
 
-/** The generated part: "A `flowchart` in Mermaid", with its links. */
+/** The generated part: "A Mermaid `flowchart`", with the type linked to its docs. */
 function generatedCaption(source: string, wording: CaptionWording): FigureNode[] {
   const { label, docUrl, article, before, keyword, after } = diagramMeta(source, wording.types);
   // "A user `journey`", "A `kanban` board": the exact keyword is code, the words around it
@@ -57,13 +57,7 @@ function generatedCaption(source: string, wording: CaptionWording): FigureNode[]
         ...(after ? [text(after)] : []),
       ]
     : [text(label)];
-  return [
-    text(`${article} `),
-    externalLink(docUrl, typeText),
-    ...(wording.mermaidLink
-      ? [text(' in '), externalLink('https://mermaid.js.org/intro/', [text('Mermaid')])]
-      : []),
-  ];
+  return [text(wording.mermaid ? 'A Mermaid ' : `${article} `), externalLink(docUrl, typeText)];
 }
 
 const span = (name: string, children: FigureNode[]): FigureNode =>

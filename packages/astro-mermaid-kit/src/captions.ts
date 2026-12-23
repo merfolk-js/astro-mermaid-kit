@@ -16,7 +16,10 @@ export interface CaptionTypeOptions {
   before?: string;
   /** Caption words after the keyword, e.g. " board". */
   after?: string;
-  /** The caption's "A" or "An". Chosen from the words before the keyword, or the keyword. */
+  /**
+   * The caption's "A" or "An" with `mermaid: false`. Chosen from the words before the keyword, or
+   * the keyword. With "Mermaid" in the caption it is always "A".
+   */
   article?: 'A' | 'An';
   /** "A" or "An" before `label` in the feed's alt and link text. Chosen from the label. */
   labelArticle?: 'A' | 'An';
@@ -26,8 +29,8 @@ export interface CaptionTypeOptions {
 
 /** The object form of the `captions` option. */
 export interface CaptionOptions {
-  /** The trailing " in Mermaid" with its link to mermaid.js.org. Default true. */
-  mermaidLink?: boolean;
+  /** The word "Mermaid" before the type: "A Mermaid flowchart". Default true. */
+  mermaid?: boolean;
   /**
    * Add a diagram type, or reword one. Keyed by the diagram's first keyword, matched as the
    * built-in table matches it: case-insensitive, and only the part before the first `-`
@@ -35,16 +38,17 @@ export interface CaptionOptions {
    */
   types?: Record<string, CaptionTypeOptions>;
   /**
-   * Where the generated type caption ("A flowchart in Mermaid") shows. `'always'` (the default):
+   * Where the generated type caption ("A Mermaid flowchart") shows. `'always'` (the default):
    * under every diagram, beside the author's caption where one is written. `'unless-written'`:
    * only under a diagram without a written caption. `'never'`: only written captions show.
    */
   generated?: CaptionGenerated;
-  /** Which part comes first when a diagram has both. Default `'written-first'`. */
+  /** Which part comes first when a diagram has both. Default `'generated-first'`. */
   order?: CaptionOrder;
   /**
-   * The text between the two parts. Default `'. '`. After a written caption that ends in
-   * punctuation, a separator's own leading punctuation is dropped: "Done! A flowchart".
+   * The text between the two parts. Default `': '`, or `'. '` with `order: 'written-first'`.
+   * After a written caption that ends in punctuation, a separator's own leading punctuation is
+   * dropped: "Done! A Mermaid flowchart".
    */
   separator?: string;
 }
@@ -54,7 +58,7 @@ export type CaptionOrder = 'written-first' | 'generated-first';
 
 /** The resolved wording: plain data, carried in the build-state file. */
 export interface CaptionWording {
-  mermaidLink: boolean;
+  mermaid: boolean;
   types: CaptionTypes;
   generated: CaptionGenerated;
   order: CaptionOrder;
@@ -62,7 +66,9 @@ export interface CaptionWording {
 }
 
 /** How a written caption and the generated one share the line, until a site says otherwise. */
-const LAYOUT = { generated: 'always', order: 'written-first', separator: '. ' } as const;
+const LAYOUT = { generated: 'always', order: 'generated-first', separator: ': ' } as const;
+/** The default separator after a written caption that comes first: the type starts a sentence. */
+const WRITTEN_FIRST_SEPARATOR = '. ';
 const GENERATED: readonly string[] = ['always', 'unless-written', 'never'];
 const ORDER: readonly string[] = ['written-first', 'generated-first'];
 
@@ -175,14 +181,16 @@ export function resolveCaptions(option: unknown): {
   if (option === undefined || typeof option === 'boolean') {
     return {
       captions: option ?? true,
-      captionWording: brand({ mermaidLink: true, types: BUILT_IN_TYPES, ...LAYOUT }),
+      captionWording: brand({ mermaid: true, types: BUILT_IN_TYPES, ...LAYOUT }),
     };
   }
   if (!isObject(option)) fail(' must be a boolean or an object');
-  const { mermaidLink, types, generated, order, separator } = option;
-  if (mermaidLink !== undefined && typeof mermaidLink !== 'boolean') {
-    fail('.mermaidLink must be a boolean');
+  const { mermaid, types, generated, order, separator } = option;
+  // Removed in 0.6.0. Said out loud, because ignoring it would bring the word back unasked.
+  if ('mermaidLink' in option) {
+    fail('.mermaidLink was removed: "Mermaid" is no longer a link. Use captions.mermaid instead');
   }
+  if (mermaid !== undefined && typeof mermaid !== 'boolean') fail('.mermaid must be a boolean');
   if (generated !== undefined && !GENERATED.includes(generated as string)) {
     fail(".generated must be 'always', 'unless-written' or 'never'");
   }
@@ -207,11 +215,13 @@ export function resolveCaptions(option: unknown): {
   return {
     captions: true,
     captionWording: brand({
-      mermaidLink: mermaidLink ?? true,
+      mermaid: mermaid ?? true,
       types: Object.fromEntries([...Object.entries(BUILT_IN_TYPES), ...entries]),
       generated: (generated as CaptionGenerated | undefined) ?? LAYOUT.generated,
       order: (order as CaptionOrder | undefined) ?? LAYOUT.order,
-      separator: (separator as string | undefined) ?? LAYOUT.separator,
+      separator:
+        (separator as string | undefined) ??
+        (order === 'written-first' ? WRITTEN_FIRST_SEPARATOR : LAYOUT.separator),
     }),
   };
 }

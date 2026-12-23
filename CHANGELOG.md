@@ -5,6 +5,20 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.6.0
+
+### Changed
+
+- **Breaking:** the generated caption reads "A Mermaid `flowchart`" instead of "A `flowchart` in
+  Mermaid". The type still links to its syntax docs; "Mermaid" is now plain text.
+- **Breaking:** a caption written on a fence, or given to `<MermaidDiagram>`, comes after the
+  generated one, joined by a colon: "A Mermaid `flowchart`: Login flow". It was "Login flow. A
+  `flowchart` in Mermaid". For the old order, set `captions: { order: 'written-first' }`, whose
+  separator is still `'. '` unless you give one.
+- **Breaking:** `captions.mermaidLink` is replaced by `captions.mermaid`, which says whether the
+  word "Mermaid" is in the generated caption. Rename `mermaidLink: false` to `mermaid: false`. A
+  config that still has `mermaidLink` fails to load with a message that says so.
+
 ## 0.5.2
 
 ### Fixed

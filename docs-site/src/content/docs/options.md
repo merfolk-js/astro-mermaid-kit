@@ -43,10 +43,10 @@ uses the default.
 
 ## `captions`
 
-Type: `boolean | { mermaidLink?: boolean; types?: Record<string, { label?, before?, after?, article?, labelArticle?, docUrl? }>; generated?: 'always' | 'unless-written' | 'never'; order?: 'written-first' | 'generated-first'; separator?: string }`.
+Type: `boolean | { mermaid?: boolean; types?: Record<string, { label?, before?, after?, article?, labelArticle?, docUrl? }>; generated?: 'always' | 'unless-written' | 'never'; order?: 'written-first' | 'generated-first'; separator?: string }`.
 Default: `true`.
 
-Adds "A flowchart in Mermaid" under each diagram, with links to the Mermaid docs. The links open in a
+Adds "A Mermaid flowchart" under each diagram, with the type linked to its Mermaid docs. The link opens in a
 new tab with `rel="noreferrer noopener"`. The keyword is inline `code` in a dotted box. That rule
 has no specificity, so any rule of your site's for inline code, or for `.mermaid-caption code`,
 wins over it. An object turns captions on and words them: see
@@ -56,13 +56,13 @@ wins over it. An object turns captions on and words them: see
 
 Captions are generated from a table of diagram types: for each keyword, a spoken label (the Enlarge
 button's name and the feed's alt text), words around the keyword, an article and a docs link. Pass
-an object as `captions` to reword a type, add one, or drop the trailing " in Mermaid":
+an object as `captions` to reword a type, add one, or leave out the word "Mermaid":
 
 ```ts
 mermaidKit({
   captions: {
-    // "A flowchart" instead of "A flowchart in Mermaid".
-    mermaidLink: false,
+    // "A flowchart" instead of "A Mermaid flowchart".
+    mermaid: false,
     types: {
       // Reword a built-in type: only the fields given change.
       kanban: { label: 'task board', before: 'task ', after: '' },
@@ -92,7 +92,8 @@ mermaidKit({
 - For a built-in key, only the fields you give change. Only a new type needs a `label`; leaving
   it out of a key that is not built in is an error that says so.
 - `before` and `after` are the words around the keyword. `article` is the caption's `'A'` or
-  `'An'`; left out, it is chosen from the first word (the new `before`, or the keyword).
+  `'An'` with `mermaid: false`; left out, it is chosen from the first word (the new `before`, or
+  the keyword). With "Mermaid" in the caption it is always `'A'`.
   `labelArticle` is the `'A'` or `'An'` before the `label` in the feed's alt text and `link`-mode
   text; left out, it is chosen from the label's first letter. The Enlarge button reads
   "Enlarge <label>", with no article. `docUrl`, an absolute http(s) URL, defaults to the kit's
@@ -104,7 +105,7 @@ mermaidKit({
 
 ### Captions written per diagram
 
-A fence can carry its own caption, after the language on its opening line. It shows beside the
+A fence can carry its own caption, after the language on its opening line. It shows after the
 generated one:
 
 ````md
@@ -114,7 +115,7 @@ flowchart LR
 ```
 ````
 
-That reads "Login flow. A `flowchart` in Mermaid". [`<MermaidDiagram>`](../components/) takes the
+That reads "A Mermaid `flowchart`: Login flow". [`<MermaidDiagram>`](../components/) takes the
 same text as its `caption` prop, and any HTML in its `caption` slot.
 
 The caption is inline Markdown: `[links](/specs/auth)`, `**strong**`, `*emphasis*` and inline code.
@@ -136,19 +137,19 @@ mermaidKit({
   captions: {
     // Where the generated caption shows: 'always' (default), 'unless-written' or 'never'.
     generated: 'always',
-    // Which part comes first: 'written-first' (default) or 'generated-first'.
-    order: 'written-first',
-    // The text between them. Default '. '.
-    separator: '. ',
+    // Which part comes first: 'generated-first' (default) or 'written-first'.
+    order: 'generated-first',
+    // The text between them. Default ': ', or '. ' with 'written-first'.
+    separator: ': ',
   },
 });
 ```
 
 - `generated: 'unless-written'` shows a written caption alone, and keeps the generated one under
   diagrams without one. `'never'` shows only written captions.
-- `order: 'generated-first'` with `separator: ': '` reads "A `flowchart` in Mermaid: Login flow".
+- `order: 'written-first'` reads "Login flow. A Mermaid `flowchart`".
 - After a written caption that ends in `.`, `!`, `?`, `:`, `;` or `,`, a separator that starts
-  with one of them loses it: "Is it done? A `sequenceDiagram` in Mermaid".
+  with one of them loses it: "Is it done? A Mermaid `sequenceDiagram`".
 - `captions: false` turns off written captions too.
 
 Each part is a `span` inside `p.mermaid-caption`: `mermaid-caption-text` for the written caption,

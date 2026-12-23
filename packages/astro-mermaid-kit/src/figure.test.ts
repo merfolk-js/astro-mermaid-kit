@@ -46,23 +46,21 @@ describe('buildFigure', () => {
     expect(caption.data?.hProperties?.className).toEqual(['mermaid-caption']);
   });
 
-  it('writes a caption with the keyword as code, linking to the docs and to Mermaid', () => {
+  it('writes a caption with the keyword as code, linking to the docs', () => {
     const [, caption] = build('kanban\n  todo') as [El, El];
-    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A ' });
-    const [docs, intro] = links(caption) as [El, El];
+    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A Mermaid ' });
+    expect(links(caption)).toHaveLength(1);
+    const [docs] = links(caption) as [El];
     expect(docs.url).toBe('https://mermaid.js.org/syntax/kanban.html');
     expect(docs.children).toEqual([
       { type: 'inlineCode', value: 'kanban' },
       { type: 'text', value: ' board' },
     ]);
-    expect(caption.children?.[2]).toEqual({ type: 'text', value: ' in ' });
-    expect(intro.url).toBe('https://mermaid.js.org/intro/');
-    expect(intro.children).toEqual([{ type: 'text', value: 'Mermaid' }]);
   });
 
-  it('opens both caption links in a new tab safely', () => {
+  it('opens the caption link in a new tab safely', () => {
     const [, caption] = build('kanban\n  todo') as [El, El];
-    expect(links(caption)).toHaveLength(2);
+    expect(links(caption)).toHaveLength(1);
     expect(
       links(caption).every(
         (l) =>
@@ -74,7 +72,7 @@ describe('buildFigure', () => {
 
   it('puts the words before the keyword in the caption', () => {
     const [, caption] = build('journey\n  title x') as [El, El];
-    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A ' });
+    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A Mermaid ' });
     expect(links(caption)[0]?.children).toEqual([
       { type: 'text', value: 'user ' },
       { type: 'inlineCode', value: 'journey' },
@@ -119,20 +117,20 @@ describe('buildFigure', () => {
       ]);
     const [, generated] = build(source) as [El, El];
 
-    it('goes first, then the separator and the generated caption, each in a span', () => {
+    it('goes after the generated caption and the separator, each in a span', () => {
       const [, caption] = written({ caption: 'Sprint **board**' }) as [El, El];
       expect(caption.data?.hProperties?.className).toEqual(['mermaid-caption']);
       expect(parts(caption)).toEqual([
-        ['mermaid-caption-text', 'span'],
-        ['mermaid-caption-separator', 'span'],
         ['mermaid-caption-type', 'span'],
+        ['mermaid-caption-separator', 'span'],
+        ['mermaid-caption-text', 'span'],
       ]);
-      const [text, separator, type] = caption.children as [El, El, El];
+      const [type, separator, text] = caption.children as [El, El, El];
       expect(text.children).toEqual([
         { type: 'text', value: 'Sprint ' },
         { type: 'strong', children: [{ type: 'text', value: 'board' }] },
       ]);
-      expect(separator.children).toEqual([{ type: 'text', value: '. ' }]);
+      expect(separator.children).toEqual([{ type: 'text', value: ': ' }]);
       expect(type.children).toEqual(generated.children);
     });
 
@@ -143,28 +141,33 @@ describe('buildFigure', () => {
     });
 
     it("drops the separator's punctuation after a caption that ends in its own", () => {
-      const [, caption] = written({ caption: 'Is the [board](/b) done?' }) as [El, El];
+      const [, caption] = written(
+        { caption: 'Is the [board](/b) done?' },
+        { order: 'written-first' },
+      ) as [El, El];
       expect(caption.children?.[1]?.children).toEqual([{ type: 'text', value: ' ' }]);
     });
 
-    it('goes last with order: generated-first, and the separator is kept whole', () => {
-      const [, caption] = written(
-        { caption: 'Done?' },
-        { order: 'generated-first', separator: ': ' },
-      ) as [El, El];
+    it('goes first with order: written-first, before a full stop', () => {
+      const [, caption] = written({ caption: 'Board' }, { order: 'written-first' }) as [El, El];
       expect(parts(caption).map(([name]) => name)).toEqual([
-        'mermaid-caption-type',
-        'mermaid-caption-separator',
         'mermaid-caption-text',
+        'mermaid-caption-separator',
+        'mermaid-caption-type',
       ]);
+      expect(caption.children?.[1]?.children).toEqual([{ type: 'text', value: '. ' }]);
+    });
+
+    it('keeps the separator whole before a caption that ends in punctuation', () => {
+      const [, caption] = written({ caption: 'Done?' }) as [El, El];
       expect(caption.children?.[1]?.children).toEqual([{ type: 'text', value: ': ' }]);
     });
 
     it('has no separator span with an empty separator', () => {
       const [, caption] = written({ caption: 'Board' }, { separator: '' }) as [El, El];
       expect(parts(caption).map(([name]) => name)).toEqual([
-        'mermaid-caption-text',
         'mermaid-caption-type',
+        'mermaid-caption-text',
       ]);
     });
 
@@ -240,12 +243,13 @@ describe('buildFigure', () => {
     ]);
   });
 
-  it('leaves out " in Mermaid" with mermaidLink: false', () => {
+  it('leaves out "Mermaid" with mermaid: false', () => {
     const [, caption] = build('flowchart LR', {
       ...all,
-      ...resolveCaptions({ mermaidLink: false }),
+      ...resolveCaptions({ mermaid: false }),
     }) as [El, El];
     expect(caption.children?.map((c) => c.type)).toEqual(['text', 'link']);
+    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A ' });
     expect(links(caption)).toHaveLength(1);
     expect(links(caption)[0]!.url).toBe('https://mermaid.js.org/syntax/flowchart.html');
   });
@@ -260,7 +264,7 @@ describe('buildFigure', () => {
     const [figure, caption] = build('') as [El, El];
     const button = figure.children?.[1];
     expect(button?.data?.hProperties?.['aria-label']).toBe('Enlarge diagram');
-    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A ' });
+    expect(caption.children?.[0]).toEqual({ type: 'text', value: 'A Mermaid ' });
     expect(links(caption)[0]?.children).toEqual([{ type: 'text', value: 'diagram' }]);
   });
 

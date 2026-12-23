@@ -426,11 +426,11 @@ describe('caption wording', () => {
 
   it("words the registered plugin's figures with the site's table", async () => {
     const out = await rendered(
-      { captions: { mermaidLink: false, types: { kanban: { label: 'task board' } } } },
+      { captions: { mermaid: false, types: { kanban: { label: 'task board' } } } },
       'kanban\n  todo',
     );
     expect(out).toContain('Enlarge task board');
-    expect(out).not.toContain('https://mermaid.js.org/intro/');
+    expect(out).not.toContain('A Mermaid ');
   });
 
   it('leaves the caption out, but names the diagram, with captions: false', async () => {
@@ -440,7 +440,7 @@ describe('caption wording', () => {
   });
 
   it('the adapters refuse a captionWording that resolveCaptions did not make', () => {
-    const forged = { captions: true, captionWording: { mermaidLink: true, types: {} } };
+    const forged = { captions: true, captionWording: { mermaid: true, types: {} } };
     expect(() => remarkMermaid(forged as never)).toThrow('captionWording is internal');
   });
 });

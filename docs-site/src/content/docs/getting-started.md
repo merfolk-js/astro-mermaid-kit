@@ -8,7 +8,7 @@ sidebar:
 `astro-mermaid-kit` is an [Astro](https://astro.build/) integration for
 [Mermaid](https://mermaid.js.org/) diagrams. It turns every `mermaid` code fence in Markdown and
 MDX into a figure: the diagram, drawn in the browser in the page's light or dark colours; a caption
-naming the diagram type, with links to its Mermaid docs; an Enlarge button that opens the diagram in
+naming the diagram type, with a link to its Mermaid docs; an Enlarge button that opens the diagram in
 a dialog; and a button that shows the highlighted source.
 
 ## Requirements

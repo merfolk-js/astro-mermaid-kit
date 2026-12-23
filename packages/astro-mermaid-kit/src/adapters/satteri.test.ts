@@ -188,7 +188,7 @@ describe('satteriMermaid', () => {
     it('shows beside the generated caption, as inline Markdown', async () => {
       const tree = await hast(withMeta('caption="The [login](/login) **flow**"'));
       const [caption] = elements(tree, 'p', 'mermaid-caption');
-      expect(textOf(caption!)).toBe('The login flow. A flowchart in Mermaid');
+      expect(textOf(caption!)).toBe('A Mermaid flowchart: The login flow');
       const [written] = elements(caption!, 'span', 'mermaid-caption-text');
       expect(elements(written!, 'a')[0]!.properties?.href).toBe('/login');
       expect(textOf(elements(written!, 'strong')[0]!)).toBe('flow');
@@ -211,9 +211,9 @@ describe('satteriMermaid', () => {
 
     it('follows the captions option: order, separator and which parts show', async () => {
       const tree = await hast(withMeta('caption="Login"'), {
-        captions: { order: 'generated-first', separator: ': ', mermaidLink: false },
+        captions: { order: 'written-first', separator: ' / ', mermaid: false },
       });
-      expect(textOf(elements(tree, 'p', 'mermaid-caption')[0]!)).toBe('A flowchart: Login');
+      expect(textOf(elements(tree, 'p', 'mermaid-caption')[0]!)).toBe('Login / A flowchart');
       const alone = await hast(withMeta('caption="Login"'), { captions: { generated: 'never' } });
       expect(textOf(elements(alone, 'p', 'mermaid-caption')[0]!)).toBe('Login');
       const off = await hast(withMeta('caption="Login"'), { captions: false });
@@ -222,7 +222,7 @@ describe('satteriMermaid', () => {
 
     it('leaves other meta alone', async () => {
       const tree = await hast(withMeta('title="x" {1}'));
-      expect(textOf(elements(tree, 'p', 'mermaid-caption')[0]!)).toBe('A flowchart in Mermaid');
+      expect(textOf(elements(tree, 'p', 'mermaid-caption')[0]!)).toBe('A Mermaid flowchart');
     });
   });
 
@@ -297,10 +297,10 @@ describe('satteriMermaid', () => {
     expect(elements(tree, 'p', 'mermaid-caption')).toHaveLength(0);
   });
 
-  it('words the caption and the Enlarge label from captions.types, and drops the Mermaid link', async () => {
+  it('words the caption and the Enlarge label from captions.types, and leaves out Mermaid', async () => {
     const tree = await hast(fence('mermaid', 'kanban\n  todo'), {
       captions: {
-        mermaidLink: false,
+        mermaid: false,
         types: { kanban: { label: 'task board', before: 'task ', after: '' } },
       },
     });

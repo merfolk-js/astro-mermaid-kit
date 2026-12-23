@@ -5,9 +5,7 @@ import { FIXTURES, page, parse } from './fixtures.js';
 const html = (caption: Element): string => caption.innerHTML.replace(/\s+/g, ' ');
 
 const LINK = 'target="_blank" rel="noreferrer noopener"';
-const FLOWCHART =
-  `A <a href="https://mermaid.js.org/syntax/flowchart.html" ${LINK}><code>flowchart</code></a>` +
-  ` in <a href="https://mermaid.js.org/intro/" ${LINK}>Mermaid</a>`;
+const FLOWCHART = `A Mermaid <a href="https://mermaid.js.org/syntax/flowchart.html" ${LINK}><code>flowchart</code></a>`;
 const type = (generated: string) => `<span class="mermaid-caption-type">${generated}</span>`;
 const text = (written: string) => `<span class="mermaid-caption-text">${written}</span>`;
 const separator = (value: string) => `<span class="mermaid-caption-separator">${value}</span>`;
@@ -20,8 +18,8 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
 
   it('joins the written caption and the generated one, each in its own span', () => {
     const [plain] = captions('markdown');
-    expect(html(plain!)).toBe(text('Login flow') + separator('. ') + type(FLOWCHART));
-    expect(plain!.textContent).toBe('Login flow. A flowchart in Mermaid');
+    expect(html(plain!)).toBe(type(FLOWCHART) + separator(': ') + text('Login flow'));
+    expect(plain!.textContent).toBe('A Mermaid flowchart: Login flow');
   });
 
   it('reads the caption as inline Markdown, and keeps HTML in it as text', () => {
@@ -34,8 +32,8 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
     expect(written.querySelector('b')).toBeNull();
   });
 
-  it("drops the separator's full stop after a caption that ends in punctuation", () => {
-    expect(captions('markdown')[2]!.textContent).toBe('Is it done? A sequenceDiagram in Mermaid');
+  it('keeps the separator before a caption that ends in punctuation', () => {
+    expect(captions('markdown')[2]!.textContent).toBe('A Mermaid sequenceDiagram: Is it done?');
   });
 
   it('keeps the generated caption, unwrapped, on a fence without one', () => {
@@ -57,7 +55,7 @@ describe.each(FIXTURES)('written captions on $name', (fixture) => {
       'Any <abbr title="HyperText Markup Language">HTML</abbr>, with a ' +
         '<a href="/specs/auth" class="spec">link</a>',
     );
-    expect(caption!.textContent).toBe('Any HTML, with a link. A flowchart in Mermaid');
+    expect(caption!.textContent).toBe('A Mermaid flowchart: Any HTML, with a link');
   });
 
   it('shows no caption with caption={false}, slot or not', () => {
