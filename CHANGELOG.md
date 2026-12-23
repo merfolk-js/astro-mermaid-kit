@@ -5,6 +5,8 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.5.2
+
 ### Fixed
 
 - A page opened at a `#heading` stays there when the diagrams above the heading are drawn. A
