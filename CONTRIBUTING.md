@@ -150,23 +150,29 @@ Some things don't follow it:
 
 A feature outside the target is fine to use if the page still works without it.
 
-**In CSS, put it inside `@supports`.** `css/use-baseline` accepts a feature inside an `@supports`
-block that tests for it, so no exception is needed, and browsers without it skip the block. Nest
-it inside the rule when the rule has other declarations:
+**If a browser can just skip it, write it plainly.** A browser drops a declaration it doesn't
+understand and keeps the rest of the rule, so a property or value that only adds to the page needs
+no guard. `css/use-baseline` still flags it, so add a one-line exception that says what happens
+without it:
 
 ```css
 .sl-markdown-content p {
   hyphens: auto;
-
-  /* Outside the Baseline target; without it, paragraphs wrap as usual. */
-  @supports (text-wrap: pretty) {
-    text-wrap: pretty;
-  }
+  /* eslint-disable-next-line css/use-baseline -- Limited availability; without it, paragraphs wrap as usual. */
+  text-wrap: pretty;
 }
 ```
 
-**Use an exception comment only when `@supports` can't test it safely**, and say what happens
-without the feature:
+Don't wrap a line like that in `@supports` just to quiet the lint: the browser skips it anyway, so
+the wrapper only adds CSS.
+
+**Use `@supports` when support changes what else the CSS says:** a different rule for browsers
+without the feature, declarations that only make sense together, or a new selector, since a browser
+that doesn't know a selector drops the whole rule. `css/use-baseline` accepts a feature inside an
+`@supports` block that tests for it. The kit's own `src/styles.css` does this for `:has()`: its
+`@supports not selector(:has(*))` block repeats each `:has()` rule without it.
+
+The exception comment is also the answer when `@supports` can't test a feature safely:
 
 - A font keyword such as `ui-rounded`: `font-family` accepts any name, so
   `@supports (font-family: ui-rounded)` is true everywhere. A browser without it moves on to the

@@ -18,8 +18,9 @@ what users read.
   `#gh-light-mode-only` and `#gh-dark-mode-only` fragments, not `<picture>` with a
   `prefers-color-scheme` source, which follows the reader's OS instead.
 - **The docs site targets Baseline 2025.** `pnpm docs:lint` flags CSS and browser JavaScript
-  outside it. In CSS, put such a feature inside `@supports`; use an exception comment only for
-  what `@supports` can't test safely, as "Browser support" in CONTRIBUTING.md says.
+  outside it. In CSS, write a feature that a browser can skip as a plain declaration with a
+  one-line exception comment, and use `@supports` only when the CSS without it must differ, as
+  "Browser support" in CONTRIBUTING.md says.
 - **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`.
 - **The docs deploy on every push to `main`.** Workers Builds does not wait for `ci`; the ruleset
   that requires `ci` before a merge is what keeps a failing change off the site. See "Docs site"
