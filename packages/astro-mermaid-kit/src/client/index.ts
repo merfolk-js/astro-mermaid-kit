@@ -2,6 +2,7 @@
 // colour mode changes, and adds the lightbox. It receives a ready config and runs in the
 // browser only, so it imports no Node module and none of the kit's palette code.
 import type { ResolvedIconPack } from '../icon-packs.js';
+import { holdHashPosition } from './hash-position.js';
 import { createLightbox } from './lightbox.js';
 import { createRenderer, currentMode } from './render.js';
 
@@ -23,7 +24,11 @@ export function start(config: ClientConfig): void {
   started = true;
 
   const lightbox = createLightbox(config.lightbox);
-  const renderer = createRenderer(config, () => lightbox.enhance());
+  const restoreHashPosition = holdHashPosition();
+  const renderer = createRenderer(config, () => {
+    restoreHashPosition();
+    return lightbox.enhance();
+  });
 
   let requestedMode = currentMode(config.darkSelector);
   void renderer.render(requestedMode);

@@ -178,3 +178,112 @@ test('without :has() every figure is styled as one with a caption and Enlarge', 
     noLightbox: { cursor: 'zoom-in' },
   });
 });
+
+/** When the diagram is drawn: well after the page's `load` event, or as soon as it can be. */
+type Timing = 'after' | 'around';
+
+/**
+ * Opens the flowchart page at a heading below its diagram, on a page long enough to scroll, and
+ * draws the diagram once the page is there and `beforeDrawing` is done.
+ *
+ * `overflow-anchor: none` turns the browser's own scroll anchoring off: Firefox applies it only
+ * some of the time after a load, and with it a run without the kit's correction could pass.
+ */
+async function openAtHeading(page: Page, timing: Timing, beforeDrawing?: () => Promise<void>) {
+  let draw!: () => void;
+  const drawing = new Promise<void>((resolve) => (draw = resolve));
+  let held = 0;
+  await page.route('**/flowchart/', async (route) => {
+    const response = await route.fetch();
+    let body = (await response.text())
+      .replace(
+        '</head>',
+        `<style>
+          * { overflow-anchor: none; }
+          #below { scroll-margin-top: 80px; }
+          .tall { height: 3000px; }
+        </style></head>`,
+      )
+      .replace('</main>', '<h2 id="below">Below</h2><div class="tall"></div></main>');
+    if (timing === 'after') {
+      // Firefox and WebKit hold `load` back for imports that began before it, so to draw after it
+      // the kit's own script (Astro's `page` script) has to start after it.
+      body = body.replace(
+        /<script type="module" src="([^"]*\/page\.[^"]*)"><\/script>/,
+        (_, src) =>
+          `<script>addEventListener('load', () => setTimeout(() => import('${src}'), 100));</script>`,
+      );
+    }
+    await route.fulfill({ response, body });
+  });
+  // Mermaid's chunks wait too, as on a slow connection.
+  await page.route(/\/dist\.[^/]*\.js$/, async (route) => {
+    held++;
+    await drawing;
+    await route.continue();
+  });
+  await page.goto('/flowchart/#below', { waitUntil: timing === 'after' ? 'load' : 'commit' });
+  // Firefox and WebKit wait for Mermaid before `load`, so with `around` this starts before the
+  // whole page has arrived.
+  await page.locator('#below').waitFor();
+  const top = () =>
+    page.evaluate(() => document.getElementById('below')!.getBoundingClientRect().top);
+  const landing = await page.evaluate(
+    () =>
+      80 + (Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0),
+  );
+  /** How far the heading is from where a link to it lands, to the pixel. */
+  const missedBy = async () => Math.round((await top()) - landing);
+  await expect.poll(async () => Math.abs(await missedBy())).toBeLessThanOrEqual(1);
+  await expect.poll(() => held, 'the drawing was held back').toBeGreaterThan(0);
+  // From here on, a correction that follows the page's own scroll behaviour would be animated.
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = 'smooth'));
+  const height = () => page.locator('pre.mermaid').evaluate((pre) => pre.clientHeight);
+  const source = await height();
+  await expect(page.locator('pre.mermaid > svg')).toHaveCount(0);
+  await beforeDrawing?.();
+  draw();
+  await expectDiagramsRendered(page);
+  // Without a change of height there is nothing to correct.
+  expect(Math.abs((await height()) - source)).toBeGreaterThan(20);
+  return missedBy;
+}
+
+for (const timing of ['after', 'around'] as const) {
+  test(`a page opened at a heading stays there when a diagram is drawn ${timing} its load`, async ({
+    page,
+  }) => {
+    const missedBy = await openAtHeading(page, timing);
+    await expect.poll(async () => Math.abs(await missedBy())).toBeLessThanOrEqual(1);
+
+    // Only the first drawing is corrected. Not `setMode`: clicking the toggle scrolls to it.
+    await page.evaluate(() => {
+      scrollBy({ top: 200, behavior: 'instant' });
+      document.documentElement.dataset.theme = 'dark';
+    });
+    await expect(page.locator('pre.mermaid > svg g.node rect').first()).toHaveCSS(
+      'fill',
+      rgb(neutral.dark.node),
+    );
+    expect(Math.abs((await missedBy()) + 200)).toBeLessThanOrEqual(1);
+  });
+}
+
+test('drawing a diagram does not scroll a page the reader has scrolled', async ({ page }) => {
+  let scrolledTo = 0;
+  await openAtHeading(page, 'after', async () => {
+    const landed = await page.evaluate(() => scrollY);
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 40);
+    // The wheel scrolls smoothly in some browsers: wait until it has stopped.
+    await expect
+      .poll(async () => {
+        const last = scrolledTo;
+        scrolledTo = await page.evaluate(() => scrollY);
+        return scrolledTo !== landed && scrolledTo === last;
+      })
+      .toBe(true);
+  });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(scrolledTo);
+});
