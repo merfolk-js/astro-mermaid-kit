@@ -38,8 +38,8 @@
     background: none;
     outline-offset: var(--sl-outline-offset-inside);
   }
-  /* The keyboard shortcut is a square key beside the label: at the far end of the box it is a long
-     way from it, most of all on the home page, where the box is widest. */
+  /* The keyboard shortcut is a square key. On the home page it is beside the label: the box there
+     runs most of the window's width, and its far end is a long way off. */
   header.header button[data-open-modal] > kbd {
     margin-inline-start: 0.75rem;
     border: 1px solid var(--sl-color-gray-5);
@@ -50,6 +50,11 @@
   :root[data-has-sidebar] header.header button[data-open-modal] {
     --search-lead: var(--sl-content-pad-x);
     --search-pad: var(--search-lead);
+  }
+  /* On a docs page the box has a line at each end and is no wider than the text, so the key sits
+     at its far end, as in a field. */
+  :root[data-has-sidebar] header.header button[data-open-modal] > kbd {
+    margin-inline-start: auto;
   }
   /* Without "On this page" Starlight centers the text, and starts search over it. 100cqi is the
      header without its side padding. */
