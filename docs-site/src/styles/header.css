@@ -52,8 +52,8 @@
   }
   /* A page with no sidebar, such as the home page, has nothing to end the box before the links, and
      it would run most of the window's width. There it is a box of its own, as wide as a field, with
-     a line at each end. Its first line is as far after the logo as the header's padding is before
-     it: the header's gap and half a rem more. */
+     a line at each end. Its first line is 2rem after the logo: the header's gap and half a rem
+     more. */
   :root:not([data-has-sidebar]) header.header button[data-open-modal] {
     --search-lead: -0.5rem;
 
