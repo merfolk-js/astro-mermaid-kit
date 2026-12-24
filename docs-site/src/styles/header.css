@@ -38,9 +38,10 @@
     background: none;
     outline-offset: var(--sl-outline-offset-inside);
   }
-  /* The keyboard shortcut is a square key at the far end of the box, as in a field. */
+  /* The keyboard shortcut is a square key beside the label: at the far end of the box it is a long
+     way from it, most of all on the home page, where the box is widest. */
   header.header button[data-open-modal] > kbd {
-    margin-inline-start: auto;
+    margin-inline-start: 0.75rem;
     border: 1px solid var(--sl-color-gray-5);
     border-radius: 0;
     padding-inline: 0.5rem;
