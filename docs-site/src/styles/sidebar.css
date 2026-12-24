@@ -1,0 +1,118 @@
+/* The sidebar's list as rows from edge to edge, to match the header's boxes: a section's title is a
+   shaded row between lines, its links are plain rows, and the current page's is tinted, with a bar
+   at its start. The home page's phone menu (Header.astro) has the same list. To go back to
+   Starlight's, remove this file from `customCss` in astro.config.ts. From starlight-mermaid-starter.
+
+   `.top-level` is Starlight's class for the whole list. */
+
+:is(.sidebar-content, .menu-content) {
+  gap: 0;
+  padding-block-start: 0;
+}
+/* Starlight keeps a strip free for a scrollbar, where scrollbars take up room, even beside a list
+   too short to scroll. The rows would stop short of it. */
+:is(.sidebar-pane, .menu-pane) {
+  scrollbar-gutter: auto;
+}
+
+.top-level {
+  /* Before what is in a row. A group inside a section steps in, below. */
+  --row-pad: var(--sl-sidebar-pad-x);
+  --row-line: 1px solid var(--sl-color-hairline-shade);
+  --row-shade: color-mix(in srgb, var(--sl-color-gray-6) 45%, var(--sl-color-black));
+
+  margin-inline: calc(-1 * var(--sl-sidebar-pad-x));
+  border-block-end: var(--row-line);
+}
+.top-level > li + li {
+  margin-top: 0;
+  border-block-start: var(--row-line);
+}
+.top-level ul li {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+/* Every row. */
+.top-level :is(a, summary) {
+  border-radius: 0;
+  padding-block: 0.4rem;
+  padding-inline: var(--row-pad) var(--sl-sidebar-pad-x);
+}
+.top-level :is(a, summary):hover {
+  background-color: var(--sl-color-gray-6);
+}
+.top-level :is(a, summary):focus-visible {
+  outline-offset: var(--sl-outline-offset-inside);
+}
+
+/* The sections, and links beside them. */
+.top-level > li > a,
+.top-level > li > details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.top-level > li > details > summary:not(:hover) {
+  background-color: var(--row-shade);
+}
+.top-level > li > details[open] > summary {
+  border-block-end: var(--row-line);
+}
+.top-level > li > details > ul {
+  padding-block: 0.5rem;
+}
+/* A badge keeps its width beside a label that wraps. */
+.top-level .sl-badge {
+  flex-shrink: 0;
+}
+
+/* A group inside a section is a plain row, and what is in it starts a step further in, up to four
+   levels deep. */
+.top-level ul .large {
+  font-size: var(--sl-text-base);
+}
+.top-level ul ul {
+  --row-pad: calc(var(--sl-sidebar-pad-x) + 1rem);
+}
+.top-level ul ul ul {
+  --row-pad: calc(var(--sl-sidebar-pad-x) + 2rem);
+}
+.top-level ul ul ul ul {
+  --row-pad: calc(var(--sl-sidebar-pad-x) + 3rem);
+}
+
+/* The current page. The strong accent keeps 4.5:1 on the tint in both themes; the light theme's
+   plain accent does not. The bar is a border, not a shadow, so that a high-contrast mode draws
+   it. */
+.top-level a[aria-current='page'],
+.top-level a[aria-current='page']:is(:hover, :focus) {
+  border-inline-start: 3px solid var(--sl-color-accent);
+  padding-inline-start: calc(var(--row-pad) - 3px);
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+@media (min-width: 50rem) {
+  /* The rows start where the logo does, at the header's padding. */
+  .sidebar-content {
+    --sl-sidebar-pad-x: var(--sl-nav-pad-x);
+  }
+  .top-level ul .large {
+    font-size: var(--sl-text-sm);
+  }
+  /* A section's title stays in view while its links scroll. The pane's padding keeps a focused
+     link out from under it. */
+  .sidebar-pane {
+    scroll-padding-block-start: 3.25rem;
+  }
+  .top-level > li > details > summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Over the line above it, and over the hairline of list that rounding can leave there on a
+       display whose pixel ratio is not whole. */
+    box-shadow: 0 -1px var(--sl-color-hairline-shade);
+  }
+}

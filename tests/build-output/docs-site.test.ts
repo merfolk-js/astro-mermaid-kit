@@ -133,11 +133,12 @@ describe("the docs site's header, footer and phone menu", () => {
     const menu = doc.querySelector('nav#site-menu[popover]');
     expect(button).not.toBeNull();
     expect(menu).not.toBeNull();
-    const hrefs = [...menu!.querySelectorAll('.menu-group a')].map((a) => a.getAttribute('href'));
+    // Starlight's own sidebar list, which src/styles/sidebar.css draws as rows.
+    const hrefs = [...menu!.querySelectorAll('ul.top-level a')].map((a) => a.getAttribute('href'));
     // Every sidebar page, in the sidebar's order, Getting started first.
     expect(hrefs[0]).toBe('/getting-started/');
     for (const route of PAGES.filter(Boolean)) expect(hrefs).toContain(`/${route}/`);
-    expect(menu!.querySelector('.menu-group-label')?.textContent).toBe('Guide');
+    expect(menu!.querySelector('summary .group-label')?.textContent?.trim()).toBe('Guide');
     // Starlight's own menu footer: the llms.txt button, GitHub and the theme switch.
     expect(menu!.querySelector('.mobile-preferences a.llms-link')).not.toBeNull();
   });
@@ -192,6 +193,17 @@ describe("the docs site's header, footer and phone menu", () => {
 
   it('offers no Edit page link on the home page, which is a landing page', () => {
     expect(docsPage('').querySelector('a[href*="/edit/"]')).toBeNull();
+  });
+
+  it.each(PAGES)('lists pages that exist to start from in the search dialog on /%s', (route) => {
+    // Search.astro's script moves the list into the dialog in the browser.
+    const template = docsPage(route).querySelector('template#search-start');
+    const list = parse(template?.innerHTML ?? '');
+    expect(list.querySelector('nav[aria-labelledby="search-start-label"]')).not.toBeNull();
+    expect(list.querySelector('#search-start-label')?.textContent).toBe('Start here');
+    const hrefs = [...list.querySelectorAll('li a')].map((a) => a.getAttribute('href')!);
+    expect(hrefs).toEqual(['/getting-started/', '/options/', '/palettes/', '/gallery/']);
+    for (const href of hrefs) expect(existsSync(join(DIST, href, 'index.html')), href).toBe(true);
   });
 
   it("leaves the docs pages to Starlight's own phone menu", () => {

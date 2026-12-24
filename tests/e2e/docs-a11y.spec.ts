@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { expectDiagramsRendered } from './helpers.js';
 
-// axe on the built docs site, in both themes. Runs only in the `docs-site` project, which serves
+// axe on the built docs site, in both themes, and its header, sidebar and search dialog. Runs only in the `docs-site` project, which serves
 // `docs-site/dist/` (built by `pnpm build:fixtures`). Any violation fails the test.
 
 const THEMES = ['light', 'dark'] as const;
@@ -77,6 +77,83 @@ for (const theme of THEMES) {
     });
   }
 }
+
+// The search dialog (docs-site/src/styles/search.css and Search.astro). Its markup is Pagefind's,
+// so a Starlight or Pagefind bump can break the styles.
+async function openSearch(page: Page) {
+  await page.goto('/options/');
+  const field = page.locator('.pagefind-ui__search-input');
+  // Pagefind draws the field once the browser is idle.
+  await expect(field).toBeAttached();
+  await page.locator('button[data-open-modal]').click();
+  return field;
+}
+
+test('the search dialog lists pages to start from until something is typed', async ({ page }) => {
+  const field = await openSearch(page);
+  const start = page.getByRole('navigation', { name: 'Start here' });
+  await expect(start).toBeVisible();
+  // Straight from the field to the list: the clear button is not there yet.
+  await expect(field).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(start.getByRole('link').first()).toBeFocused();
+
+  await field.fill('palette');
+  await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
+  await expect(start).toBeHidden();
+  // The words that matched are highlighted, not only bold.
+  const mark = page.locator('.pagefind-ui__result-excerpt mark').first();
+  await expect(mark).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await page.locator('.pagefind-ui__search-clear').click();
+  await expect(start).toBeVisible();
+  await start.getByRole('link', { name: 'Palettes' }).click();
+  await expect(page).toHaveURL('/palettes/');
+});
+
+for (const theme of THEMES) {
+  test(`axe finds no violations in the search dialog, ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('starlight-theme', value), theme);
+    const field = await openSearch(page);
+    const check = () =>
+      new AxeBuilder({ page })
+        .include('site-search dialog')
+        // Pagefind names its field with a title and a placeholder only.
+        .disableRules(['label-title-only'])
+        .analyze();
+    await expect(page.locator('.search-start')).toBeVisible();
+    expect((await check()).violations).toEqual([]);
+    await field.fill('palette');
+    await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
+    expect((await check()).violations).toEqual([]);
+  });
+}
+
+// On a wide docs page the header divides as the page does (docs-site/src/styles/header.css).
+test('the header lines up with the sidebar and "On this page"', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/options/');
+  const left = (selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().left);
+  // Search's icon starts where the page's text does.
+  expect(await left('header button[data-open-modal] svg')).toBeCloseTo(await left('h1#_top'), 0);
+  // The theme switch's box starts where the "On this page" column does.
+  expect(await left('header theme-toggle')).toBeCloseTo(await left('.right-sidebar'), 0);
+  // Only the icon and the padding around it are the switch, not the whole column's width.
+  const button = await page.locator('header theme-toggle button').boundingBox();
+  expect(button!.width).toBeLessThan(80);
+  // The logo has as much room before the sidebar's line as before it.
+  const logo = await page.locator('header .site-title img:visible').boundingBox();
+  const edge = await page
+    .locator('.sidebar-pane')
+    .evaluate((el) => el.getBoundingClientRect().right);
+  expect(edge - (logo!.x + logo!.width)).toBeGreaterThanOrEqual(logo!.x);
+  // The current page's row is tinted and reaches the sidebar's edges.
+  const row = page.locator('nav.sidebar a[aria-current="page"]');
+  await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const pane = await page.locator('.sidebar-pane').evaluate((el) => el.clientWidth);
+  expect(await row.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(pane, 0);
+});
 
 // The home page hero's drawing stays on a phone, after the buttons, without widening the page.
 test('the home page hero art shows on a phone with no sideways scroll', async ({ page }) => {

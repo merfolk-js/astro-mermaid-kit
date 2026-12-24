@@ -10,6 +10,13 @@ release may change options or markup.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 
+### Changed
+
+- The docs site takes starlight-mermaid-starter's new layout. The header is a row of boxes that
+  lines up with the page below it, the sidebar's list is rows from edge to edge with the current
+  page's row tinted, and the search dialog has the same rows, highlights the words that matched and
+  lists four pages to start from until something is typed. The package is unchanged.
+
 ## 0.6.1
 
 ### Fixed

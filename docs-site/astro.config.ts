@@ -89,13 +89,21 @@ export default defineConfig({
         },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
       ],
-      customCss: ['@fontsource/fredoka/600.css', './src/styles/merfolk.css'],
+      // The brand's colours and fonts, then the header's boxes, the sidebar's list and the search
+      // dialog, from starlight-mermaid-starter. Remove any of the last three for Starlight's own.
+      customCss: [
+        '@fontsource/fredoka/600.css',
+        './src/styles/merfolk.css',
+        './src/styles/header.css',
+        './src/styles/sidebar.css',
+        './src/styles/search.css',
+      ],
       // Keeps the 404 page out of search results (src/route-data.ts).
       routeMiddleware: './src/route-data.ts',
       // From starlight-mermaid-starter and mermaidlint.com's docs: an `llms.txt` button before the
       // social links, a "Built with" line in the footer, a phone menu on the pages that have no
-      // sidebar (the home page and the 404 page), where Starlight shows none, and a one-button
-      // theme switch.
+      // sidebar (the home page and the 404 page), where Starlight shows none, a one-button theme
+      // switch, and pages to start from in the search dialog.
       components: {
         SocialIcons: './src/components/SocialIcons.astro',
         Footer: './src/components/Footer.astro',
@@ -106,6 +114,8 @@ export default defineConfig({
         EditLink: './src/components/EditLink.astro',
         // The home page hero with a drawing beside it.
         Hero: './src/components/Hero.astro',
+        // Starlight's search, with a few pages listed in its dialog until something is typed.
+        Search: './src/components/Search.astro',
       },
       plugins: [
         // Writes /llms.txt, /llms-full.txt and /llms-small.txt for AI tools: see the Use with AI
