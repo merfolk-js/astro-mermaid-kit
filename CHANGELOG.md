@@ -5,6 +5,11 @@ release may change options or markup.
 
 ## Unreleased
 
+### Added
+
+- `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
+  switch. The npm package contains neither icon.
+
 ## 0.6.1
 
 ### Fixed
