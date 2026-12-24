@@ -1,7 +1,8 @@
 /* merfolk-js branding for Starlight. Colours from tokens.css in merfolk-js/brand (BRAND.md):
    teal for links and accents, the brand's page colours, and Fredoka 600 for page titles.
    Starlight's own colours sit in a cascade layer, so these unlayered rules beat both of its
-   modes: the light block must set again every colour the :root block sets. */
+   modes: the light block must set again every colour the :root block sets. The header's boxes
+   are in header.css, the sidebar's list in sidebar.css and the search dialog in search.css. */
 
 :root,
 ::backdrop {
@@ -44,6 +45,9 @@ h1#_top,
     bottom: 0;
     z-index: 1;
     margin-top: auto;
+    /* As wide as the menu, over the rows that scroll under it. */
+    margin-inline: calc(-1 * var(--sl-sidebar-pad-x));
+    padding-inline: var(--sl-sidebar-pad-x);
     background-color: var(--sl-color-black);
   }
   /* One centred row: Starlight pads the buttons' wrapper and not the theme switch, which then

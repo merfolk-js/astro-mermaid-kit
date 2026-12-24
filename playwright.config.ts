@@ -102,7 +102,8 @@ export default defineConfig<FixtureOptions>({
       },
     },
     {
-      // axe on the docs site in Chromium. Its spec uses no fixture.
+      // axe on the docs site, and its header, sidebar and search dialog, in Chromium. Its spec uses
+      // no fixture.
       name: 'docs-site',
       testMatch: DOCS_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${DOCS_PORT}` },

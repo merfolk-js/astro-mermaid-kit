@@ -54,7 +54,8 @@ pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
   fixtures.
 - `tests/e2e/`: Playwright specs, one project per fixture, one for the inject-off build that
   runs only `inject-off.spec.ts`, and one for the built docs site that runs only
-  `docs-a11y.spec.ts`: axe on three pages in both themes. Those run in Chromium. Four more
+  `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
+  header, sidebar and search dialog. Those run in Chromium. Four more
   projects run only `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are
@@ -190,6 +191,14 @@ Keep ignores to one line; `git grep "use-baseline --"` lists them all.
 The logo, favicons and share card come from [merfolk-js/brand](https://github.com/merfolk-js/brand):
 `logo/projects/astro-mermaid-kit-on-*.svg` in `docs-site/src/assets/`, `favicon/*` and the card
 from `pnpm og` in `docs-site/public/`. Copy them again when the brand changes.
+
+The header, sidebar and search dialog follow
+[starlight-mermaid-starter](https://github.com/merfolk-js/starlight-mermaid-starter). Their styles
+are `header.css`, `sidebar.css` and `search.css` in `docs-site/src/styles/`, each loaded through
+`customCss` and each able to go without the others. `docs-site/src/components/Search.astro` lists
+the pages the search dialog offers before a search, in `startPages`. The dialog's markup is
+Pagefind's, so check it when Starlight is bumped. Search works in a built site only, not in
+`pnpm docs:dev`: run `pnpm docs:build`, then `pnpm --filter docs-site exec astro preview`.
 
 Search and link-preview tags: `head` in `docs-site/astro.config.ts` links the icons and the share
 card, with the card's size and alt text. The home page sets its own `title` in its frontmatter, so it

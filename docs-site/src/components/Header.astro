@@ -1,70 +1,18 @@
 ---
-// Starlight's Header (0.43.2), plus a phone menu on pages with no sidebar, after mermaidlint.com's
-// docs site.
-//
-// Starlight's phone menu is the sidebar: its ☰ button and pane are rendered only on pages that
-// have one. The home page (a splash page) and the 404 page have none, so on a phone they had no
-// menu, and Starlight hides the header's right side there (llms.txt, GitHub and the theme switch).
-// On those pages this adds a ☰ button and a pane like the docs pages' menu: the sidebar's links,
-// read from `sidebar` in astro.config.ts, then Starlight's own menu footer. Like Starlight's, it
-// opens and closes with the popover API, with no script.
-import { getEntry } from 'astro:content';
-import { Icon } from '@astrojs/starlight/components';
+// Starlight's header (0.43.2), plus a phone menu on the pages with no sidebar: the home page and the
+// 404 page. From starlight-mermaid-starter. Starlight's phone menu is the sidebar, so those pages had none, and Starlight hides the
+// header's right side on a phone (the llms.txt button, npm, GitHub and the theme switch). Here they
+// get a menu button and a pane like the docs pages' menu: the sidebar's links, then Starlight's
+// mobile menu footer. The links are Starlight's own sidebar list, so src/styles/sidebar.css draws
+// them as it does the sidebar. Like Starlight's, the menu opens and closes with the popover API,
+// with no script.
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
 import Default from '@astrojs/starlight/components/Header.astro';
-import config from 'virtual:starlight/user-config';
-import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import { Icon } from '@astrojs/starlight/components';
 
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { hasSidebar, sidebar } = Astro.locals.starlightRoute;
 const menuLabel = Astro.locals.t('menuButton.accessibleLabel');
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-interface Link {
-  label: string;
-  href: string;
-}
-interface Group {
-  label?: string;
-  links: Link[];
-}
-
-// One sidebar item as a link: a page's slug (its title is the label) or a link of its own.
-async function toLink(item: unknown): Promise<Link[]> {
-  const slug =
-    typeof item === 'string'
-      ? item
-      : item && typeof item === 'object' && 'slug' in item
-        ? String(item.slug)
-        : undefined;
-  if (slug !== undefined) {
-    const entry = await getEntry('docs', slug);
-    const label =
-      (item && typeof item === 'object' && 'label' in item && String(item.label)) ||
-      entry?.data.title ||
-      slug;
-    return [{ label, href: `${base}/${slug}/` }];
-  }
-  if (item && typeof item === 'object' && 'link' in item && 'label' in item) {
-    return [{ label: String(item.label), href: String(item.link) }];
-  }
-  return [];
-}
-
-// The sidebar as groups: each labelled group's links, with the loose top-level items gathered
-// into one group without a heading.
-const groups: Group[] = [];
-if (!hasSidebar) {
-  for (const item of config.sidebar ?? []) {
-    if (item && typeof item === 'object' && 'items' in item && Array.isArray(item.items)) {
-      const links = (await Promise.all(item.items.map(toLink))).flat();
-      groups.push({ label: String(item.label), links });
-    } else {
-      const links = await toLink(item);
-      const last = groups.at(-1);
-      if (last && last.label === undefined) last.links.push(...links);
-      else groups.push({ links });
-    }
-  }
-}
 ---
 
 <Default />
@@ -83,18 +31,7 @@ if (!hasSidebar) {
         aria-label={menuLabel}
       >
         <div class="menu-content sl-flex">
-          {groups.map(({ label, links }) => (
-            <div class="menu-group">
-              {label && <p class="menu-group-label">{label}</p>}
-              <ul>
-                {links.map(({ label, href }) => (
-                  <li>
-                    <a {href}>{label}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <SidebarSublist sublist={sidebar} />
           <MobileMenuFooter />
         </div>
       </nav>
@@ -104,7 +41,7 @@ if (!hasSidebar) {
 
 <style>
   @layer starlight.core {
-    /* Starlight's menu button (MobileMenuToggle.astro), at the same place. */
+    /* Starlight's menu button (MobileMenuToggle.astro), in the same place. */
     .menu-button {
       position: fixed;
       top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
@@ -136,7 +73,7 @@ if (!hasSidebar) {
       background-color: var(--sl-color-gray-5);
     }
 
-    /* Starlight's sidebar pane (PageFrame.astro) as it is on a phone. */
+    /* Starlight's sidebar pane (PageFrame.astro), as it is on a phone. */
     .menu-pane {
       border: unset;
       padding: unset;
@@ -152,53 +89,11 @@ if (!hasSidebar) {
       scrollbar-gutter: stable;
     }
     .menu-content {
-      /* Starlight sets this inside its sidebar list (SidebarSublist.astro), which this page lacks. */
-      --sl-sidebar-item-padding-inline: 0.5rem;
       height: 100%;
       min-height: max-content;
       padding: 1rem var(--sl-sidebar-pad-x) 0;
       flex-direction: column;
       gap: 1rem;
-    }
-
-    /* Starlight's sidebar links (SidebarSublist.astro): a group's label with its pages indented
-       under a rule, and top-level pages in bold, like the labels. */
-    .menu-group + .menu-group {
-      margin-top: -0.25rem;
-    }
-    .menu-group ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .menu-group-label,
-    .menu-group:not(:has(.menu-group-label)) a {
-      margin: 0;
-      padding: 0.2em var(--sl-sidebar-item-padding-inline);
-      color: var(--sl-color-white);
-      font-size: var(--sl-text-lg);
-      font-weight: 600;
-      line-height: 1.4;
-    }
-    .menu-group:has(.menu-group-label) ul {
-      margin-top: 0.25rem;
-      margin-inline-start: var(--sl-sidebar-item-padding-inline);
-      border-inline-start: 1px solid var(--sl-color-hairline-light);
-      padding-inline-start: var(--sl-sidebar-item-padding-inline);
-    }
-    .menu-group:not(:has(.menu-group-label)) li + li {
-      margin-top: 0.75rem;
-    }
-    .menu-group a {
-      display: block;
-      padding: 0.3em var(--sl-sidebar-item-padding-inline);
-      border-radius: 0.25rem;
-      color: var(--sl-color-gray-2);
-      line-height: 1.4;
-      text-decoration: none;
-    }
-    .menu-group a:is(:hover, :focus-visible) {
-      color: var(--sl-color-white);
     }
   }
 </style>
@@ -206,7 +101,7 @@ if (!hasSidebar) {
 <style is:global>
   @layer starlight.core {
     /* Room for the button, as Starlight makes on pages with a sidebar. Only the outer <header>:
-       the default Header's own wrapper is also .header. */
+       the default Header's own wrapper is also `.header`. */
     @media (max-width: 49.99rem) {
       :root:not([data-has-sidebar]) header.header {
         padding-inline-end: calc(

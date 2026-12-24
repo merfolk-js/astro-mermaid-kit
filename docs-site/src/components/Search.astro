@@ -1,0 +1,131 @@
+---
+// Starlight's search, with a few pages to start from in its dialog until something is typed. The
+// dialog's look is in src/styles/search.css. From starlight-mermaid-starter.
+import { Icon } from '@astrojs/starlight/components';
+import Default from '@astrojs/starlight/components/Search.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const startPages = [
+  {
+    href: `${base}/getting-started/`,
+    icon: 'rocket',
+    title: 'Getting started',
+    text: 'Install the kit and write your first diagram',
+  },
+  {
+    href: `${base}/options/`,
+    icon: 'setting',
+    title: 'Options',
+    text: 'Every option, with its type and default',
+  },
+  {
+    href: `${base}/palettes/`,
+    icon: 'sun',
+    title: 'Palettes',
+    text: 'Diagram colours in light and dark',
+  },
+  {
+    href: `${base}/gallery/`,
+    icon: 'puzzle',
+    title: 'Gallery',
+    text: 'One diagram of each type',
+  },
+] as const;
+---
+
+<Default />
+
+<template id="search-start">
+  <nav class="search-start" aria-labelledby="search-start-label">
+    <p id="search-start-label">Start here</p>
+    <ul>
+      {
+        startPages.map(({ href, icon, title, text }) => (
+          <li>
+            <Icon name={icon} />
+            <a {href}>{title}</a>
+            <span>{text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</template>
+
+<script>
+  // Moves the list into the search dialog, which is Starlight's and has no slot for it.
+  const start = document.querySelector<HTMLTemplateElement>('#search-start');
+  if (start) {
+    document.querySelector('site-search .dialog-frame')?.append(start.content.cloneNode(true));
+  }
+</script>
+
+<style>
+  /* Drawn like a search result. `--search-pad` is search.css's; without that file the dialog has
+     Starlight's own padding. */
+  .search-start {
+    min-height: 0;
+    margin-block-start: 1px;
+    padding: 0 var(--search-pad, 0) var(--search-pad, 0);
+    overflow-y: auto;
+  }
+  /* Pagefind hides its drawer until something is typed. */
+  :global(.search-container:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden))) ~ .search-start {
+    display: none;
+  }
+  p {
+    padding-block: 0.875rem;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+  ul {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background-color: var(--sl-color-black);
+  }
+  li:first-child {
+    border-radius: 0.25rem 0.25rem 0 0;
+  }
+  li:last-child {
+    border-radius: 0 0 0.25rem 0.25rem;
+  }
+  li :global(svg) {
+    grid-row: span 2;
+    justify-self: center;
+    color: var(--sl-color-gray-3);
+    font-size: 1.25rem;
+  }
+  a {
+    outline: none;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  /* The whole row is the link. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  span {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+  li:is(:hover, :focus-within) {
+    outline: 1px solid var(--sl-color-accent-high);
+  }
+  li:focus-within {
+    background-color: var(--sl-color-accent-low);
+  }
+</style>
