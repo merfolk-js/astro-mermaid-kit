@@ -10,3 +10,10 @@ The second post shows the same release flow, so the feed shares one image.
 flowchart LR
   A[Write] --> B[Review] --> C[Ship]
 ```
+
+A fence with `code` after its language is a code block, on the page and in the feed.
+
+```mermaid code
+flowchart LR
+  Shown --> AsCode
+```

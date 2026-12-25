@@ -6,6 +6,7 @@ dist/
 test-results/
 playwright-report/
 dist-inject-off/
+dist-own-look/
 _site/
 .test-builds/
 

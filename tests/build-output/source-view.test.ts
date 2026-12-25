@@ -29,12 +29,16 @@ describe.each(FIXTURES)('the source view on $name', (fixture) => {
     expect(pages.length).toBeGreaterThan(DIAGRAM_ROUTES.length);
     // A fence that failed validation is left as a code block on purpose (validation.test.ts).
     const skip = fixture.validate ? ['broken/index.html', 'broken-mdx/index.html'] : [];
+    // So is a fence with `code` after its language (fence-flags.test.ts, feed.test.ts). Each of
+    // those has one of these words in its source.
+    const leftAsCode = /AsCode|Unfinished/;
     const stray = pages
       .filter((file) => !skip.includes(file))
       .flatMap((file) => {
         const doc = parse(readFileSync(join(fixture.dir, 'dist', file), 'utf8'));
         return [...doc.querySelectorAll('pre[data-language="mermaid"], code.language-mermaid')]
           .filter((block) => block.closest('.mermaid-source') === null)
+          .filter((block) => !leftAsCode.test(block.textContent))
           .map(() => file);
       });
     expect(stray).toEqual([]);

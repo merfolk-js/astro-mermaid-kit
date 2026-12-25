@@ -40,7 +40,10 @@ test('a page without a diagram does not load Mermaid', async ({ page }) => {
   const errors = collectErrors(page);
   const scripts = loadedScripts(page);
   await page.goto('/posts/no-diagram/', { waitUntil: 'networkidle' });
-  await expect(page.locator('main p')).toHaveText('This post has code and no diagram.');
+  await expect(page.locator('main p').first()).toHaveText('This post has code and no diagram.');
+  // Its `mermaid` fence has the word `code`, so it is a code block and nothing draws it.
+  await expect(page.locator('pre.language-mermaid')).toContainText('Shown --> AsCode');
+  await expect(page.locator('.mermaid-figure')).toHaveCount(0);
   // With the shortcode in the layout, this page has the runtime too.
   expect((await Promise.all(scripts)).join('').length).toBeLessThan(50_000);
   expect(errors).toEqual([]);

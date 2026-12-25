@@ -53,6 +53,21 @@ describe('the VitePress site', () => {
     expect(doc.querySelector('.mermaid-figure')).toBeNull();
   });
 
+  it('leaves a mermaid fence with code to VitePress too, without the word', () => {
+    const doc = parse(html('code'));
+    const block = doc.querySelector('.vp-doc div.language-mermaid')!;
+    expect(block.className).toBe('language-mermaid vp-adaptive-theme');
+    expect(block.querySelector('span.lang')!.textContent).toBe('mermaid');
+    expect(block.querySelector('button.copy')).not.toBeNull();
+    const pre = block.querySelector('pre.vp-code')!;
+    expect(pre.textContent).toBe('flowchart LR\n  Shown --> AsCode');
+    const colours = [...pre.querySelectorAll('span[style]')].map((span) =>
+      span.getAttribute('style'),
+    );
+    expect(new Set(colours).size).toBeGreaterThan(1);
+    expect(doc.querySelector('.mermaid-figure, pre.mermaid, .mermaid-caption')).toBeNull();
+  });
+
   it('links a stylesheet with the kit, the palette and the dark selector on every page', () => {
     const href = parse(html('index'))
       .querySelector('link[rel~="stylesheet"][href*="style"]')!

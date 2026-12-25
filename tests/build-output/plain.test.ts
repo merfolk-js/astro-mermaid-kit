@@ -84,6 +84,19 @@ describe.each(PLAIN_SITES)('$name, a site without Astro', (site) => {
     );
   });
 
+  it('leaves a fence with code a code block, and draws a fence with diagram', () => {
+    const doc = parse(page(site, 'fence-flags'));
+    const drawn = [...doc.querySelectorAll('div.mermaid-figure > pre.mermaid')];
+    expect(drawn.map((pre) => pre.textContent)).toEqual(['flowchart LR\n  Marked --> Drawn']);
+    expect(doc.querySelector('p.mermaid-caption')!.textContent).toBe(
+      'A Mermaid flowchart: Marked fence',
+    );
+    const blocks = [...doc.querySelectorAll('main > pre')];
+    expect(blocks.map((pre) => pre.innerHTML)).toEqual([
+      '<code class="language-mermaid">flowchart LR\n  Shown --&gt; AsCode\n</code>',
+    ]);
+  });
+
   it('links the stylesheet, the palette and a script that loads Mermaid on demand', () => {
     const doc = parse(page(site, 'flowchart'));
     expect(doc.querySelector('style')!.textContent).toMatch(

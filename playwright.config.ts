@@ -3,6 +3,7 @@ import {
   ELEVENTY,
   FIXTURES,
   INJECT_OFF,
+  OWN_LOOK,
   PLAIN_SITES,
   VITEPRESS,
 } from './tests/build-output/fixtures.js';
@@ -58,11 +59,15 @@ const ELEVENTY_SITES = [
   { name: `${ELEVENTY.name}-inject-off`, outDir: ELEVENTY.injectOffDir, port: VITEPRESS_PORT + 2 },
 ];
 const ELEVENTY_SPEC = 'eleventy.spec.ts';
+/** satteri-shiki's own-look build, after them all, and the one spec that runs against it. */
+const OWN_LOOK_PORT = VITEPRESS_PORT + 3;
+const OWN_LOOK_SPEC = 'own-look.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
 // spec on two fixtures. The `docs-site` project runs axe on the built docs site, and the plain,
-// VitePress and Eleventy projects run one spec each on the sites without Astro. They run against
+// VitePress and Eleventy projects run one spec each on the sites without Astro. The inject-off and
+// own-look builds of satteri-shiki have a project and a spec each. They run against
 // `astro preview` (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and
 // `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
@@ -124,6 +129,14 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${site.port}/posts/login/`,
       reuseExistingServer: !CI,
     })),
+    {
+      // As for the inject-off build: the switches make preview serve `dist-own-look/`.
+      command: `pnpm exec astro preview --port ${OWN_LOOK_PORT} --ignore-lock`,
+      cwd: OWN_LOOK.fixture.dir,
+      env: { ...OWN_LOOK.env },
+      url: `http://localhost:${OWN_LOOK_PORT}/fence-flags/`,
+      reuseExistingServer: !CI,
+    },
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => {
@@ -131,7 +144,14 @@ export default defineConfig<FixtureOptions>({
         PLUGIN_FIXTURES.includes(fixture.name) || (LIGHT && LIGHT_FIXTURES.includes(fixture.name));
       return {
         name: fixture.name,
-        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC, VITEPRESS_SPEC, ELEVENTY_SPEC],
+        testIgnore: [
+          INJECT_OFF_SPEC,
+          OWN_LOOK_SPEC,
+          DOCS_SPEC,
+          PLAIN_SPEC,
+          VITEPRESS_SPEC,
+          ELEVENTY_SPEC,
+        ],
         ...(light ? { testMatch: LIGHT_SPECS } : {}),
         use: {
           ...devices['Desktop Chrome'],
@@ -148,6 +168,15 @@ export default defineConfig<FixtureOptions>({
         ...devices['Desktop Chrome'],
         baseURL: `http://localhost:${INJECT_OFF_PORT}`,
         fixture: INJECT_OFF.fixture,
+      },
+    },
+    {
+      name: OWN_LOOK.name,
+      testMatch: OWN_LOOK_SPEC,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${OWN_LOOK_PORT}`,
+        fixture: OWN_LOOK.fixture,
       },
     },
     {

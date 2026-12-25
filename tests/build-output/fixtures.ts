@@ -86,6 +86,22 @@ export const INJECT_OFF = {
 } as const;
 
 /**
+ * satteri-shiki built with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/` by
+ * `pnpm build:fixtures`. Its Markdown pages have code blocks where the other builds have
+ * diagrams, except the fence on `/fence-flags/` with `diagram`. `<MermaidDiagram>` still draws.
+ */
+export const OWN_LOOK = {
+  fixture: FIXTURES[0]!,
+  name: 'satteri-shiki-own-look',
+  outDir: 'dist-own-look',
+  env: {
+    MERMAID_KIT_PALETTE: 'mermaid',
+    MERMAID_KIT_FENCES: 'marked',
+    MERMAID_KIT_OUT: 'dist-own-look',
+  },
+} as const;
+
+/**
  * The sites without Astro: a Markdown processor, its adapter and Vite. Not in `FIXTURES`, whose
  * suites and specs expect the shared pages on an Astro site. They have their own test file and
  * their own Playwright projects.

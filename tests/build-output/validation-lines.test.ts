@@ -62,4 +62,17 @@ describe.each(fixtures)('validation warnings on $name', (fixture) => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain(`${resolve(file)}:${line};`);
   });
+
+  it('do not mention a fence left as code, though it is not a diagram', () => {
+    const page = 'fixtures/shared/pages/fence-flags.md';
+    // Guards the check: the page has such a fence, and the build wrote it.
+    expect(readFileSync(page, 'utf8')).toContain('```mermaid code\nflowchart LR\n  Unfinished -->');
+    const log = logs.get(fixture.name)!;
+    expect(log).toContain('/fence-flags/index.html');
+    expect(log.split('\n').filter((entry) => entry.includes('fence-flags.md'))).toEqual([]);
+    // The two it does warn about, and no third.
+    expect(
+      log.split('\n').filter((entry) => entry.includes('invalid mermaid diagram')),
+    ).toHaveLength(2);
+  });
 });
