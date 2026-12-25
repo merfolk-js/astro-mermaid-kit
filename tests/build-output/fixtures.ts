@@ -85,6 +85,12 @@ export const INJECT_OFF = {
   env: { MERMAID_KIT_INJECT: 'false', MERMAID_KIT_OUT: 'dist-inject-off' },
 } as const;
 
+/**
+ * The site without Astro: Sätteri and Vite only. Not in `FIXTURES`, whose suites and specs expect
+ * the shared pages on an Astro site. It has its own test file and its own Playwright project.
+ */
+export const PLAIN = { name: 'plain-satteri', dir: 'fixtures/plain-satteri' } as const;
+
 const CONTENT = 'fixtures/shared/content';
 
 /** Every page built from the shared content, by route: `flowchart`, `nested`, `plain`, ... */
@@ -122,7 +128,11 @@ export function sourceOf(route: string): string {
 }
 
 /** The built HTML of a route (`flowchart`, `component`, ...) in a fixture's output folder. */
-export function page(fixture: Fixture, route: string, outDir = join(fixture.dir, 'dist')): string {
+export function page(
+  fixture: Pick<Fixture, 'dir'>,
+  route: string,
+  outDir = join(fixture.dir, 'dist'),
+): string {
   return readFileSync(join(outDir, route, 'index.html'), 'utf8');
 }
 

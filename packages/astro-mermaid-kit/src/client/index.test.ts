@@ -261,4 +261,53 @@ describe('start', () => {
       expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
     });
   });
+
+  it('returns a handle whose refresh draws a diagram added to the page', async () => {
+    document.body.innerHTML = '<p>No diagrams</p>';
+    const { start } = await import('./index.js');
+    const runtime = start(config);
+    await settle();
+    expect(mermaidApi.run).not.toHaveBeenCalled();
+
+    document.body.innerHTML = PRE;
+    await runtime.refresh();
+    expect(mermaidApi.run).toHaveBeenCalledTimes(1);
+    expect(mermaidApi.initialize).toHaveBeenLastCalledWith(config.light);
+  });
+
+  it('refresh draws nothing when every diagram is drawn already', async () => {
+    document.body.innerHTML = PRE;
+    // What the real `mermaid.run()` leaves on a diagram it has drawn.
+    mermaidApi.run.mockImplementationOnce(async () => {
+      const pre = document.querySelector('pre.mermaid')!;
+      pre.setAttribute('data-processed', 'true');
+      pre.innerHTML = '<svg></svg>';
+    });
+    const { start } = await import('./index.js');
+    const runtime = start(config);
+    await vi.waitFor(() => expect(enhanceMermaid).toHaveBeenCalledTimes(1));
+    await settle();
+
+    await runtime.refresh();
+    expect(mermaidApi.run).toHaveBeenCalledTimes(1);
+  });
+
+  it('refresh draws in the mode the page is in by then', async () => {
+    document.body.innerHTML = '<p>No diagrams</p>';
+    const { start } = await import('./index.js');
+    const runtime = start(config);
+    document.documentElement.classList.add('dark');
+    await settle();
+
+    document.body.innerHTML = PRE;
+    await runtime.refresh();
+    expect(mermaidApi.initialize).toHaveBeenLastCalledWith(config.dark);
+  });
+
+  it('returns the same handle when called twice', async () => {
+    const { start } = await import('./index.js');
+    const runtime = start(config);
+    expect(runtime.refresh).toBeTypeOf('function');
+    expect(start({ ...config, lightbox: false })).toBe(runtime);
+  });
 });

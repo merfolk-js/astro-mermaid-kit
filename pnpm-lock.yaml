@@ -97,6 +97,21 @@ importers:
         specifier: ^0.7.8
         version: 0.7.8(eslint@10.17.0)
 
+  fixtures/plain-satteri:
+    dependencies:
+      '@merfolk-js/astro-mermaid-kit':
+        specifier: workspace:*
+        version: link:../../packages/astro-mermaid-kit
+      mermaid:
+        specifier: ^13.0.0
+        version: 13.0.0
+      satteri:
+        specifier: ^0.11.7
+        version: 0.11.7
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+
   fixtures/satteri-ec:
     dependencies:
       '@astrojs/mdx':
@@ -252,8 +267,8 @@ importers:
   packages/astro-mermaid-kit:
     dependencies:
       '@merfolk-js/mermaid-lightbox':
-        specifier: ^0.9.0
-        version: 0.9.0(mermaid@13.0.0)
+        specifier: ^0.9.1
+        version: 0.9.1(mermaid@13.0.0)
       '@mermaid-js/layout-elk':
         specifier: ^13.0.0
         version: 13.0.0(@mermaid-js/core@13.0.0)
@@ -1357,10 +1372,10 @@ packages:
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
 
-  '@merfolk-js/mermaid-lightbox@0.9.0':
-    resolution: {integrity: sha512-+dHv1TQdtAfUnykdXcNCEzN9DDaPoGcWwGkG8WwhxkbodfvP1WhU55e8eEERCBFEzaL7/KKThQtXbhhoHxIMhw==}
+  '@merfolk-js/mermaid-lightbox@0.9.1':
+    resolution: {integrity: sha512-uuACXvLVKr6t+Lsc4tj2QuW9siuy8VktdtlHGH1ayNQdMZAD9TeNxVCygnP0vwvD7UeIaJdR2AlDcAoblgCFZA==}
     peerDependencies:
-      mermaid: ^11.0.0 || ^12.0.0
+      mermaid: ^11.0.0 || ^12.0.0 || ^13.0.0
     peerDependenciesMeta:
       mermaid:
         optional: true
@@ -5009,7 +5024,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@merfolk-js/mermaid-lightbox@0.9.0(mermaid@13.0.0)':
+  '@merfolk-js/mermaid-lightbox@0.9.1(mermaid@13.0.0)':
     optionalDependencies:
       mermaid: 13.0.0
 

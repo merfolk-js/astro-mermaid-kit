@@ -26,7 +26,8 @@ See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup.
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
 
-- `fixtures/`: seven Astro sites the tests build, for each Markdown processor, highlighter and setup.
+- `fixtures/`: eight sites the tests build: seven Astro sites, for each Markdown processor,
+  highlighter and setup, and one without Astro.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.
 - `docs/`: the design and the implementation plan.
 

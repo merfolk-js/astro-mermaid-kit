@@ -23,9 +23,9 @@ Run these from the repository root.
 | `pnpm test`              | The packages' unit tests (Vitest).                                                                                                                                                                                                                                                                                                                                                       |
 | `pnpm build:fixtures`    | Builds every fixture site, and satteri-shiki again with `inject: false` into `dist-inject-off/`. Run `pnpm build` first.                                                                                                                                                                                                                                                                 |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                      |
-| `pnpm test:e2e`          | Browser tests (Playwright) on `astro preview` of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                                        |
+| `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec on plain-satteri, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                   |
 | `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri and one of starlight-plugin-satteri outside the workspace, and checks in Chromium that a diagram draws in `astro dev`: with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view. A workspace link would hide dev-only failures. |
-| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri and starlight-plugin-unified outside the workspace, each with its own install, and builds them.                                                                                                                                                                                    |
+| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified and plain-satteri outside the workspace, each with its own install, and builds them. The plain-satteri install has strict peer dependencies on, so it fails if the kit requires `astro`.                                                                 |
 | `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                              |
 | `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                     |
 | `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                      |
@@ -44,7 +44,8 @@ pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
   `*.test.ts`. `.astro` and `.css` files ship as source; the rest is compiled by `tsc`.
 - `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the kit.
   Rendering, and the check that the kit runs once, stay in the kit.
-- `fixtures/`: seven sites that depend on the packages as `workspace:*`.
+- `fixtures/`: eight sites that depend on the packages as `workspace:*`. All but `plain-satteri` are
+  Astro sites.
   - `satteri-shiki`: Astro's defaults. Also built with `inject: false`, where only its `/assets/`
     page uses the layout with `<MermaidAssets />`.
   - `satteri-ec`: Sätteri with Expressive Code, and an RSS feed for the feed tests.
@@ -55,10 +56,13 @@ pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
     plugin. The kit is a dev dependency, for the build that lists `mermaidKit()` as well. A
     workspace always resolves the kit, so only the packed and dev checks show what a site that
     installed the plugin alone can import.
-  - `shared/`: the Markdown pages, layout and `<MermaidDiagram>` page every fixture builds.
+  - `plain-satteri`: no Astro. `build.mjs` compiles its own few pages with Sätteri and bundles the
+    browser entry with Vite.
+  - `shared/`: the Markdown pages, layout and `<MermaidDiagram>` page every Astro fixture builds.
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
-  fixtures.
-- `tests/e2e/`: Playwright specs, one project per fixture, one for the inject-off build that
+  fixtures: the Astro ones in `FIXTURES`, which most suites loop over, and `PLAIN` on its own.
+- `tests/e2e/`: Playwright specs, one project per Astro fixture, one for plain-satteri that runs only
+  `plain.spec.ts`, one for the inject-off build that
   runs only `inject-off.spec.ts`, and one for the built docs site that runs only
   `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
   header, sidebar and search dialog. Those run in Chromium. Four more

@@ -13,7 +13,7 @@ a dialog; and a button that shows the highlighted source.
 
 ## Requirements
 
-- Astro 7 (`astro` `^7.0.0`)
+- Astro 7 (`astro` `^7.0.0`), unless you use the kit [outside Astro](../outside-astro/)
 - Mermaid 13 (`mermaid` `^13.0.0`), installed by the site. Releases up to 0.4.1 need Mermaid 12
   (`^12.4.0`).
 - Node 22.12 or later

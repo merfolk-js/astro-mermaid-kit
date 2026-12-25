@@ -1,21 +1,23 @@
-// Checks each packed tarball's file list, then installs them into copies of four fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of five fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
 // `@merfolk-js/astro-mermaid-kit/grammar`, resolves from a real node_modules. The first three sites are the
-// three ways the component's source view is rendered, the last is the Starlight plugin:
+// three ways the component's source view is rendered, the fourth is the Starlight plugin:
 // - satteri-shiki: Shiki. `astro-expressive-code` is not installed, and the build must not need it.
 // - satteri-ec: Expressive Code, which the site depends on.
 // - starlight-satteri: Expressive Code through Starlight. The site does not depend on
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
+// The fifth, plain-satteri, has no Astro: it installs with strict peer dependencies, which fails if
+// the kit requires `astro`, and builds with its own script.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { FIXTURE as fixture, cleanEnv, installCopy, pack } from './packed-copy.mjs';
+import { FIXTURE as fixture, cleanEnv, installCopy, pack, run } from './packed-copy.mjs';
 
 // The figure's class list is left open: Starlight sites add `not-content` to it.
 const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
@@ -24,6 +26,8 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
  * The sites to build. `checks` are pages and what each must contain (`needs`) or must not
  * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
  * and `kit` whether the kit does (it does unless `false`).
+ * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
+ * the site's `build.mjs`.
  */
 const SITES = [
   {
@@ -82,6 +86,12 @@ const SITES = [
       },
     ],
   },
+  {
+    fixture: 'plain-satteri',
+    astro: false,
+    expressiveCode: false,
+    checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],
+  },
 ];
 
 /** Whether a package resolves from the site's root in `dir`. */
@@ -105,8 +115,9 @@ function buildSite(site, dir, tarballs) {
     console.error(`packed-install: ${site.fixture}: ${message}`);
     ok = false;
   };
+  const { astro = true } = site;
   mkdirSync(dir);
-  installCopy(dir, tarballs, site.fixture);
+  installCopy(dir, tarballs, site.fixture, { strictPeers: !astro });
 
   // The install is what the site's kind says: the Shiki and Starlight builds below pass
   // without `astro-expressive-code` in the site's own dependencies.
@@ -120,12 +131,14 @@ function buildSite(site, dir, tarballs) {
     }
   }
 
-  console.log(`\n$ pnpm exec astro build --root ${site.fixture}   (in ${dir})`);
-  execFileSync('pnpm', ['exec', 'astro', 'build', '--root', site.fixture], {
-    cwd: dir,
-    stdio: 'inherit',
-    env: cleanEnv(),
-  });
+  // Every installed package, also one only a dependency can reach, has a folder in .pnpm.
+  const packages = readdirSync(join(dir, 'node_modules', '.pnpm'));
+  if (packages.some((name) => name.startsWith('astro@')) !== astro) {
+    fail(`astro is ${astro ? 'not ' : ''}installed`);
+  }
+
+  if (astro) run('pnpm', ['exec', 'astro', 'build', '--root', site.fixture], dir);
+  else run('node', [join(site.fixture, 'build.mjs')], dir);
 
   const dist = join(dir, site.fixture, 'dist');
   for (const { page, needs, lacks = [] } of site.checks) {

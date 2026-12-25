@@ -20,12 +20,23 @@ export interface ClientConfig {
   motion?: true;
 }
 
-let started = false;
+/** What `start()` returns, for a site that swaps page content without a reload. */
+export interface KitRuntime {
+  /**
+   * Draws diagrams added since the last render, e.g. after client-side navigation. Resolves when
+   * they are drawn; if a render is already running, it resolves at once and they are drawn next.
+   */
+  refresh(): Promise<void>;
+}
 
-export function start(config: ClientConfig): void {
-  if (started) return;
-  started = true;
+let runtime: KitRuntime | undefined;
 
+/** Starts the runtime once per page. A second call returns the same handle and changes nothing. */
+export function start(config: ClientConfig): KitRuntime {
+  return (runtime ??= createRuntime(config));
+}
+
+function createRuntime(config: ClientConfig): KitRuntime {
   const lightbox = createLightbox(config.lightbox);
   const restoreHashPosition = holdHashPosition();
   const renderer = createRenderer(config, () => {
@@ -58,9 +69,13 @@ export function start(config: ClientConfig): void {
     });
   }
 
-  // Astro's view transitions swap the page without reloading it.
-  document.addEventListener('astro:page-load', () => {
+  const refresh = (): Promise<void> => {
     requestedMode = currentMode(config.darkSelector);
-    void renderer.refresh(requestedMode);
-  });
+    return renderer.refresh(requestedMode);
+  };
+
+  // Astro's view transitions swap the page without reloading it.
+  document.addEventListener('astro:page-load', () => void refresh());
+
+  return { refresh };
 }
