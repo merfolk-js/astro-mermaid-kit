@@ -59,12 +59,12 @@ export interface MermaidKitOptions {
    */
   iconPacks?: IconPackOption[];
   /**
-   * Motion for flowcharts that ask for it in their Mermaid text. Default `false`: Mermaid draws
-   * `animate` and `step` edges its own way. With `true`, an edge with `animate` keeps its line
-   * and small pulses travel it; on `step` edges the travelling dot takes the palette's accent
-   * and each node lights as the story reaches it, a node with the class `fail` in the palette's
-   * critical colour. A reader who asked for reduced motion gets a still diagram, and so does a
-   * feed image.
+   * Opt-in motion for flowcharts that ask for it in their Mermaid text. Default `false`: Mermaid
+   * draws `animate` and `step` edges its own way, and no page loads any code for motion. With
+   * `true`, an edge with `animate` keeps its line and small pulses travel it; on `step` edges the
+   * travelling dot takes the palette's accent and each node lights as the story reaches it, a node
+   * with the class `fail` in the palette's critical colour. A reader who asked for reduced motion
+   * gets a still diagram, and so does a feed image.
    */
   motion?: boolean;
   autoRegister?: boolean;

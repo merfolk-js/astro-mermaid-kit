@@ -1,11 +1,15 @@
 ---
 title: Motion
-description: Pulses on animated edges and nodes that light in step order, from the Mermaid text you already have.
+description: An opt-in option. Pulses on animated edges and nodes that light in step order, from the Mermaid text you already have.
 ---
 
-The `motion` option adds a small layer of motion to flowcharts. The Mermaid text stays the only
-source: you mark edges with Mermaid's own `animate` and `step`, and the kit changes how they are
-drawn. It is off by default.
+The `motion` option adds a small layer of motion to flowcharts. **It is opt-in.** It is off by
+default, and nothing on your site moves or changes until you turn it on: with the option off, every
+diagram is drawn as before and no page loads any code for it. [What it costs](#what-it-costs) has
+the numbers.
+
+The Mermaid text stays the only source: you mark edges with Mermaid's own `animate` and `step`, and
+the kit changes how they are drawn.
 
 ```ts
 // astro.config.ts
@@ -57,6 +61,28 @@ The colours come from the [palette](../palettes/) of the mode the page is in, an
 drawn again when the mode changes, like every other diagram. The enlarged copy in the lightbox has
 the same motion. A flowchart without such edges, and every other diagram type, is drawn exactly as
 without the option.
+
+## What it costs
+
+Little, and only on a site that turns it on.
+
+| Your site                           | What a page loads for motion                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| Option off, the default             | Nothing: no request and no file                                                        |
+| Option on, a page without a diagram | Nothing: such a page loads neither Mermaid nor the motion code                         |
+| Option on, a page with a diagram    | One more script, about 3 kB gzipped (7 kB minified), fetched beside Mermaid and cached |
+
+For scale: on the kit's test page with one flowchart, the browser loads about 205 kB of gzipped
+JavaScript, nearly all of it Mermaid. The motion script is 3 kB of that, about 1.5%. These sizes are
+from the kit's own test builds; yours will be close.
+
+- **No CSS and no markup in your pages.** The stylesheet is the same with the option on. The motion
+  is drawn in the browser, into the SVG of a flowchart that has an `animate` or `step` edge: a few
+  SVG elements for each such edge and node. Every other diagram's SVG is what it was.
+- **No script runs while it plays.** The motion is SVG animation that the browser plays itself.
+  The kit sets no timer and does no work per frame.
+- **With the option off**, the only trace is in the runtime script every site already loads: it is
+  about 0.2 kB larger, gzipped, than in 0.6.1, for the code that reads the option.
 
 ## Examples
 

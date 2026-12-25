@@ -9,7 +9,7 @@ swaps each figure for a PNG or SVG of the diagram, drawn at build time.
 
 Documentation, with every diagram type drawn by the kit: <https://merfolk-astro.jasonworden.com>.
 
-> **Status:** 0.5.2. The package stays on 0.x while its options and markup settle,
+> **Status:** 0.7.0. The package stays on 0.x while its options and markup settle,
 > so options may change in a minor release.
 
 ## Install
@@ -82,7 +82,7 @@ mermaidKit({
 | `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`               | `{ mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' }` | See [Feeds](#feeds). `scale` is the device pixel ratio PNGs are drawn at. `onUnavailable` is `'source'` or `'error'`: what image modes do without Playwright's Chromium.                                                                                                                                                                  |
 | `mermaidConfig` | Mermaid config object                                               | `{}`                                                                  | Deep-merged over the kit's pinned defaults (below). Objects merge; arrays and other values replace.                                                                                                                                                                                                                                       |
 | `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                           | `[]`                                                                  | Iconify icon sets for architecture diagrams and flowchart icon shapes, sent to the browser as data. See [Icon packs](#icon-packs).                                                                                                                                                                                                        |
-| `motion`        | `boolean`                                                           | `false`                                                               | `true` draws flowchart edges that have Mermaid's `animate` or `step` with the kit's motion: pulses on the edge, and nodes that light in step order. A still diagram for a reader who asked for reduced motion. See [Motion](#motion).                                                                                                     |
+| `motion`        | `boolean`                                                           | `false`                                                               | **Opt-in.** `true` draws flowchart edges that have Mermaid's `animate` or `step` with the kit's motion: pulses on the edge, and nodes that light in step order. A still diagram for a reader who asked for reduced motion. Off, a page loads nothing for it; on, about 3 kB gzipped on a page with a diagram. See [Motion](#motion).      |
 | `autoRegister`  | `boolean`                                                           | `true`                                                                | `false` leaves the Markdown plugin for you to add. See [Manual setup](#manual-setup).                                                                                                                                                                                                                                                     |
 | `inject`        | `boolean \| { styles?, palette?, runtime? }`                        | `true`                                                                | What the integration adds to every page: `styles` (the stylesheet), `palette` (the palette's custom properties) and `runtime` (the browser script). See [Where the assets go](#where-the-assets-go).                                                                                                                                      |
 
@@ -493,6 +493,10 @@ a dark rocket that vanishes on a dark page.
 
 Type: `boolean`. Default: `false`.
 
+**Motion is opt-in.** It is off by default, and nothing on your site moves or changes until you
+set `motion: true`. With the option off, every diagram is drawn as before and no page loads any
+code for it. See [What it costs](#what-it-costs).
+
 `motion: true` adds a small layer of motion to flowcharts, from the Mermaid text you already have:
 you mark edges with Mermaid's own `animate` and `step`, and the kit changes how they are drawn.
 
@@ -534,6 +538,28 @@ way, in SVG too, and turning the option on gives a diagram's feed image a new fi
 It adds no syntax and no controls. An edge coloured with `linkStyle` keeps that colour on its step
 dot, highlight and arrowhead, and a theme colour that is not hex (set through `mermaidConfig.themeVariables`)
 is not used for the motion.
+
+### What it costs
+
+Little, and only on a site that turns it on.
+
+| Your site                           | What a page loads for motion                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| Option off, the default             | Nothing: no request and no file                                                        |
+| Option on, a page without a diagram | Nothing: such a page loads neither Mermaid nor the motion code                         |
+| Option on, a page with a diagram    | One more script, about 3 kB gzipped (7 kB minified), fetched beside Mermaid and cached |
+
+For scale: on the kit's test page with one flowchart, the browser loads about 205 kB of gzipped
+JavaScript, nearly all of it Mermaid. The motion script is 3 kB of that, about 1.5%. These sizes are
+from the kit's own test builds; yours will be close.
+
+- **No CSS and no markup in your pages.** The stylesheet is the same with the option on. The motion
+  is drawn in the browser, into the SVG of a flowchart that has an `animate` or `step` edge: a few
+  SVG elements for each such edge and node. Every other diagram's SVG is what it was.
+- **No script runs while it plays.** The motion is SVG animation that the browser plays itself.
+  The kit sets no timer and does no work per frame.
+- **With the option off**, the only trace is in the runtime script every site already loads: it is
+  about 0.2 kB larger, gzipped, than in 0.6.1, for the code that reads the option.
 
 ## Starlight
 

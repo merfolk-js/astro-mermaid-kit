@@ -12,13 +12,27 @@ release may change options or markup.
 - `mermaidKit()` takes a second argument, `{ wrappedBy: '<package>' }`, for a package that adds the
   kit to a site itself, as that plugin does. The kit then finds its own modules when the site has not
   installed it, where the build used to fail on `@merfolk-js/astro-mermaid-kit/styles.css`.
-- The `motion` option, off by default. With `motion: true`, a flowchart edge with Mermaid's
-  `animate` keeps its own line and two small pulses travel it, in place of marching dashes. On edges
-  with `step`, Mermaid's travelling dot and highlight take the palette's accent, the highlight is a
-  solid line with its arrowhead in the same colour, and each node lights as the story reaches it,
-  with a solid outline and no blur; a node with the class `fail` lights in the palette's critical
-  colour. A reader who asked for reduced motion gets a still diagram, and so does a feed image.
-  Diagrams without such edges are drawn as before.
+
+### Fixed
+
+- `mermaidKit()` on a site twice is set up once. The first in `integrations` is used, with its
+  options, and the build logs a warning about the second. The build used to fail with "Identifier
+  `start` has already been declared".
+
+## 0.7.0
+
+### Added
+
+- The `motion` option. **It is opt-in and off by default:** a site that does not set `motion: true`
+  is drawn as before, and its pages load no code for it. With `motion: true`, a flowchart edge with
+  Mermaid's `animate` keeps its own line and two small pulses travel it, in place of marching
+  dashes. On edges with `step`, Mermaid's travelling dot and highlight take the palette's accent,
+  the highlight is a solid line with its arrowhead in the same colour, and each node lights as the
+  story reaches it, with a solid outline and no blur; a node with the class `fail` lights in the
+  palette's critical colour. A reader who asked for reduced motion gets a still diagram, and so does
+  a feed image. Diagrams without such edges are drawn as before. On a site that turns it on, a page
+  with a diagram loads one more script of about 3 kB gzipped, and a page without one loads nothing
+  more; "What it costs" in the README has the details.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 
@@ -31,9 +45,6 @@ release may change options or markup.
 
 ### Fixed
 
-- `mermaidKit()` on a site twice is set up once. The first in `integrations` is used, with its
-  options, and the build logs a warning about the second. The build used to fail with "Identifier
-  `start` has already been declared".
 - A flowchart with `flowchart.stepNumbers` on shows the number in each step badge. Mermaid paints
   the number in its `background` colour, which the kit sets to transparent, so each badge was a
   plain dot in both colour modes. The stylesheet now gives the badge the colour behind the diagram:
