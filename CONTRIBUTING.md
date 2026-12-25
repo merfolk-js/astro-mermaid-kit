@@ -96,12 +96,13 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
   fixtures: the Astro ones in `FIXTURES`, which most suites loop over, and the others in
   `PLAIN_SITES`, `VITEPRESS` and `ELEVENTY`.
-- `tests/e2e/`: Playwright specs, one project per Astro fixture, one for each plain site that runs only
-  `plain.spec.ts`, one for the VitePress site that runs only `vitepress.spec.ts`, one for each
-  build of the Eleventy site that runs only `eleventy.spec.ts`, one for satteri-shiki's inject-off build that runs only `inject-off.spec.ts`, and one for the built docs site that runs only
+- `tests/e2e/`: Playwright specs, one project per Astro fixture, one for each plain site that runs
+  only `plain.spec.ts`, one for the VitePress site that runs only `vitepress.spec.ts`, one for each
+  build of the Eleventy site that runs only `eleventy.spec.ts`, one for satteri-shiki's inject-off
+  build that runs only `inject-off.spec.ts`, and one for the built docs site that runs only
   `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
-  header, sidebar and search dialog. Those run in Chromium. Four more
-  projects run only `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
+  header, sidebar and search dialog. Those run in Chromium. Four more projects run only
+  `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs
   the copy it and `scripts/dev-check.mjs` use; `tests/e2e-dev/` and `playwright.dev.config.ts` are
   the dev-mode checks.
