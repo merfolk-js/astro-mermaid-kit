@@ -6,6 +6,12 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+### Added
+
+- `/components`, `/palettes` and `/mermaid-config`, which pass on the kit's entries of the same names.
+  A site can import `<MermaidDiagram>`, `definePalette()` and `resolveMermaidConfig()` from this
+  package, and no longer has to install `@merfolk-js/astro-mermaid-kit` beside it.
+
 ## 0.1.0
 
 ### Added
