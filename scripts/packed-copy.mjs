@@ -1,8 +1,8 @@
 // Packs the packages and installs the tarballs into a copy of a fixture outside the workspace, as
 // a site installing from npm gets them: each is a real package in node_modules, not a
 // workspace link. A site's own manifest names only the package it uses; the core that package
-// depends on comes from its tarball too, as it is not on npm. Used by packed-install.mjs (the build and file checks) and dev-check.mjs
-// (astro dev in a browser). Run `pnpm build` first.
+// depends on comes from its tarball too, as it is not on npm. Used by packed-install.mjs (the
+// build and file checks) and dev-check.mjs (astro dev in a browser). Run `pnpm build` first.
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
