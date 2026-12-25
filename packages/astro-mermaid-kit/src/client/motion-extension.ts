@@ -13,8 +13,9 @@
 //
 // Everything drawn here has hard edges: solid strokes and flat tints, and no blur or shadow.
 //
-// A reader who asked for reduced motion gets a still: no pulses, no lit nodes or arrowheads, and
-// no marching dashes. Mermaid's own style sheet already hides the step dot and highlight for them.
+// A reader who asked for reduced motion gets a still: no pulses, no lit nodes or arrowheads, no
+// marching dashes, and no step dot or highlight. Mermaid's own style sheet only hides those two for
+// such a reader, so a copy of the drawing saved as a file (a feed image) would play them again.
 //
 // Mermaid checks what a hook wrote against its allow-list and fails the diagram on anything else,
 // so every value written here is a number, a list of numbers, a keyword, a `#hex` colour, or a
@@ -51,8 +52,10 @@ const DOTTED_DASH = '2';
 const HIGHLIGHT_WIDTH = 2.5;
 /** A lit node: a solid outline over a flat tint, inside a wider, fainter ring. No blur. */
 const LIT = { outline: 2, tint: 0.14, ring: 7, ringOpacity: 0.28 };
-/** What draws a node's or a subgraph's outline, and the attributes that place it. */
+/** What draws a node's or a subgraph's outline, and the attributes that place and size it. */
 const OUTLINE_TAGS = new Set(['rect', 'polygon', 'path', 'circle', 'ellipse']);
+/** Of `GEOMETRY`, what gives an outline its form: the same on every sheet of a stacked shape. */
+const FORM: AttrName[] = ['width', 'height', 'rx', 'ry', 'r', 'points', 'd'];
 const GEOMETRY: AttrName[] = [
   'x',
   'y',
@@ -286,11 +289,18 @@ function blink(
 }
 
 /**
- * Mermaid's step dot and highlight in the accent, the highlight as a solid line, and, unless
- * `still`, the edge's arrowhead in the highlight's colour while the highlight shows.
+ * Mermaid's step dot and highlight in the accent, the highlight as a solid line, and the edge's
+ * arrowhead in the highlight's colour while the highlight shows. When `still`, no dot and no
+ * highlight at all.
  */
 function drawSteps(tree: SvgTree, accent: string | undefined, still: boolean): void {
   const { child, positive } = reader(tree);
+  if (still) {
+    for (const name of ['edge-step-dot', 'edge-step-highlight']) {
+      for (const moving of tree.find({ class: name })) tree.remove(moving);
+    }
+    return;
+  }
   // An edge the author coloured (`linkStyle`) keeps its colour.
   const themed = (node: SvgNode, paint: 'fill' | 'stroke') =>
     accent !== undefined && tree.getAttr(node, paint)?.startsWith('var(');
@@ -309,7 +319,6 @@ function drawSteps(tree: SvgTree, accent: string | undefined, still: boolean): v
     const width = Math.max(HIGHLIGHT_WIDTH, positive(line, 'stroke-width') ?? 0);
     tree.setAttr(highlight, 'stroke-width', width as never);
     tree.setAttr(highlight, 'stroke-opacity', undefined as never);
-    if (still) continue;
 
     const colour = tree.getAttr(highlight, 'stroke');
     const timing = timingOf(tree, highlight);
@@ -372,6 +381,46 @@ function stepSpans(tree: SvgTree): Map<string, Span[]> {
   return byEdge;
 }
 
+/** The shape to light on a node or a subgraph, and the `transform` of a group around it. */
+interface Outline {
+  shape: SvgNode;
+  transform: string | undefined;
+}
+
+/**
+ * The outline of a node or a subgraph: the first shape Mermaid drew in its group. A stacked shape
+ * (`st-rect`, `processes`, `docs`, `st-doc`) draws the same sheet several times, the rear one
+ * first and, for the two documents, each in a group that moves it: its outline is the front sheet.
+ */
+function outlineOf(tree: SvgTree, group: SvgNode): Outline | undefined {
+  const isShape = (node: SvgNode) => OUTLINE_TAGS.has(tree.tag(node)!);
+  const direct = (node: SvgNode): Outline | undefined =>
+    isShape(node) ? { shape: node, transform: undefined } : undefined;
+  const wrapped = (node: SvgNode): Outline | undefined => {
+    const inner = tree.tag(node) === 'g' ? tree.children(node) : [];
+    return inner.length === 1 && isShape(inner[0]!)
+      ? { shape: inner[0]!, transform: tree.getAttr(node, 'transform') }
+      : undefined;
+  };
+  const children = tree.children(group);
+  // A shape of the group's own first: a group of one shape may be something else, such as an icon.
+  for (const read of [direct, wrapped]) {
+    const start = children.findIndex((node) => read(node) !== undefined);
+    if (start === -1) continue;
+    let outline = read(children[start]!)!;
+    const sameSheet = (other: Outline) =>
+      tree.tag(other.shape) === tree.tag(outline.shape) &&
+      FORM.every((name) => tree.getAttr(other.shape, name) === tree.getAttr(outline.shape, name));
+    for (const node of children.slice(start + 1)) {
+      const next = read(node);
+      if (next === undefined || !sameSheet(next)) break;
+      outline = next;
+    }
+    return outline;
+  }
+  return undefined;
+}
+
 /** The lights on the nodes the step edges join, in step with Mermaid's own loop. */
 function drawLights(
   tree: SvgTree,
@@ -409,9 +458,9 @@ function drawLights(
 
   for (const [id, spans] of lit) {
     const group = places.get(id);
-    const outline =
-      group === undefined ? undefined : child(group, (node) => OUTLINE_TAGS.has(tree.tag(node)!));
-    if (group === undefined || outline === undefined) continue;
+    const found = group === undefined ? undefined : outlineOf(tree, group);
+    if (group === undefined || found === undefined) continue;
+    const outline = found.shape;
     const tag = tree.tag(outline)!;
     const failed = classes(group).includes('fail');
     const colour = (failed ? colours.critical : undefined) ?? colours.accent;
@@ -427,6 +476,7 @@ function drawLights(
       attrs({
         class: LIT_CLASS,
         'aria-hidden': 'true',
+        transform: found.transform,
         opacity: always ? undefined : 0,
         'pointer-events': 'none',
       }),

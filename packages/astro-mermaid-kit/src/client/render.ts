@@ -23,6 +23,11 @@ export interface Renderer {
    * neither rendered nor being rendered.
    */
   refresh(mode: Mode): Promise<void>;
+  /**
+   * Render the page's diagrams for `mode` again, though they may already be drawn in it: for a
+   * change that is not the mode's. One that arrives during a render is applied afterwards.
+   */
+  redraw(mode: Mode): Promise<void>;
 }
 
 /**
@@ -85,6 +90,8 @@ export function createRenderer(
   let pendingMode: Mode | null = null;
   // Set when a diagram turns up that the running render did not take.
   let pendingNew = false;
+  // Set when a redraw is asked for during a render, which may have drawn some diagrams already.
+  let pendingRedraw = false;
 
   async function render(mode: Mode): Promise<void> {
     if (rendering) {
@@ -148,10 +155,11 @@ export function createRenderer(
     }
     rendering = null;
     const next = pendingMode;
-    const sawNew = pendingNew;
+    const again = pendingNew || pendingRedraw;
     pendingMode = null;
     pendingNew = false;
-    if (sawNew || (next !== null && next !== mode)) void render(next ?? mode);
+    pendingRedraw = false;
+    if (again || (next !== null && next !== mode)) void render(next ?? mode);
   }
 
   function refresh(mode: Mode): Promise<void> {
@@ -167,5 +175,10 @@ export function createRenderer(
     return Promise.resolve();
   }
 
-  return { render, refresh };
+  function redraw(mode: Mode): Promise<void> {
+    if (rendering) pendingRedraw = true;
+    return render(mode);
+  }
+
+  return { render, refresh, redraw };
 }

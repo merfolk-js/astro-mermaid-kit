@@ -420,6 +420,64 @@ describe('colours', () => {
   });
 });
 
+describe('stacked shapes', () => {
+  const stacked = (shape: string) =>
+    `flowchart LR\n  A@{ shape: ${shape}, label: "Reports" } e1@--> B[End]\n  e1@{ step: 1 }\n`;
+  /** The sheets Mermaid drew for the node, rear first, without the light. */
+  const sheets = (root: Element, tag: string) =>
+    all(node(root, 'A'), tag).filter((sheet) => !sheet.closest(`.${LIT_CLASS}`));
+
+  it.each(['st-rect', 'processes'])('lights the front sheet of %s', async (shape) => {
+    const root = parse(await draw(stacked(shape)));
+    const rects = sheets(root, 'rect');
+    expect(rects).toHaveLength(3);
+    const front = rects.at(-1)!;
+    expect(front.getAttribute('x')).not.toBe(rects[0]!.getAttribute('x'));
+    for (const copy of [ring(root, 'A'), outlineOf(root, 'A')]) {
+      expect(copy.tagName).toBe('rect');
+      for (const name of ['x', 'y', 'width', 'height']) {
+        expect(copy.getAttribute(name)).toBe(front.getAttribute(name));
+      }
+    }
+    expect(lit(root, 'A')!.hasAttribute('transform')).toBe(false);
+  });
+
+  it.each(['docs', 'st-doc'])(
+    'lights the front sheet of %s, which Mermaid draws in a group',
+    async (shape) => {
+      const root = parse(await draw(stacked(shape)));
+      const paths = sheets(root, 'path');
+      expect(paths).toHaveLength(3);
+      const front = paths.at(-1)!;
+      const moved = front.parentElement!.getAttribute('transform');
+      expect(moved).toMatch(/^translate\(/);
+      expect(moved).not.toBe(paths[0]!.parentElement!.getAttribute('transform'));
+      // The light is the node's own child, moved as the front sheet's group is.
+      expect(lit(root, 'A')!.parentElement).toBe(node(root, 'A'));
+      expect(lit(root, 'A')!.getAttribute('transform')).toBe(moved);
+      for (const copy of [ring(root, 'A'), outlineOf(root, 'A')]) {
+        expect(copy.tagName).toBe('path');
+        expect(copy.getAttribute('d')).toBe(front.getAttribute('d'));
+      }
+    },
+  );
+
+  it('still lights the outer outline of a shape with a second line inside it', async () => {
+    for (const [shape, tag] of [
+      ['dbl-circ', 'circle'],
+      ['cyl', 'path'],
+      ['lin-rect', 'rect'],
+    ] as const) {
+      const root = parse(await draw(stacked(shape)));
+      const first = sheets(root, tag)[0]!;
+      const copy = outlineOf(root, 'A');
+      for (const name of ['r', 'd', 'x', 'width']) {
+        expect(copy.getAttribute(name)).toBe(first.getAttribute(name));
+      }
+    }
+  });
+});
+
 describe('reduced motion', () => {
   it('adds nothing that moves or blinks, and stops the marching dashes', async () => {
     const root = parse(await draw(STORY, { reduced: true }));
@@ -427,14 +485,23 @@ describe('reduced motion', () => {
     expect(all(root, `.${LIT_CLASS}`)).toHaveLength(0);
     expect(all(root, `.${HEAD_CLASS}`)).toHaveLength(0);
     expect(root.querySelector('animate[attributeName="stroke-dashoffset"]')).toBeNull();
-    // What is left that moves is Mermaid's own step dot and highlight, which its own style
-    // sheet hides for this reader.
-    for (const moving of all(root, 'animate, animateMotion')) {
-      expect(moving.parentElement!.getAttribute('class')).toMatch(/^edge-step-(dot|highlight)$/);
-    }
-    expect(root.querySelector('style')!.textContent).toMatch(
+  });
+
+  it("takes Mermaid's step dot and highlight out, so a saved copy of the drawing is a still too", async () => {
+    // Mermaid's style sheet hides them only where the reader asked for reduced motion: a feed
+    // image in SVG is drawn for such a reader and then shown to any.
+    const stock = parse(await draw(STORY, { stock: true }));
+    expect(stock.querySelector('style')!.textContent).toMatch(
       /prefers-reduced-motion:\s*reduce[^}]*\{[^}]*\.edge-step-dot/,
     );
+    expect(all(stock, '.edge-step-dot, .edge-step-highlight')).toHaveLength(8);
+
+    const root = parse(await draw(STORY, { reduced: true }));
+    expect(all(root, '.edge-step-dot, .edge-step-highlight')).toHaveLength(0);
+    expect(all(root, 'animate, animateMotion')).toHaveLength(0);
+    // The edges themselves are all there, each with its line and its arrowhead.
+    expect(all(root, 'g.edge > path:not([class])')).toHaveLength(6);
+    expect(all(root, 'g.edge > .marker')).toHaveLength(6);
   });
 
   it('reads the setting at every drawing', async () => {

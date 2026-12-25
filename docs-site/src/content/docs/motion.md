@@ -273,13 +273,14 @@ flowchart LR
 ## Reduced motion
 
 For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the kit adds
-no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes away, so the diagram is a still picture
-of its nodes and edges. Mermaid hides its own step dot and highlight for these readers too. A
-change to the setting while the page is open draws the diagrams again.
+no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes and Mermaid's
+step dot and highlight away, so the diagram is a still picture of its nodes and edges. A change to
+the setting while the page is open draws the diagrams again.
 
 [Feed images](../feeds/) are stills for the same reason: on a site with `motion`, the page is
-opened for the image as it is for a reader who asked for reduced motion. Turning the option on
-gives a diagram's feed image a new file name.
+opened for the image as it is for a reader who asked for reduced motion, so an image in SVG has
+nothing in it that moves either. Turning the option on gives a diagram's feed image a new file
+name.
 
 ## What it does not do
 

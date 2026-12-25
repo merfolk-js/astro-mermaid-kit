@@ -50,11 +50,11 @@ export function start(config: ClientConfig): void {
   }).observe(document.documentElement, { attributes: true });
 
   // With motion on, what a diagram shows depends on the reader's reduced-motion setting, so a
-  // change to it draws the page again.
+  // change to it draws the page again, in the same mode.
   if (config.motion) {
     onReducedMotionChange(() => {
       lightbox.close();
-      void renderer.render(requestedMode);
+      void renderer.redraw(requestedMode);
     });
   }
 

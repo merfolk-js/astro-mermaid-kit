@@ -527,9 +527,9 @@ mode changes, and the enlarged copy in the lightbox has the same motion. Only fl
 an edge change: every other diagram is drawn exactly as without the option.
 
 For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the kit adds
-no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes away, so the
-diagram is a still picture; Mermaid hides its own step dot and highlight for them too. Feed images
-are stills the same way, and turning the option on gives a diagram's feed image a new file name.
+no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes and Mermaid's
+step dot and highlight away, so the diagram is a still picture. Feed images are stills the same
+way, in SVG too, and turning the option on gives a diagram's feed image a new file name.
 
 It adds no syntax and no controls. An edge coloured with `linkStyle` keeps that colour on its step
 dot, highlight and arrowhead, and a theme colour that is not hex (set through `mermaidConfig.themeVariables`)

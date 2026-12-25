@@ -145,6 +145,35 @@ describe('createRenderer', () => {
     expect(mermaidApi.initialize).toHaveBeenNthCalledWith(2, config.dark);
   });
 
+  it('draws again after a redraw that arrives mid-render, though the mode is the same', async () => {
+    let release!: () => void;
+    mermaidApi.run.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (release = resolve)),
+    );
+    const renderer = createRenderer(config);
+    const first = renderer.render('light');
+    await vi.waitFor(() => expect(mermaidApi.run).toHaveBeenCalledTimes(1));
+
+    void renderer.redraw('light');
+    void renderer.redraw('light');
+    release();
+    await first;
+    await vi.waitFor(() => expect(mermaidApi.run).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    // Once for the two requests, and not again after that.
+    expect(mermaidApi.run).toHaveBeenCalledTimes(2);
+    expect(mermaidApi.initialize).toHaveBeenNthCalledWith(2, config.light);
+  });
+
+  it('redraws at once when nothing is being rendered', async () => {
+    const renderer = createRenderer(config);
+    await renderer.render('dark');
+    await renderer.redraw('dark');
+    expect(mermaidApi.run).toHaveBeenCalledTimes(2);
+    expect(mermaidApi.initialize).toHaveBeenNthCalledWith(2, config.dark);
+  });
+
   it('does not repeat a render when the queued mode is the one just shown', async () => {
     let release!: () => void;
     mermaidApi.run.mockImplementationOnce(

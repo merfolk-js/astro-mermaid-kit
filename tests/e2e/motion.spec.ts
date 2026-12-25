@@ -186,12 +186,9 @@ test.describe('with the motion option', () => {
       await expect(svg.locator(PULSE)).toHaveCount(0);
       await expect(svg.locator(`${LIT}, ${HEAD}`)).toHaveCount(0);
       await expect(svg.locator(DASHES)).toHaveCount(0);
-      // Mermaid's own step dot and highlight are in the SVG, and its style sheet hides them.
-      for (const moving of await svg
-        .locator('circle.edge-step-dot, path.edge-step-highlight')
-        .all()) {
-        await expect(moving).toBeHidden();
-      }
+      // Nothing is left that moves: Mermaid's own step dot and highlight are taken out too.
+      await expect(svg.locator('circle.edge-step-dot, path.edge-step-highlight')).toHaveCount(0);
+      await expect(svg.locator('animate, animateMotion')).toHaveCount(0);
       // Every node and every edge line is drawn.
       await expect(svg.locator('g.node')).toHaveCount(7);
       // (A straight horizontal line has a box with no height, so not `toBeVisible`.)
