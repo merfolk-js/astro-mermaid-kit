@@ -144,14 +144,12 @@
       color 0.15s,
       background-color 0.15s;
   }
-  header.header
-    :is(button[data-open-modal], .right-group .social-icons > a, theme-toggle button):hover {
+  header.header :is(button[data-open-modal], .right-group .social-icons > a):hover {
+    background-color: var(--hover-tint);
     color: var(--sl-color-white);
   }
-  /* Not the theme switch: only its icon brightens. */
-  header.header :is(button[data-open-modal], .right-group .social-icons > a):hover {
-    background-color: var(--sl-color-gray-6);
-  }
+  /* The theme switch has no tint, since beside "On this page" it is only part of its box. Its icon
+     changes instead (ThemeSelect.astro). */
   /* Under the pointer the search box reads as the field it opens: an accent line under it, as
      under the dialog's field, an accent icon and a brighter key. The line is a shadow, so it takes
      no room; a high-contrast mode drops it and keeps the tint's own change of colours. */
@@ -181,9 +179,20 @@
 }
 
 @media screen and (min-width: 50rem) and (max-width: 71.99rem) {
-  /* The text is not centered yet. */
-  :root[data-has-sidebar]:not([data-has-toc]) header.header button[data-open-modal] {
-    --search-pad: var(--sl-content-pad-x);
+  /* Starlight starts search at the page's side padding here, though the text is centered
+     (merfolk.css), so the box starts at the sidebar and its padding brings the icon to the text. The :is()
+     matches every page, and is there to outrank the rule above for a page with no "On this page". */
+  :root[data-has-sidebar] header.header {
+    container-type: inline-size;
+  }
+  :root[data-has-sidebar]:is([data-has-toc], :not([data-has-toc]))
+    header.header
+    button[data-open-modal] {
+    --search-lead: var(--sl-content-pad-x);
+    --search-pad: max(
+      var(--sl-content-pad-x),
+      (100cqi + 2 * var(--sl-nav-pad-x) - var(--sl-sidebar-width) - var(--sl-content-width)) / 2
+    );
   }
 }
 

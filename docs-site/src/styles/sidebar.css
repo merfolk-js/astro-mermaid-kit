@@ -41,7 +41,7 @@
   padding-inline: var(--row-pad) var(--sl-sidebar-pad-x);
 }
 .top-level :is(a, summary):hover {
-  background-color: var(--sl-color-gray-6);
+  background-color: var(--hover-tint);
 }
 .top-level :is(a, summary):focus-visible {
   outline-offset: var(--sl-outline-offset-inside);
