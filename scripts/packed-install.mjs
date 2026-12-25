@@ -106,8 +106,6 @@ const SITES = [
     fixture: 'vitepress',
     astro: false,
     vitepress: true,
-    // The site lists the VitePress package alone, so the kit is not its own to resolve.
-    kit: false,
     // VitePress's search asks for it and does not list it.
     ignorePeers: ['search-insights'],
     expressiveCode: false,
