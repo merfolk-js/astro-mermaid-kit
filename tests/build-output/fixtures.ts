@@ -86,10 +86,14 @@ export const INJECT_OFF = {
 } as const;
 
 /**
- * The site without Astro: Sätteri and Vite only. Not in `FIXTURES`, whose suites and specs expect
- * the shared pages on an Astro site. It has its own test file and its own Playwright project.
+ * The sites without Astro: a Markdown processor, its adapter and Vite. Not in `FIXTURES`, whose
+ * suites and specs expect the shared pages on an Astro site. They have their own test file and
+ * their own Playwright projects.
  */
-export const PLAIN = { name: 'plain-satteri', dir: 'fixtures/plain-satteri' } as const;
+export const PLAIN_SITES = [
+  { name: 'plain-satteri', dir: 'fixtures/plain-satteri', processor: 'satteri' },
+  { name: 'plain-markdown-it', dir: 'fixtures/plain-markdown-it', processor: 'markdown-it' },
+] as const;
 
 const CONTENT = 'fixtures/shared/content';
 

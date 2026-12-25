@@ -11,6 +11,10 @@ release may change options or markup.
   `resolveAssets()` from the new `@merfolk-js/astro-mermaid-kit/setup` gives the browser runtime's
   config and the palette's CSS, which the integration injects on an Astro site. See "Outside Astro"
   in the README.
+- `markdownItMermaid` from the new `@merfolk-js/astro-mermaid-kit/markdown-it` is a markdown-it
+  plugin (14 or later) that gives the same figure as the Sätteri and remark plugins. Its source view
+  uses the site's own `highlight` function. It has no `validate`, because markdown-it renders
+  synchronously. `markdown-it` is an optional peer dependency.
 - `start()` from `@merfolk-js/astro-mermaid-kit/client` returns a handle. Its `refresh()` draws the
   diagrams added since the last render, for a site that swaps page content without a reload.
 

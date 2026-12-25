@@ -1,6 +1,6 @@
-// What the Sätteri and remark adapters share: their options, the figure's slot builders and
-// the invalid-fence messages. Imports no Markdown processor, so either adapter's types stay
-// free of the other's.
+// What the Sätteri, remark and markdown-it adapters share: their options, the figure's slot
+// builders and the invalid-fence messages. Imports no Markdown processor, so each adapter's types
+// stay free of the others'.
 import { readFileSync } from 'node:fs';
 import type { FigureNode, FigureOptions, FigureSlots } from '../figure.js';
 import { isResolvedWording, resolveCaptions } from '../captions.js';
