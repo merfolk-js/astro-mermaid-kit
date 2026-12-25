@@ -62,6 +62,11 @@ drawn again when the mode changes, like every other diagram. The enlarged copy i
 the same motion. A flowchart without such edges, and every other diagram type, is drawn exactly as
 without the option.
 
+With [`palette: 'mermaid'`](../palettes/#mermaids-own-look) there is no accent or critical colour:
+the pulses, the dot, the highlight and the lit outlines take the drawing's own colours, and a
+`fail` node lights like any other. To give the motion those two colours, set `nodeBorder` and
+`critBorderColor`, as hex, in `mermaidConfig.themeVariables`.
+
 ## What it costs
 
 Little, and only on a site that turns it on.

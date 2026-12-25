@@ -21,7 +21,7 @@ Run these from the repository root.
 | `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro, VitePress and Eleventy packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                          |
 | `pnpm typecheck`         | Builds the core, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                    |
 | `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first.                                                                                                                                                                                                                                                                                                                                                                         |
-| `pnpm build:fixtures`    | Builds every fixture site, and satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`. Run `pnpm build` first.                                                                                                                                                                                                                                                                                              |
+| `pnpm build:fixtures`    | Builds every fixture site, satteri-shiki and eleventy again with `inject: false` into `dist-inject-off/`, and satteri-shiki once more with `palette: 'mermaid'` and `fences: 'marked'` into `dist-own-look/`. Run `pnpm build` first.                                                                                                                                                                                              |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                |
 | `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites, the VitePress site and the Eleventy site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                        |
 | `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri, one of starlight-plugin-satteri and one of vitepress outside the workspace, and checks in Chromium that a diagram draws in `astro dev` (with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view) and in `vitepress dev`. A workspace link would hide dev-only failures. |
@@ -95,12 +95,14 @@ In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compil
     in `plain/` what the two sites without Astro share.
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
   fixtures: the Astro ones in `FIXTURES`, which most suites loop over, and the others in
-  `PLAIN_SITES`, `VITEPRESS` and `ELEVENTY`.
+  `PLAIN_SITES`, `VITEPRESS` and `ELEVENTY`. `INJECT_OFF` and `OWN_LOOK` are satteri-shiki's two
+  other builds.
 - `tests/e2e/`: Playwright specs, one project per Astro fixture, one for each plain site that runs
   only `plain.spec.ts`, one for the VitePress site that runs only `vitepress.spec.ts`, one for each
   build of the Eleventy site that runs only `eleventy.spec.ts`, one for satteri-shiki's inject-off
-  build that runs only `inject-off.spec.ts`, and one for the built docs site that runs only
-  `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
+  build that runs only `inject-off.spec.ts`, one for its own-look build (`palette: 'mermaid'` and
+  `fences: 'marked'`) that runs only `own-look.spec.ts`, and one for the built docs site that runs
+  only `docs-a11y.spec.ts`: axe on three pages and the search dialog in both themes, and the site's
   header, sidebar and search dialog. Those run in Chromium. Four more projects run only
   `smoke.spec.ts`, in Firefox and WebKit, on satteri-shiki and satteri-ec.
 - `scripts/packed-install.mjs`: the packed-install check. `scripts/packed-copy.mjs` packs and installs

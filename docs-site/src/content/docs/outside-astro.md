@@ -78,8 +78,9 @@ It gives the same figure as the other two plugins. Every other fence goes to the
 there before, so your highlighter still runs on it. If a plugin replaces the fence rule instead of
 wrapping it, add that plugin first.
 
-Its options, the second argument of `use()`, are `captions`, `lightbox`, `figureClasses` and
-[`langs`](../options/#langs), as for the [other plugins](../manual-setup/), and two of its own:
+Its options, the second argument of `use()`, are `captions`, `lightbox`, `figureClasses`,
+[`langs`](../options/#langs) and [`fences`](../options/#fences), as for the
+[other plugins](../manual-setup/), and two of its own:
 
 - `sourceView`: `'highlight'` (the default) shows what your `highlight` function returns for the
   language `mermaid`, if that starts with `<pre`, and otherwise the source without colours. `'plain'`

@@ -69,20 +69,21 @@ If the site already draws Mermaid another way, such as with a script or a highli
 
 `eleventyConfig.addPlugin(mermaidKit, options)` takes these, all optional:
 
-| Option          | Type                                                              | Default                     |
-| --------------- | ----------------------------------------------------------------- | --------------------------- |
-| `palette`       | `'neutral' \| 'rose-teal'`, or `{ preset?, light?, dark? }`       | `'neutral'`                 |
-| `darkSelector`  | CSS selector that `<html>` matches in dark mode                   | `"html[data-theme='dark']"` |
-| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }` | `true`                      |
-| `lightbox`      | `boolean`                                                         | `true`                      |
-| `sourceView`    | `'highlight' \| 'plain' \| false`                                 | `'highlight'`               |
-| `figureClass`   | `string`                                                          | none                        |
-| `langs`         | `string[]`                                                        | `['mermaid']`               |
-| `mermaidConfig` | Mermaid config object                                             | `{}`                        |
-| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                         | `[]`                        |
-| `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`             | PNG images                  |
-| `inject`        | `boolean`                                                         | `true`                      |
-| `assetsPath`    | `string`                                                          | `'/_mermaid-kit/'`          |
+| Option          | Type                                                                     | Default                     |
+| --------------- | ------------------------------------------------------------------------ | --------------------------- |
+| `palette`       | `'neutral' \| 'rose-teal' \| 'mermaid'`, or `{ preset?, light?, dark? }` | `'neutral'`                 |
+| `darkSelector`  | CSS selector that `<html>` matches in dark mode                          | `"html[data-theme='dark']"` |
+| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`                      |
+| `lightbox`      | `boolean`                                                                | `true`                      |
+| `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'`               |
+| `figureClass`   | `string`                                                                 | none                        |
+| `langs`         | `string[]`                                                               | `['mermaid']`               |
+| `fences`        | `'all' \| 'marked'`                                                      | `'all'`                     |
+| `mermaidConfig` | Mermaid config object                                                    | `{}`                        |
+| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                                | `[]`                        |
+| `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`                    | PNG images                  |
+| `inject`        | `boolean`                                                                | `true`                      |
+| `assetsPath`    | `string`                                                                 | `'/_mermaid-kit/'`          |
 
 Most mean what they do in the Astro integration: see [Options](https://merfolk-astro.jasonworden.com/options/). These differ:
 
@@ -94,7 +95,8 @@ Most mean what they do in the Astro integration: see [Options](https://merfolk-a
 - `assetsPath` is where the plugin puts the stylesheet and the script, from the site's root. It cannot
   have spaces or `%` in it.
 
-A fence can also set its own `caption`, `width` and `align`: see [Per-diagram settings](https://merfolk-astro.jasonworden.com/options/#per-diagram-settings).
+A fence can also set its own `caption`, `width` and `align`, and the word `code` after its
+language leaves it a code block: see [Per-diagram settings](https://merfolk-astro.jasonworden.com/options/#per-diagram-settings).
 
 ## Place the tags yourself
 

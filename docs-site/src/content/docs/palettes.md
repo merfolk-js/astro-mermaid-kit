@@ -5,8 +5,9 @@ sidebar:
   order: 3
 ---
 
-The `palette` option sets the diagram colours, for light and dark mode. The kit always draws with
-Mermaid's `base` theme and colours it from the palette.
+The `palette` option sets the diagram colours, for light and dark mode. The kit draws with
+Mermaid's `base` theme and colours it from the palette. To draw with Mermaid's own themes instead,
+see [Mermaid's own look](#mermaids-own-look).
 
 ## Light and dark
 
@@ -60,6 +61,38 @@ const palette = definePalette({
 
 mermaidKit({ palette });
 ```
+
+## Mermaid's own look
+
+`palette: 'mermaid'` draws every diagram with Mermaid's own themes: `default` in light mode and
+`dark` in dark mode. Choose it when diagrams should look as they do in stock Mermaid.
+
+```ts
+mermaidKit({ palette: 'mermaid' });
+```
+
+The figure works as it does with a palette: the caption, the Enlarge dialog, the source view, and
+the redraw when the page changes colour mode. These differ:
+
+- **The Mermaid config** has the `theme`, and none of the kit's theme variables, font or flowchart
+  sizing: see [Pinned Mermaid settings](../options/#pinned-mermaid-settings).
+  [`mermaidConfig`](../options/#mermaidconfig) is still merged over it. `mermaidConfig: { theme: 'forest' }` draws both modes with `forest`, and
+  `mermaidConfig.themeVariables` reaches Mermaid as you wrote it.
+- **The stylesheet** leaves the drawing alone. Its label weight, and its styling of subgraph titles
+  and sequence messages, are for the kit's palettes.
+- **The figure's colours** are the themes' own. The page behind an enlarged diagram is the theme's
+  background, `#ffffff` in light mode and `#13141f` in dark. The caption takes the theme's line and
+  text colour, `#1f2240` and `#e8e9f7`.
+- **The CSS custom properties** are `--mermaid-page`, `--mermaid-text` and `--mermaid-line`. The
+  other roles are not written, because Mermaid is not drawing with them.
+- **[Motion](../motion/)** has no accent or critical colour to take, so the pulses, the highlight
+  and the lit nodes use the drawing's own colours.
+- **[Feed](../feeds/) images** are drawn in light mode, so they use the `default` theme.
+
+It is a string only. `{ preset: 'mermaid' }` fails when the config loads, because there are no
+roles to override: change Mermaid's colours with `mermaidConfig.themeVariables`.
+`resolveMermaidConfig()` takes it. `resolvePalette()`, `themeVariables()` and `checkPalette()` are
+for the kit's palettes and do not.
 
 ## Check a palette
 

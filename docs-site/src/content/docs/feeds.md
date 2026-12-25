@@ -71,7 +71,9 @@ opens each page the feed links to in Playwright's Chromium in light mode, and sa
 `<base>_mermaid/<hash>.<format>`. The hash covers the source, the light palette, the Mermaid config,
 the format and the scale, so the same diagram on two pages is one file. PNGs are cropped to the
 diagram plus 16px of padding. A diagram that overflows its box, or any render failure, fails the
-build, because the feed already links to the image. Only prerendered pages get images.
+build, because the feed already links to the image. Only prerendered pages get images. A fence
+[left as code](../options/#leave-a-fence-as-code) has no image: it is a code block in the feed, as
+on the page.
 
 Images are written under the site's `base`: with `base: '/docs/'`, to `dist/_mermaid/`, served at
 `/docs/_mermaid/`.

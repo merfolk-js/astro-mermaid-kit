@@ -59,6 +59,7 @@ mermaidKit({
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
+  fences: 'all',
   validate: false,
   feed: { mode: 'image', format: 'png', scale: 2 },
   mermaidConfig: {},
@@ -69,22 +70,23 @@ mermaidKit({
 });
 ```
 
-| Option          | Type                                                                | Default                                                               | Notes                                                                                                                                                                                                                                                                                                                                     |
-| --------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `palette`       | `'neutral' \| 'rose-teal'`, or `{ preset?, light?, dark? }`         | `'neutral'`                                                           | See [Palettes](#palettes). Checked when the config loads: every colour six-digit hex, `series` eight distinct colours.                                                                                                                                                                                                                    |
-| `darkSelector`  | CSS selector                                                        | `html[data-theme='dark']`                                             | Matched against `<html>` itself, so outside quotes and attribute brackets it cannot hold a space, `>`, `+`, `~` or a comma: `html.dark` and `html[data-theme='dark']` work, `body.dark` and `html .dark` do not. Diagrams are drawn again when `<html>` starts or stops matching. Starlight uses the default.                             |
-| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`   | `true`                                                                | "A Mermaid flowchart" under each diagram, with the type linked to its Mermaid docs. The link opens in a new tab with `rel="noreferrer noopener"`. The keyword is inline `code` in a dotted box, a rule with no specificity so any inline-code rule of your site's wins. An object rewords types: see [Caption wording](#caption-wording). |
-| `lightbox`      | `boolean`                                                           | `true`                                                                | The Enlarge button and dialog, from [`@merfolk-js/mermaid-lightbox`](https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox). `false` also turns off the source view, which only the lightbox's `</>` button shows.                                                                                                                   |
-| `sourceView`    | `'auto' \| 'shiki' \| 'expressive-code' \| false`                   | `'auto'`                                                              | The highlighted source behind the `</>` button. `'auto'` picks Expressive Code when `astro-expressive-code` or Starlight is listed in `integrations`, otherwise Shiki, or plain text with `syntaxHighlight: false`. Always off with `lightbox: false`.                                                                                    |
-| `figureClass`   | `string`                                                            | none                                                                  | Extra classes for the figure and the caption, such as `not-prose` on a Tailwind Typography site. Under Starlight the kit adds `not-content` itself.                                                                                                                                                                                       |
-| `langs`         | `string[]`                                                          | `['mermaid']`                                                         | The fence languages that become figures. The list replaces the default: `['mermaid', 'mmd']` draws both, `['mmd']` leaves a `mermaid` fence a code block. Names match exactly. On a Shiki site the other names become aliases of the Mermaid grammar.                                                                                     |
-| `validate`      | `false \| 'mermaid-lint' \| { onInvalid: 'code-block' \| 'error' }` | `false`                                                               | See [Validation](#validation).                                                                                                                                                                                                                                                                                                            |
-| `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`               | `{ mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' }` | See [Feeds](#feeds). `scale` is the device pixel ratio PNGs are drawn at. `onUnavailable` is `'source'` or `'error'`: what image modes do without Playwright's Chromium.                                                                                                                                                                  |
-| `mermaidConfig` | Mermaid config object                                               | `{}`                                                                  | Deep-merged over the kit's pinned defaults (below). Objects merge; arrays and other values replace.                                                                                                                                                                                                                                       |
-| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                           | `[]`                                                                  | Iconify icon sets for architecture diagrams and flowchart icon shapes, sent to the browser as data. See [Icon packs](#icon-packs).                                                                                                                                                                                                        |
-| `motion`        | `boolean`                                                           | `false`                                                               | **Opt-in.** `true` draws flowchart edges that have Mermaid's `animate` or `step` with the kit's motion: pulses on the edge, and nodes that light in step order. A still diagram for a reader who asked for reduced motion. Off, a page loads nothing for it; on, about 3 kB gzipped on a page with a diagram. See [Motion](#motion).      |
-| `autoRegister`  | `boolean`                                                           | `true`                                                                | `false` leaves the Markdown plugin for you to add. See [Manual setup](#manual-setup).                                                                                                                                                                                                                                                     |
-| `inject`        | `boolean \| { styles?, palette?, runtime? }`                        | `true`                                                                | What the integration adds to every page: `styles` (the stylesheet), `palette` (the palette's custom properties) and `runtime` (the browser script). See [Where the assets go](#where-the-assets-go).                                                                                                                                      |
+| Option          | Type                                                                     | Default                                                               | Notes                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `palette`       | `'neutral' \| 'rose-teal' \| 'mermaid'`, or `{ preset?, light?, dark? }` | `'neutral'`                                                           | See [Palettes](#palettes). Checked when the config loads: every colour six-digit hex, `series` eight distinct colours. `'mermaid'` draws with Mermaid's own themes: see [Mermaid's own look](#mermaids-own-look).                                                                                                                         |
+| `darkSelector`  | CSS selector                                                             | `html[data-theme='dark']`                                             | Matched against `<html>` itself, so outside quotes and attribute brackets it cannot hold a space, `>`, `+`, `~` or a comma: `html.dark` and `html[data-theme='dark']` work, `body.dark` and `html .dark` do not. Diagrams are drawn again when `<html>` starts or stops matching. Starlight uses the default.                             |
+| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`                                                                | "A Mermaid flowchart" under each diagram, with the type linked to its Mermaid docs. The link opens in a new tab with `rel="noreferrer noopener"`. The keyword is inline `code` in a dotted box, a rule with no specificity so any inline-code rule of your site's wins. An object rewords types: see [Caption wording](#caption-wording). |
+| `lightbox`      | `boolean`                                                                | `true`                                                                | The Enlarge button and dialog, from [`@merfolk-js/mermaid-lightbox`](https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox). `false` also turns off the source view, which only the lightbox's `</>` button shows.                                                                                                                   |
+| `sourceView`    | `'auto' \| 'shiki' \| 'expressive-code' \| false`                        | `'auto'`                                                              | The highlighted source behind the `</>` button. `'auto'` picks Expressive Code when `astro-expressive-code` or Starlight is listed in `integrations`, otherwise Shiki, or plain text with `syntaxHighlight: false`. Always off with `lightbox: false`.                                                                                    |
+| `figureClass`   | `string`                                                                 | none                                                                  | Extra classes for the figure and the caption, such as `not-prose` on a Tailwind Typography site. Under Starlight the kit adds `not-content` itself.                                                                                                                                                                                       |
+| `langs`         | `string[]`                                                               | `['mermaid']`                                                         | The fence languages that become figures. The list replaces the default: `['mermaid', 'mmd']` draws both, `['mmd']` leaves a `mermaid` fence a code block. Names match exactly. On a Shiki site the other names become aliases of the Mermaid grammar.                                                                                     |
+| `fences`        | `'all' \| 'marked'`                                                      | `'all'`                                                               | Which fences in `langs` become figures. `'all'` draws every one but a fence with the word `code` after its language. `'marked'` draws only a fence with the word `diagram`; the others stay highlighted code blocks. See [Leave a fence as code](#leave-a-fence-as-code).                                                                 |
+| `validate`      | `false \| 'mermaid-lint' \| { onInvalid: 'code-block' \| 'error' }`      | `false`                                                               | See [Validation](#validation).                                                                                                                                                                                                                                                                                                            |
+| `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`                    | `{ mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' }` | See [Feeds](#feeds). `scale` is the device pixel ratio PNGs are drawn at. `onUnavailable` is `'source'` or `'error'`: what image modes do without Playwright's Chromium.                                                                                                                                                                  |
+| `mermaidConfig` | Mermaid config object                                                    | `{}`                                                                  | Deep-merged over the kit's pinned defaults (below). Objects merge; arrays and other values replace.                                                                                                                                                                                                                                       |
+| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                                | `[]`                                                                  | Iconify icon sets for architecture diagrams and flowchart icon shapes, sent to the browser as data. See [Icon packs](#icon-packs).                                                                                                                                                                                                        |
+| `motion`        | `boolean`                                                                | `false`                                                               | **Opt-in.** `true` draws flowchart edges that have Mermaid's `animate` or `step` with the kit's motion: pulses on the edge, and nodes that light in step order. A still diagram for a reader who asked for reduced motion. Off, a page loads nothing for it; on, about 3 kB gzipped on a page with a diagram. See [Motion](#motion).      |
+| `autoRegister`  | `boolean`                                                                | `true`                                                                | `false` leaves the Markdown plugin for you to add. See [Manual setup](#manual-setup).                                                                                                                                                                                                                                                     |
+| `inject`        | `boolean \| { styles?, palette?, runtime? }`                             | `true`                                                                | What the integration adds to every page: `styles` (the stylesheet), `palette` (the palette's custom properties) and `runtime` (the browser script). See [Where the assets go](#where-the-assets-go).                                                                                                                                      |
 
 ### Per-diagram settings
 
@@ -128,6 +130,33 @@ stylesheet reads both, so a site can restyle them:
 }
 ```
 
+#### Leave a fence as code
+
+Two words after the language say whether a fence is drawn. Each is a bare word, with no `=`:
+
+````md
+```mermaid code
+flowchart LR
+  Shown --> AsCode
+```
+````
+
+| Word      | What it does                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `code`    | The fence stays an ordinary code block, highlighted as Mermaid. It is not drawn and has no figure.        |
+| `diagram` | The fence is drawn. Only [`fences: 'marked'`](#options) needs it; without that option it changes nothing. |
+
+- The kit takes the word off the line before the highlighter sees the fence, and leaves the rest of
+  the line as it is: `mermaid code title="flow.mmd"` reaches the highlighter as
+  `mermaid title="flow.mmd"`.
+- Only a word on its own counts. `title="the code"`, `{code}` and `/diagram/` are left alone.
+- A fence left as code is not [validated](#validation), so it can show source that does not parse.
+  A `caption`, `width` or `align` on it is not read.
+- It is a code block in a [feed](#feeds) too, with no image.
+- A fence with both words fails the build, with an error that says to keep one.
+- All three Markdown plugins read the words the same way, so they work on Sätteri, unified and
+  markdown-it, and with Shiki, Expressive Code or another highlighter.
+
 The kit pins these Mermaid settings, which keep the label sizing and the theme the palettes were
 tuned for: `flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargin: { top: 4 } }`,
 `theme: 'base'` and a system sans-serif font stack. It also pins `startOnLoad: false` and
@@ -135,6 +164,11 @@ tuned for: `flowchart: { wrappingWidth: 200, minNodeWidth: 0, subGraphTitleMargi
 `mermaidConfig.themeVariables` is merged over the palette's. The kit's stylesheet sets label
 weight to 500. The kit names no `layout`: Mermaid 13 picks the layout for each diagram type, and
 ELK, a much larger download, stays opt-in: see [The ELK layout](#the-elk-layout).
+
+With [`palette: 'mermaid'`](#mermaids-own-look) the kit pins only `startOnLoad: false`,
+`suppressErrorRendering: true` and the `theme`: `default` in light mode, `dark` in dark. It leaves
+out the flowchart sizing, the font stack and the label weight, so a diagram is laid out and drawn
+as Mermaid does it.
 
 ### The ELK layout
 
@@ -351,6 +385,38 @@ const palette = definePalette({
 mermaidKit({ palette });
 ```
 
+### Mermaid's own look
+
+`palette: 'mermaid'` draws every diagram with Mermaid's own themes: `default` in light mode and
+`dark` in dark mode. Choose it when diagrams should look as they do in stock Mermaid.
+
+```ts
+mermaidKit({ palette: 'mermaid' });
+```
+
+The figure works as it does with a palette: the caption, the Enlarge dialog, the source view, and
+the redraw when the page changes colour mode. These differ:
+
+- **The Mermaid config** has the `theme`, and none of the kit's theme variables, font or flowchart
+  sizing: see [the pinned settings](#per-diagram-settings). [`mermaidConfig`](#options) is still
+  merged over it. `mermaidConfig: { theme: 'forest' }` draws both modes with `forest`, and
+  `mermaidConfig.themeVariables` reaches Mermaid as you wrote it.
+- **The stylesheet** leaves the drawing alone. Its label weight, and its styling of subgraph titles
+  and sequence messages, are for the kit's palettes.
+- **The figure's colours** are the themes' own. The page behind an enlarged diagram is the theme's
+  background, `#ffffff` in light mode and `#13141f` in dark. The caption takes the theme's line and
+  text colour, `#1f2240` and `#e8e9f7`.
+- **The CSS custom properties** are `--mermaid-page`, `--mermaid-text` and `--mermaid-line`. The
+  other roles are not written, because Mermaid is not drawing with them.
+- **[Motion](#motion)** has no accent or critical colour to take, so the pulses, the highlight
+  and the lit nodes use the drawing's own colours.
+- **[Feed](#feeds) images** are drawn in light mode, so they use the `default` theme.
+
+It is a string only. `{ preset: 'mermaid' }` fails when the config loads, because there are no
+roles to override: change Mermaid's colours with `mermaidConfig.themeVariables`.
+`resolveMermaidConfig()` takes it. `resolvePalette()`, `themeVariables()` and `checkPalette()` are
+for the kit's palettes and do not.
+
 `@merfolk-js/astro-mermaid-kit/palettes` also exports the presets (`neutral`, `roseTeal`), `resolvePalette()`,
 `themeVariables()` (see [below](#drawing-a-diagram-outside-a-figure)), `contrast(a, b)` and
 `checkPalette()`. `checkPalette()` checks one mode and lists the contrast
@@ -529,6 +595,11 @@ flowchart LR
 The colours come from the palette of the mode the page is in, the diagram is drawn again when the
 mode changes, and the enlarged copy in the lightbox has the same motion. Only flowcharts with such
 an edge change: every other diagram is drawn exactly as without the option.
+
+With [`palette: 'mermaid'`](#mermaids-own-look) there is no accent or critical colour: the
+pulses, the dot, the highlight and the lit outlines take the drawing's own colours, and a `fail`
+node lights like any other. To give the motion those two colours, set `nodeBorder` and
+`critBorderColor`, as hex, in `mermaidConfig.themeVariables`.
 
 For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the kit adds
 no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes and Mermaid's
@@ -876,7 +947,8 @@ pnpm add -D @mermaid-lint/core
 ```
 
 A fence that fails stays an ordinary code block, and the build logs a warning with the file and line.
-`validate: { onInvalid: 'error' }` fails the build instead. If `@mermaid-lint/core` is not installed,
+`validate: { onInvalid: 'error' }` fails the build instead. A fence
+[left as code](#leave-a-fence-as-code) is not checked. If `@mermaid-lint/core` is not installed,
 the build stops when the config loads and names the install command.
 
 The line in the warning is the fence's line in the file, counted from the top, frontmatter
@@ -908,7 +980,7 @@ export default defineConfig({
 On Sätteri, add `satteriMermaid(options)` from `@merfolk-js/astro-mermaid-kit/satteri` to the processor's
 `mdastPlugins`. Both take `captions` (a boolean or the wording object, as
 `mermaidKit()` takes it), `lightbox`, `sourceView` (`'shiki'`, `'expressive-code'`,
-`'plain'` or `false`), `figureClasses` (an array) and `langs`. As with the integration,
+`'plain'` or `false`), `figureClasses` (an array), `langs` and `fences`. As with the integration,
 `lightbox: false` leaves out the source view too.
 
 With `autoRegister: false`, the `validate` option on `mermaidKit()` does nothing: validation runs in
@@ -1013,8 +1085,9 @@ It gives the same figure as the other two plugins. Every other fence goes to the
 there before, so your highlighter still runs on it. If a plugin replaces the fence rule instead of
 wrapping it, add that plugin first.
 
-Its options, the second argument of `use()`, are `captions`, `lightbox`, `figureClasses` and
-[`langs`](#options), as for the [other plugins](#manual-setup), and two of its own:
+Its options, the second argument of `use()`, are `captions`, `lightbox`, `figureClasses`,
+[`langs`](#options) and [`fences`](#options), as for the [other plugins](#manual-setup), and two of
+its own:
 
 - `sourceView`: `'highlight'` (the default) shows what your `highlight` function returns for the
   language `mermaid`, if that starts with `<pre`, and otherwise the source without colours. `'plain'`
@@ -1071,8 +1144,9 @@ block. `mermaidGrammar` from `@merfolk-js/mermaid-kit/grammar` is the grammar fo
 
 Its options map like this:
 
-- `theme` and `autoTheme`: use `palette` and `darkSelector`. The kit always draws with Mermaid's
-  `base` theme and colours it from the palette, in both modes.
+- `theme` and `autoTheme`: use `palette` and `darkSelector`. The kit draws with Mermaid's `base`
+  theme and colours it from the palette, in both modes. For Mermaid's own themes, `default` in
+  light mode and `dark` in dark, set [`palette: 'mermaid'`](#mermaids-own-look).
 - `mermaidConfig`: same name. It is merged over the kit's pinned defaults.
 - `iconPacks`: same name, with each pack given as data. A loader that fetches JSON,
   `{ name, loader: () => fetch(url).then((res) => res.json()) }`, becomes `{ name, url }`. A loader
