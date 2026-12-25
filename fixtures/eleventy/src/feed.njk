@@ -1,0 +1,21 @@
+---
+permalink: /feed.xml
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Fixture blog</title>
+  <id>{{ site.url }}{{ "/" | url }}</id>
+  <link href="{{ site.url }}{{ "/" | url }}"/>
+  <updated>2026-01-03T00:00:00Z</updated>
+  <author><name>Fixture</name></author>
+  {% for post in collections.posts %}
+  {% set link = site.url + (post.url | url) %}
+  <entry>
+    <title>{{ post.data.title }}</title>
+    <id>{{ link }}</id>
+    <link href="{{ link }}"/>
+    <updated>{{ post.date.toISOString() }}</updated>
+    <content type="html">{{ post.content | mermaidFeed(link) }}</content>
+  </entry>
+  {% endfor %}
+</feed>

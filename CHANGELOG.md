@@ -16,6 +16,10 @@ release may change options or markup.
   `enhanceAppWithMermaidKit()` goes in the theme. Diagrams follow VitePress's appearance switch, draw
   after client-side navigation, and may contain `{{ }}`. It is not on npm yet. See "VitePress" on the
   docs site.
+- `@merfolk-js/eleventy-mermaid-kit`, a new package in this repository, is an Eleventy 3 plugin. It
+  gives the site the kit's figures from `mermaid` fences, bundles and adds the stylesheet and the
+  script, and has a `mermaidFeed` filter that puts an image of each diagram in the site's feed. It is
+  not on npm yet. See "Eleventy" on the docs site.
 - The kit works on a site without Astro. `astro` is now an optional peer dependency, and
   `resolveAssets()` from the new `@merfolk-js/astro-mermaid-kit/setup` gives the browser runtime's
   config and the palette's CSS, which the integration injects on an Astro site. See "Outside Astro"
