@@ -1,8 +1,12 @@
 import type { AstroIntegration } from 'astro';
 import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/astro-mermaid-kit/grammar';
+import * as kitMermaidConfig from '@merfolk-js/astro-mermaid-kit/mermaid-config';
+import * as kitPalettes from '@merfolk-js/astro-mermaid-kit/palettes';
 import { describe, expect, it, vi } from 'vitest';
 import defaultExport, { starlightMermaid } from './index.js';
 import type { StarlightMermaidOptions } from './index.js';
+import * as mermaidConfig from './mermaid-config.js';
+import * as palettes from './palettes.js';
 
 /** Runs the plugin's setup hook with a Starlight config and records what it did. */
 async function setup(
@@ -35,6 +39,13 @@ const GRAMMARS = [mermaidGrammar, mermaidInMarkdown];
 
 it('is the default export too', () => {
   expect(defaultExport).toBe(starlightMermaid);
+});
+
+it("passes the kit's palettes and Mermaid config through", () => {
+  expect({ ...palettes }).toEqual({ ...kitPalettes });
+  expect(palettes.definePalette).toBe(kitPalettes.definePalette);
+  expect({ ...mermaidConfig }).toEqual({ ...kitMermaidConfig });
+  expect(mermaidConfig.resolveMermaidConfig).toBe(kitMermaidConfig.resolveMermaidConfig);
 });
 
 describe('the integration', () => {

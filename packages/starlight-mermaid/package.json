@@ -39,6 +39,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./src/components.ts",
+      "default": "./src/components.ts"
+    },
+    "./mermaid-config": {
+      "types": "./dist/mermaid-config.d.ts",
+      "default": "./dist/mermaid-config.js"
+    },
+    "./palettes": {
+      "types": "./dist/palettes.d.ts",
+      "default": "./dist/palettes.js"
     }
   },
   "files": [

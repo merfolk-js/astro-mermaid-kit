@@ -64,6 +64,26 @@ starlight({
   `expressiveCode` settings. Add the grammars to yours, as in
   [Getting started](../getting-started/#expressive-code-and-starlight).
 
+## Importing from the kit
+
+You need no second package for these. The plugin passes on three of the kit's entries, unchanged:
+
+```ts
+// astro.config.ts
+import { definePalette } from '@merfolk-js/starlight-mermaid/palettes';
+```
+
+```mdx
+import { MermaidDiagram } from '@merfolk-js/starlight-mermaid/components';
+```
+
+- `/components`: [`<MermaidDiagram>`](../components/) and `<MermaidAssets>`.
+- `/palettes`: [`definePalette()`](../palettes/) and the presets.
+- `/mermaid-config`: `resolveMermaidConfig()`, to draw a diagram in the browser as the figures are.
+
+For the rest, such as the [feed helper](../feeds/), install `@merfolk-js/astro-mermaid-kit` too, and
+update the two packages together so that the site has one copy of the kit.
+
 ## Coming from `mermaidKit()`
 
 1. Remove `mermaidKit()` from `integrations` and give its options to `starlightMermaid()`.
@@ -71,7 +91,3 @@ starlight({
 
 If a site has both, the kit is set up once: the one that comes first in `integrations` is used, with
 its options, and the build logs a warning about the other. The plugin's comes right after Starlight.
-
-To import from the kit in your own code, such as [`<MermaidDiagram>`](../components/),
-[`definePalette()`](../palettes/) or the [feed helper](../feeds/), install
-`@merfolk-js/astro-mermaid-kit` as well.

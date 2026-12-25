@@ -5,8 +5,13 @@
     // The kit's source, so type-checking does not need the kit built first.
     "paths": {
       "@merfolk-js/astro-mermaid-kit": ["../astro-mermaid-kit/src/index.ts"],
-      "@merfolk-js/astro-mermaid-kit/grammar": ["../astro-mermaid-kit/src/grammar.ts"]
+      "@merfolk-js/astro-mermaid-kit/components": ["../astro-mermaid-kit/src/components/index.ts"],
+      "@merfolk-js/astro-mermaid-kit/grammar": ["../astro-mermaid-kit/src/grammar.ts"],
+      "@merfolk-js/astro-mermaid-kit/mermaid-config": [
+        "../astro-mermaid-kit/src/mermaid-config.ts"
+      ],
+      "@merfolk-js/astro-mermaid-kit/palettes": ["../astro-mermaid-kit/src/palettes/index.ts"]
     }
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "vitest.config.ts", "../astro-mermaid-kit/src/components/astro-module.d.ts"]
 }

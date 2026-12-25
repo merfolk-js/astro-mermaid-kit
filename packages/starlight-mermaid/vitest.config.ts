@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@merfolk-js/astro-mermaid-kit/grammar': kit('grammar.ts'),
+      '@merfolk-js/astro-mermaid-kit/mermaid-config': kit('mermaid-config.ts'),
+      '@merfolk-js/astro-mermaid-kit/palettes': kit('palettes/index.ts'),
       '@merfolk-js/astro-mermaid-kit': kit('index.ts'),
     },
   },

@@ -219,21 +219,28 @@ try {
   }
 
   // The browser-safe entry resolves from a real install and runs without the integration.
-  const config = execFileSync(
-    'node',
-    [
-      '--input-type=module',
-      '-e',
-      "const m = await import('@merfolk-js/astro-mermaid-kit/mermaid-config'); " +
-        "console.log(m.resolveMermaidConfig({ palette: 'rose-teal' }, 'dark').theme);",
-    ],
-    { cwd: install, encoding: 'utf8', env: cleanEnv() },
-  ).trim();
-  if (config === 'base') {
-    console.log('packed-install: @merfolk-js/astro-mermaid-kit/mermaid-config ok');
-  } else {
-    console.error(`packed-install: @merfolk-js/astro-mermaid-kit/mermaid-config gave ${config}`);
-    failed = true;
+  // The plugin passes it on, for a site that has not installed the kit.
+  const plugin = SITES.find((site) => site.kit === false);
+  for (const [entry, cwd] of [
+    ['@merfolk-js/astro-mermaid-kit/mermaid-config', install],
+    ['@merfolk-js/starlight-mermaid/mermaid-config', dirOf(plugin)],
+  ]) {
+    const config = execFileSync(
+      'node',
+      [
+        '--input-type=module',
+        '-e',
+        `const m = await import('${entry}'); ` +
+          "console.log(m.resolveMermaidConfig({ palette: 'rose-teal' }, 'dark').theme);",
+      ],
+      { cwd, encoding: 'utf8', env: cleanEnv() },
+    ).trim();
+    if (config === 'base') {
+      console.log(`packed-install: ${entry} ok`);
+    } else {
+      console.error(`packed-install: ${entry} gave ${config}`);
+      failed = true;
+    }
   }
 } catch (error) {
   console.error(`packed-install: ${error instanceof Error ? error.message : String(error)}`);
