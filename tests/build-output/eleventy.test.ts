@@ -225,11 +225,16 @@ describe('the Eleventy feed without Playwright', () => {
   it('has the source, and the build says how to get images', () => {
     expect(fallback.code, fallback.output).toBe(0);
     expect(fallback.output.split(MISSING)).toHaveLength(2);
-    // The feed's own source blocks. The fence left as code in the post without a diagram is a
-    // `pre.language-mermaid` from the site's highlighter, and is not one of them.
-    const blocks = feedEntries(fallback.outDir).flatMap((doc) => [
-      ...doc.querySelectorAll('pre:not([class]) > code.language-mermaid'),
+    const all = feedEntries(fallback.outDir).flatMap((doc) => [
+      ...doc.querySelectorAll('code.language-mermaid'),
     ]);
+    // A block from the site's highlighter, a `pre.language-mermaid`, is a fence that was never a
+    // figure. The feed has one: the fence left as code in the post without a diagram. A diagram
+    // that reached the feed that way would be a second.
+    const highlighted = all.filter((code) => code.parentElement!.matches('pre.language-mermaid'));
+    expect(highlighted.map((code) => code.textContent.trimEnd())).toEqual(sourcesOf('no-diagram'));
+    // The others are the feed's own source blocks, one for each diagram.
+    const blocks = all.filter((code) => !highlighted.includes(code));
     expect(blocks.map((code) => code.textContent)).toEqual(
       Object.keys(POSTS).flatMap((post) => sourcesOf(post)),
     );

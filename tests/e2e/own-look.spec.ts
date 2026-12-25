@@ -104,6 +104,34 @@ test("the figure keeps its caption, dialog and source view, in the theme's colou
   await expect(source).toContainText('subgraph Group');
 });
 
+test('an <svg> inside the drawing, such as an icon, is left alone in the dialog too', async ({
+  page,
+}) => {
+  await page.goto('/fence-flags/');
+  await expectDiagramsRendered(page);
+  // An icon is an <svg> of its own inside the drawing, and does not carry the drawing's mark.
+  await page
+    .locator('pre.mermaid > svg')
+    .first()
+    .evaluate((svg) => {
+      svg.insertAdjacentHTML(
+        'beforeend',
+        '<svg class="probe-icon" width="10" height="10"><text class="messageText">x</text></svg>',
+      );
+    });
+  const onPage = page.locator('pre.mermaid svg.probe-icon');
+  await expect(onPage).toHaveCSS('font-weight', '400');
+
+  await page.locator('.mermaid-figure .mermaid-enlarge').first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const icon = dialog.locator('svg[data-palette="mermaid"] svg.probe-icon');
+  await expect(icon).toHaveCount(1);
+  // The kit's label weight and its halo behind sequence messages: neither reaches it.
+  await expect(icon).toHaveCSS('font-weight', '400');
+  await expect(icon.locator('.messageText')).toHaveCSS('paint-order', 'normal');
+});
+
 test("with fences: 'marked', a fence without diagram is a code block and nothing is drawn", async ({
   page,
 }) => {
