@@ -50,7 +50,9 @@ export function run(command, args, cwd) {
 function copyFixture(name, to) {
   cpSync(join(root, 'fixtures', name), to, {
     recursive: true,
-    filter: (path) => !['node_modules', 'dist', '.astro'].includes(basename(path)),
+    filter: (path) =>
+      !['node_modules', 'dist', '.astro'].includes(basename(path)) &&
+      !path.endsWith(join('.vitepress', 'cache')),
   });
 }
 
@@ -58,6 +60,7 @@ function copyFixture(name, to) {
 const PACKAGES = {
   '@merfolk-js/astro-mermaid-kit': 'astro-mermaid-kit',
   '@merfolk-js/starlight-mermaid': 'starlight-mermaid',
+  '@merfolk-js/vitepress-mermaid-kit': 'vitepress-mermaid-kit',
 };
 
 /**
@@ -87,9 +90,14 @@ export function pack(to) {
  * our own packages from the tarballs. The site gets only what its own manifest lists, as a site
  * installing from npm does: one with the Starlight plugin gets the kit as the plugin's dependency.
  * With `strictPeers`, the install fails on a peer dependency the manifest does not list, unless it
- * is optional.
+ * is optional or in `ignorePeers`.
  */
-export function installCopy(dir, tarballs, fixture = FIXTURE, { strictPeers = false } = {}) {
+export function installCopy(
+  dir,
+  tarballs,
+  fixture = FIXTURE,
+  { strictPeers = false, ignorePeers = [] } = {},
+) {
   // The fixture imports from ../shared, so both go in `dir` side by side, and one install at
   // the top serves both.
   copyFixture(fixture, join(dir, fixture));
@@ -113,9 +121,10 @@ export function installCopy(dir, tarballs, fixture = FIXTURE, { strictPeers = fa
     pnpm: { onlyBuiltDependencies: ['esbuild', 'sharp'] },
   };
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  // The plugin's own dependency on the kit is a version range, which would come from npm. JSON is
-  // YAML too.
-  writeFileSync(join(dir, 'pnpm-workspace.yaml'), `${JSON.stringify({ overrides: files })}\n`);
+  // A dependency of one of our packages on another is a version range, which would come from npm.
+  // JSON is YAML too.
+  const settings = { overrides: files, peerDependencyRules: { ignoreMissing: ignorePeers } };
+  writeFileSync(join(dir, 'pnpm-workspace.yaml'), `${JSON.stringify(settings)}\n`);
   // By default pnpm installs a missing peer itself, which would hide it from the strict check.
   const peers = strictPeers
     ? ['--strict-peer-dependencies', '--config.auto-install-peers=false']

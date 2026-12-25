@@ -1,4 +1,4 @@
-// Checks each packed tarball's file list, then installs them into copies of six fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of seven fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
@@ -10,9 +10,10 @@
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
-// The last two, plain-satteri and plain-markdown-it, have no Astro: they install with strict peer
-// dependencies, which fails if the kit requires `astro` or the other Markdown processor, and build
-// with their own script.
+// plain-satteri, plain-markdown-it and vitepress have no Astro: they install with strict peer
+// dependencies, which fails if the kit requires `astro` or another Markdown processor. The first two
+// build with their own script. vitepress depends on @merfolk-js/vitepress-mermaid-kit alone, and
+// gets the kit through it.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -28,7 +29,8 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
  * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
  * and `kit` whether the kit does (it does unless `false`).
  * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
- * the site's `build.mjs`.
+ * the site's `build.mjs`, or by `vitepress` when that is set. `ignorePeers` are peers that a
+ * package which is not ours leaves missing.
  */
 const SITES = [
   {
@@ -99,6 +101,18 @@ const SITES = [
     expressiveCode: false,
     checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],
   },
+  {
+    fixture: 'vitepress',
+    astro: false,
+    vitepress: true,
+    // VitePress's search asks for it and does not list it.
+    ignorePeers: ['search-insights'],
+    expressiveCode: false,
+    checks: [
+      { page: 'flowchart.html', needs: [...FIGURE, 'class="mermaid-caption"', 'vp-code'] },
+      { page: 'mustache.html', needs: [...FIGURE, 'A{{Prepare}} --&gt; B{{ 1 + 1 }}'] },
+    ],
+  },
 ];
 
 /** Whether a package resolves from the site's root in `dir`. */
@@ -122,9 +136,9 @@ function buildSite(site, dir, tarballs) {
     console.error(`packed-install: ${site.fixture}: ${message}`);
     ok = false;
   };
-  const { astro = true } = site;
+  const { astro = true, vitepress = false, ignorePeers } = site;
   mkdirSync(dir);
-  installCopy(dir, tarballs, site.fixture, { strictPeers: !astro });
+  installCopy(dir, tarballs, site.fixture, { strictPeers: !astro, ignorePeers });
 
   // The install is what the site's kind says: the Shiki and Starlight builds below pass
   // without `astro-expressive-code` in the site's own dependencies.
@@ -145,6 +159,7 @@ function buildSite(site, dir, tarballs) {
   }
 
   if (astro) run('pnpm', ['exec', 'astro', 'build', '--root', site.fixture], dir);
+  else if (vitepress) run('pnpm', ['exec', 'vitepress', 'build', site.fixture], dir);
   else run('node', [join(site.fixture, 'build.mjs')], dir);
 
   const dist = join(dir, site.fixture, 'dist');
@@ -272,5 +287,5 @@ try {
 
 if (failed) process.exit(1);
 console.log(
-  `packed-install: the packed package installs and builds on ${SITES.map((site) => site.fixture).join(', ')}`,
+  `packed-install: the packed packages install and build on ${SITES.map((site) => site.fixture).join(', ')}`,
 );

@@ -1,14 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
-import { FIXTURES, INJECT_OFF, PLAIN_SITES } from './tests/build-output/fixtures.js';
+import { FIXTURES, INJECT_OFF, PLAIN_SITES, VITEPRESS } from './tests/build-output/fixtures.js';
 import type { FixtureOptions } from './tests/e2e/helpers.js';
 
 const CI = !!process.env.CI;
 
 /**
  * Each fixture's preview server gets its own port: 4401 for the first, 4407 for the last. The
- * inject-off build of satteri-shiki comes after them.
+ * inject-off build of satteri-shiki comes after them. `E2E_PORT_BASE` moves them all, for a machine
+ * where another checkout's servers run: outside CI a server already on a port is reused, whichever
+ * build it serves.
  */
-const port = (index: number) => 4401 + index;
+const PORT_BASE = Number(process.env.E2E_PORT_BASE || 4401);
+const port = (index: number) => PORT_BASE + index;
 const INJECT_OFF_PORT = port(FIXTURES.length);
 /** Runs only against the inject-off build, which no other project serves. */
 const INJECT_OFF_SPEC = 'inject-off.spec.ts';
@@ -36,15 +39,18 @@ const PLUGIN_FIXTURES = ['starlight-plugin-satteri', 'starlight-plugin-unified']
 /** The built docs site, after the fixtures, and the one spec that runs against it. */
 const DOCS_PORT = port(FIXTURES.length + 1);
 const DOCS_SPEC = 'docs-a11y.spec.ts';
-/** The sites without Astro, last, and the one spec that runs against them. */
+/** The sites without Astro, and the one spec that runs against them. */
 const plainPort = (index: number) => port(FIXTURES.length + 2 + index);
 const PLAIN_SPEC = 'plain.spec.ts';
+/** The VitePress site, last, and the one spec that runs against it. */
+const VITEPRESS_PORT = plainPort(PLAIN_SITES.length);
+const VITEPRESS_SPEC = 'vitepress.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
 // spec on two fixtures. The `docs-site` project runs axe on the built docs site, and
-// the plain projects run one spec on the sites without Astro. They run against `astro preview`
-// (`vite preview` for the plain sites), so run `pnpm build` and `pnpm build:fixtures` first.
+// the plain and VitePress projects run one spec each on the sites without Astro. They run against
+// `astro preview` (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -91,6 +97,12 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${plainPort(index)}/flowchart/`,
       reuseExistingServer: !CI,
     })),
+    {
+      command: `pnpm exec vitepress preview --port ${VITEPRESS_PORT}`,
+      cwd: VITEPRESS.dir,
+      url: `http://localhost:${VITEPRESS_PORT}/flowchart.html`,
+      reuseExistingServer: !CI,
+    },
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => {
@@ -98,7 +110,7 @@ export default defineConfig<FixtureOptions>({
         PLUGIN_FIXTURES.includes(fixture.name) || (LIGHT && LIGHT_FIXTURES.includes(fixture.name));
       return {
         name: fixture.name,
-        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC],
+        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC, VITEPRESS_SPEC],
         ...(light ? { testMatch: LIGHT_SPECS } : {}),
         use: {
           ...devices['Desktop Chrome'],
@@ -129,6 +141,11 @@ export default defineConfig<FixtureOptions>({
       testMatch: PLAIN_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${plainPort(index)}` },
     })),
+    {
+      name: VITEPRESS.name,
+      testMatch: VITEPRESS_SPEC,
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${VITEPRESS_PORT}` },
+    },
     ...Object.entries(SMOKE_BROWSERS).flatMap(([browser, device]) =>
       SMOKE_FIXTURES.map((name) => {
         const index = FIXTURES.findIndex((fixture) => fixture.name === name);

@@ -95,6 +95,12 @@ export const PLAIN_SITES = [
   { name: 'plain-markdown-it', dir: 'fixtures/plain-markdown-it', processor: 'markdown-it' },
 ] as const;
 
+/**
+ * The VitePress site, built with `@merfolk-js/vitepress-mermaid-kit`. It has pages of its own and,
+ * like `PLAIN_SITES`, its own test file and Playwright project.
+ */
+export const VITEPRESS = { name: 'vitepress', dir: 'fixtures/vitepress' } as const;
+
 const CONTENT = 'fixtures/shared/content';
 
 /** Every page built from the shared content, by route: `flowchart`, `nested`, `plain`, ... */
