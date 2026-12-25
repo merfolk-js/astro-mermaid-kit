@@ -3,12 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clientConfig, paletteCss, resetWarnings } from '@merfolk-js/mermaid-kit/internal';
+import { STATE_ENV, initState, resolveOptions } from '@merfolk-js/mermaid-kit/internal/build';
+import type { MermaidKitOptions } from '@merfolk-js/mermaid-kit/internal/build';
 import { mermaidAssets } from './assets.js';
-import { clientConfig, resolveOptions } from './options.js';
-import type { MermaidKitOptions } from './options.js';
-import { paletteCss } from './palettes/css.js';
-import { STATE_ENV, initState } from './state.js';
-import { resetWarnings } from './warnings.js';
 
 let cacheRoot: string;
 let previous: string | undefined;

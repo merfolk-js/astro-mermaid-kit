@@ -299,42 +299,21 @@ importers:
 
   packages/astro-mermaid-kit:
     dependencies:
-      '@merfolk-js/mermaid-lightbox':
-        specifier: ^0.9.1
-        version: 0.9.1(mermaid@13.0.0)
-      '@mermaid-js/layout-elk':
-        specifier: ^13.0.0
-        version: 13.0.0(@mermaid-js/core@13.0.0)
-      '@mermaid-js/plugin-icons':
-        specifier: ^13.0.0
-        version: 13.0.0(@mermaid-js/core@13.0.0)
+      '@merfolk-js/mermaid-kit':
+        specifier: workspace:*
+        version: link:../mermaid-kit
       '@mermaid-lint/core':
         specifier: '>=0.79.0'
         version: 0.79.0
-      '@types/hast':
-        specifier: ^3.0.5
-        version: 3.0.5
-      '@types/mdast':
-        specifier: ^4.0.4
-        version: 4.0.4
+      '@playwright/test':
+        specifier: '>=1.40.0'
+        version: 1.66.0
       astro-expressive-code:
         specifier: '>=0.44.0'
         version: 0.44.4(astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(yaml@2.9.1))
-      hast-util-from-html:
-        specifier: ^2.1.0
-        version: 2.1.0
-      hast-util-select:
-        specifier: ^7.0.0
-        version: 7.0.0
-      hast-util-to-html:
-        specifier: ^9.0.7
-        version: 9.0.7
-      hastscript:
-        specifier: ^9.0.3
-        version: 9.0.3
-      micromark-util-sanitize-uri:
-        specifier: ^2.0.1
-        version: 2.0.1
+      markdown-it:
+        specifier: '>=14'
+        version: 15.2.0
       playwright:
         specifier: '>=1.40.0'
         version: 1.66.0
@@ -342,48 +321,24 @@ importers:
         specifier: ^4.6.1
         version: 4.6.1
     devDependencies:
-      '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.12
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(yaml@2.9.1)
-      autoprefixer:
-        specifier: ^10.7.1
-        version: 10.7.1(postcss@8.5.35)
-      happy-dom:
-        specifier: ^21.0.4
-        version: 21.0.4
-      markdown-it:
-        specifier: ^15.2.0
-        version: 15.2.0
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
-      postcss:
-        specifier: ^8.5.35
-        version: 8.5.35
-      rehype-stringify:
-        specifier: ^10.0.1
-        version: 10.0.1
-      remark-parse:
-        specifier: ^11.0.0
-        version: 11.0.0
-      remark-rehype:
-        specifier: ^11.1.2
-        version: 11.1.2
       satteri:
         specifier: ^0.11.7
         version: 0.11.7
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
-      unified:
-        specifier: ^11.0.5
-        version: 11.0.5
       vfile:
         specifier: ^6.0.3
         version: 6.0.3

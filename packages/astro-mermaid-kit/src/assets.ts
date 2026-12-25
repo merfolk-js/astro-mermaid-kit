@@ -1,9 +1,12 @@
 // What `<MermaidAssets>` writes into a page: the parts the integration was told not to inject
 // that cannot come from a static file, because they are made from the site's config.
-import { clientConfig } from './options.js';
-import { paletteCss } from './palettes/css.js';
-import { hasState, readState } from './state.js';
-import { warnOnce } from './warnings.js';
+import {
+  clientConfig,
+  hasState,
+  paletteCss,
+  readState,
+  warnOnce,
+} from '@merfolk-js/mermaid-kit/internal';
 
 export interface MermaidAssetsParts {
   /** The palette's custom properties, for an inline `<style>`. Set when they are not injected. */

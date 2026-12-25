@@ -2,20 +2,18 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/mermaid-kit/grammar';
+import { STATE_ENV, isResolvedWording } from '@merfolk-js/mermaid-kit/internal/build';
+import type { CaptionWording, MermaidKitOptions } from '@merfolk-js/mermaid-kit/internal/build';
+import { remarkMermaid } from '@merfolk-js/mermaid-kit/remark';
 import type { Code, Root } from 'mdast';
 import type { MdastPluginDefinition, MdastPluginEntry, PluginFactoryContext } from 'satteri';
 import { VFile } from 'vfile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { remarkMermaid } from './adapters/remark.js';
 import { EXPRESSIVE_CODE_STUB } from './expressive-code.js';
 import type { ExpressiveCodeModulePlugin } from './expressive-code.js';
-import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
 import { mermaidKit } from './integration.js';
-import { isResolvedWording } from './captions.js';
-import type { CaptionWording } from './captions.js';
 import { resolveMermaidConfig } from './index.js';
-import type { MermaidKitOptions } from './options.js';
-import { STATE_ENV } from './state.js';
 
 let cacheRoot: string;
 let previous: string | undefined;
@@ -383,7 +381,7 @@ describe("Vite's dependency optimiser in astro dev", () => {
     expect(await includes()).toEqual([
       '@merfolk-js/astro-mermaid-kit/client',
       '@merfolk-js/astro-mermaid-kit/client/dev-deps',
-      '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
+      '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-kit > @merfolk-js/mermaid-lightbox',
     ]);
   });
 
@@ -476,7 +474,7 @@ describe('the inject option', () => {
 
   it('still writes the state MermaidAssets reads when nothing is injected', async () => {
     await setup({ inject: false });
-    const { readState } = await import('./state.js');
+    const { readState } = await import('@merfolk-js/mermaid-kit/internal');
     expect(readState().options.inject).toEqual({ styles: false, palette: false, runtime: false });
   });
 
@@ -484,7 +482,7 @@ describe('the inject option', () => {
     'records the %s command for the feed helpers',
     async (command) => {
       await setup({}, { command });
-      const { readState } = await import('./state.js');
+      const { readState } = await import('@merfolk-js/mermaid-kit/internal');
       expect(readState().command).toBe(command);
     },
   );
@@ -561,7 +559,8 @@ describe('validation', () => {
 describe('astro:build:start', () => {
   it('empties the feed manifest', async () => {
     const { integration } = await setup();
-    const { recordFeedImage, readManifest } = await import('./state.js');
+    const { recordFeedImage, readManifest } =
+      await import('@merfolk-js/mermaid-kit/internal/build');
     recordFeedImage({ page: '/a/', source: 's', path: '/x.png' });
     expect(readManifest()).toHaveLength(1);
     await integration.hooks['astro:build:start']!({} as never);

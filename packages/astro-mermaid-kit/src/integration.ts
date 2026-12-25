@@ -1,18 +1,28 @@
 import { fileURLToPath } from 'node:url';
 import type { AstroConfig, AstroIntegration, AstroIntegrationLogger } from 'astro';
-import { remarkMermaid } from './adapters/remark.js';
-import { satteriMermaid } from './adapters/satteri.js';
-import { describeFence } from './adapters/shared.js';
-import type { ResolvedAdapterInput } from './adapters/shared.js';
+import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/mermaid-kit/grammar';
+import { clientConfig } from '@merfolk-js/mermaid-kit/internal';
+import type { ShikiThemeSettings } from '@merfolk-js/mermaid-kit/internal';
+import {
+  createValidator,
+  describeFence,
+  initState,
+  paletteCssPath,
+  recordShikiThemes,
+  renderFeedImages,
+  resetManifest,
+  resolveOptions,
+} from '@merfolk-js/mermaid-kit/internal/build';
+import type {
+  MermaidKitOptions,
+  ResolvedAdapterInput,
+  ResolvedOptions,
+  SiteEnv,
+} from '@merfolk-js/mermaid-kit/internal/build';
+import { remarkMermaid } from '@merfolk-js/mermaid-kit/remark';
+import { satteriMermaid } from '@merfolk-js/mermaid-kit/satteri';
 import { expressiveCodeModule } from './expressive-code.js';
-import { renderFeedImages } from './feed/render.js';
-import { mermaidGrammar, mermaidInMarkdown } from './grammar.js';
-import { clientConfig, resolveOptions } from './options.js';
-import type { MermaidKitOptions, ResolvedOptions, SiteEnv } from './options.js';
 import { shikiThemeSettings } from './source-themes.js';
-import type { ShikiThemeSettings } from './source-themes.js';
-import { initState, paletteCssPath, recordShikiThemes, resetManifest } from './state.js';
-import { createValidator } from './validate.js';
 import { kitModules, throughWrapper } from './wrapper.js';
 import type { MermaidKitWrapper } from './wrapper.js';
 
@@ -153,9 +163,9 @@ export function mermaidKit(
         // - the client entry, so the injected script's import is optimised at startup, not
         //   discovered on the first page load (which costs a reload);
         // - the kit's dev-deps module, which imports Mermaid and its icons and ELK packages.
-        //   They are not named themselves: see src/client/dev-deps.ts for why;
-        // - mermaid-lightbox through the kit, whose dependency it is: under pnpm the site cannot
-        //   resolve it directly.
+        //   They are not named themselves: see the core's src/client/dev-deps.ts for why;
+        // - mermaid-lightbox through the kit and its core, whose dependency it is: under pnpm the
+        //   site cannot resolve either directly.
         // A build ignores optimizeDeps.
         // <MermaidDiagram> gets Expressive Code's <Code> from this plugin, which names the
         // package only on a site that runs Expressive Code (see astro:config:done).
@@ -176,7 +186,7 @@ export function mermaidKit(
                 [
                   '@merfolk-js/astro-mermaid-kit/client',
                   '@merfolk-js/astro-mermaid-kit/client/dev-deps',
-                  '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
+                  '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-kit > @merfolk-js/mermaid-lightbox',
                 ],
                 wrapper,
               ),
