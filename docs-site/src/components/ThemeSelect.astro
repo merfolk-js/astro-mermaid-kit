@@ -3,28 +3,53 @@
 // between the light and the dark theme, with a sun that turns into a moon. A visitor who never
 // presses it keeps following their system's setting. Starlight's own script in the page head
 // still sets the theme on load, from the same `starlight-theme` storage key. From
-// starlight-mermaid-starter, as on merfolkjs.com and mermaidlint.com.
+// starlight-mermaid-starter, as on merfolkjs.com and mermaidlint.com, but for the icon.
+//
+// The icon is one drawing. The moon is a disc with a second circle, the shadow, over part of it;
+// for the sun the shadow slides off, the disc shrinks and the rays come out. Under the pointer the
+// icon turns into the other theme's.
 //
 // To go back to Starlight's menu, remove `ThemeSelect` from `components` in astro.config.ts and
 // delete this file.
 //
 // The sun is from Iconoir and the moon from Tabler Icons, both MIT: see
-// THIRD-PARTY-LICENSES.
+// THIRD-PARTY-LICENSES. The moon's outline is redrawn as the two circles it is made of.
+
+// The switch is on a page twice, in the header and in the phone's menu, and each needs masks with
+// ids of their own.
+const locals = Astro.locals as { themeSwitches?: number };
+const id = (locals.themeSwitches = (locals.themeSwitches ?? 0) + 1);
+/** Covers the drawing with the shadow slid off it. */
+const area = { x: -6, y: -6, width: 36, height: 36 };
 ---
 
 <theme-toggle>
   <button type="button">
     <span class="sr-only">Dark theme</span>
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <defs>
+        {/* Each edge stops at the middle of the other's line, so the moon's tips are closed. */}
+        <mask id={`theme-disc-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <rect {...area} fill="#fff" stroke="none"></rect>
+          <circle class="shadow" cx="17.5" cy="8.5" r="6.75" fill="#000" stroke="none"></circle>
+        </mask>
+        <mask id={`theme-shadow-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <circle class="disc-area" cx="12" cy="12" r="9.75" fill="#fff" stroke="none"></circle>
+        </mask>
+      </defs>
+      <g mask={`url(#theme-disc-${id})`}>
+        <circle class="disc" cx="12" cy="12" r="9"></circle>
+      </g>
+      <g mask={`url(#theme-shadow-${id})`}>
+        <circle class="shadow" cx="17.5" cy="8.5" r="7.5"></circle>
+      </g>
       <path
-        d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
+        class="rays"
+        d="M22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
       ></path>
-    </svg>
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.500 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"
+      <path class="star" d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"
       ></path>
-      <path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"></path>
-      <path d="M19 11h2m-1 -1v2"></path>
+      <path class="star" d="M19 11h2m-1 -1v2"></path>
     </svg>
   </button>
 </theme-toggle>
@@ -41,12 +66,10 @@
     background: none;
     color: var(--sl-color-gray-1);
     cursor: pointer;
-    transition: color 0.15s;
-  }
-  button:hover {
-    color: var(--sl-color-text-accent);
   }
   svg {
+    --morph: 0.4s cubic-bezier(0.3, 0.9, 0.3, 1);
+
     position: absolute;
     inset: 0.25rem;
     fill: none;
@@ -54,20 +77,65 @@
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: color 0.2s;
+  }
+  .disc,
+  .disc-area {
+    transition: r var(--morph);
+  }
+  .shadow {
+    transition: translate var(--morph);
+  }
+  .rays,
+  .star {
     transition:
-      scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-      rotate 0.3s ease-out,
+      scale var(--morph),
+      rotate var(--morph),
       opacity 0.2s;
   }
-  /* The sun shows in the light theme and the moon in the dark one; the other shrinks away. */
-  :global([data-theme='dark']) .sun,
-  :global([data-theme='light']) .moon {
-    scale: 0;
-    rotate: 90deg;
+  .rays {
+    transform-origin: 12px 12px;
+  }
+  .star {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* As drawn it is the moon, for the dark theme. The sun shows in the light one. `data-preview`
+     (the script below) is on while the pointer is over the button, and shows the other. */
+  :global([data-theme='light']) button:not([data-preview]),
+  :global([data-theme='dark']) button[data-preview] {
+    & .disc {
+      r: 6px;
+    }
+    & .disc-area {
+      r: 6.75px;
+    }
+    & .shadow {
+      translate: 11px -11px;
+    }
+    & .star {
+      scale: 0;
+      opacity: 0;
+    }
+  }
+  :global([data-theme='light']) button[data-preview] .rays,
+  :global([data-theme='dark']) button:not([data-preview]) .rays {
+    scale: 0.5;
+    rotate: 45deg;
     opacity: 0;
   }
+
+  /* The moon that shows under the pointer is teal, and the sun amber. */
+  button[data-preview] svg {
+    color: var(--sl-color-text-accent);
+  }
+  :global([data-theme='dark']) button[data-preview] svg {
+    color: var(--amber-text);
+  }
   @media (prefers-reduced-motion: reduce) {
-    svg {
+    svg,
+    svg * {
       transition: none;
     }
   }
@@ -122,7 +190,15 @@
         const theme = currentTheme() === 'dark' ? 'light' : 'dark';
         root.dataset.theme = theme;
         saveTheme(theme);
+        // The icon shown is now the new theme's own, and stays until the pointer has left and come
+        // back, or the click would look undone.
+        delete button.dataset.preview;
       });
+      // Not for a touch, which has no hover: it would show the other icon during the tap.
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'touch') button.dataset.preview = '';
+      });
+      button.addEventListener('pointerleave', () => delete button.dataset.preview);
     }
 
     disconnectedCallback() {

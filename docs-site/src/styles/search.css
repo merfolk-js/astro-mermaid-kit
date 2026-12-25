@@ -127,7 +127,6 @@ site-search button[data-close-modal] {
     color 0.15s,
     background-color 0.15s;
 }
-/* The dialog is gray-6 itself, the header's tint. */
 #starlight__search .pagefind-ui__button:hover {
   background-color: color-mix(in srgb, var(--sl-color-gray-5) 50%, transparent);
   color: var(--sl-color-white);

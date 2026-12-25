@@ -17,6 +17,17 @@ release may change options or markup.
   page's row tinted, and the search dialog has the same rows, highlights the words that matched and
   lists four pages to start from until something is typed. The package is unchanged.
 
+### Fixed
+
+- The docs site's header boxes and sidebar rows show their tint under the pointer. It was the same
+  colour as the header and the dark sidebar, and hardly showed on the light one. The home page's
+  main buttons and links in running text respond to the pointer too, and the theme switch's sun turns
+  into the moon, or the moon into the sun. The package is unchanged.
+- The lines around the docs site's header boxes and between its sidebar rows show in the light theme.
+  They were the same colour as the header. The package is unchanged.
+- The docs site's text is centered on windows narrower than 1152px too. Once it was at its full width,
+  all the room left over was on its right. The package is unchanged.
+
 ## 0.6.1
 
 ### Fixed
