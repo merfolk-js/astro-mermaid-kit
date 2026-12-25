@@ -25,6 +25,10 @@ const TAGS =
   '<link rel="stylesheet" href="/_mermaid-kit/styles.css">\n' +
   '<script type="module" src="/_mermaid-kit/main.js"></script>\n';
 
+/** What a site's own highlighter does to the source before it wraps it. */
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 let root: string;
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'eleventy-mermaid-kit-test-'));
@@ -134,7 +138,7 @@ describe('the figure', () => {
         setup: (config) =>
           config.addMarkdownHighlighter(
             (source: string, lang: string) =>
-              `<pre class="mine-${lang}">${source.replace('>', '&gt;')}</pre>`,
+              `<pre class="mine-${lang}">${escapeHtml(source)}</pre>`,
           ),
       })
     )['/post/']!;
