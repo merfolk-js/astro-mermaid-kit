@@ -11,6 +11,7 @@ const PAGES = [
   'getting-started',
   'options',
   'palettes',
+  'motion',
   'feeds',
   'validation',
   'components',

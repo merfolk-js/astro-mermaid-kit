@@ -6,8 +6,9 @@ import type { ResolvedOptions } from '../options.js';
  * Where the build writes a diagram's feed image, relative to the site's base:
  * `_mermaid/<hash>.<format>`. The feed helper links to it and the build hook writes it, so
  * both name it the same way. The hash covers everything that changes the picture: the
- * source, the light palette, the merged Mermaid config, the format and the scale. Feed
- * images are always drawn light, so the dark palette is left out.
+ * source, the light palette, the merged Mermaid config, the format, the scale and the `motion`
+ * option when it is on (off, a name is what it was before the option existed). Feed images are
+ * always drawn light, so the dark palette is left out.
  */
 export function diagramImagePath(
   source: string,
@@ -21,6 +22,7 @@ export function diagramImagePath(
     mermaidInitConfig(o, 'light'),
     format,
     scale,
+    ...(o.motion ? ['motion'] : []),
   ]);
   const hash = createHash('sha256').update(input).digest('hex').slice(0, 16);
   return `_mermaid/${hash}.${format}`;

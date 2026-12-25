@@ -1,0 +1,389 @@
+// @vitest-environment happy-dom
+// Draws real flowcharts with Mermaid, which needs no browser to make an SVG, and reads the result.
+import { createMermaid } from 'mermaid';
+import { describe, expect, it } from 'vitest';
+import {
+  GLOW_CLASS,
+  glowTimeline,
+  hasMotion,
+  motionExtension,
+  motionHooks,
+  parseRoute,
+  PULSE_CLASS,
+} from './motion-extension.js';
+
+const LIGHT = { nodeBorder: '#4a63c9', critBorderColor: '#cf222e' };
+const DARK = { nodeBorder: '#8da2fb', critBorderColor: '#ff7b72' };
+
+/** A story of three steps, with a branch that fails at step 2, and two `animate` edges. */
+const STORY = `flowchart LR
+  client[Client] e1@--> gateway{Gateway}
+  gateway e2@--> api[API]
+  api e3@--> db[(Database)]
+  gateway e4@--> down[Rejected]:::fail
+  api e5@-.-> queue([Queue])
+  queue e6@--> worker[Worker]
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 3 }
+  e4@{ step: 2 }
+  e5@{ animate: true }
+  e6@{ animation: slow }
+`;
+const PLAIN = 'flowchart LR\n  A[Write] --> B[Review] -.-> C[Ship]\n';
+const SEQUENCE = 'sequenceDiagram\n  Alice->>Bob: Hello\n  Bob-->>Alice: Hi\n';
+
+interface DrawOptions {
+  reduced?: boolean;
+  themeVariables?: Record<string, string>;
+  /** Draw with stock Mermaid, without the extension. */
+  stock?: boolean;
+}
+
+async function draw(text: string, options: DrawOptions = {}): Promise<string> {
+  const mermaid = createMermaid();
+  if (!options.stock) {
+    await mermaid.registerPlugins([
+      motionExtension({ reducedMotion: () => options.reduced ?? false }),
+    ]);
+  }
+  mermaid.initialize({ theme: 'base', themeVariables: options.themeVariables ?? LIGHT });
+  return (await mermaid.render('diagram', text)).svg;
+}
+
+const parse = (svg: string) =>
+  new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+const all = (root: Element, selector: string) => [...root.querySelectorAll(selector)];
+const edge = (root: Element, id: string) => root.querySelector(`g.edge[data-id="${id}"]`)!;
+const node = (root: Element, id: string) => root.querySelector(`g.node[data-id="${id}"]`)!;
+const glow = (root: Element, id: string) => node(root, id).querySelector(`.${GLOW_CLASS}`);
+const numbers = (list: string | null) => (list ?? '').split(';').map(Number);
+/** The glow's opacity timeline as `[keyTime, value]` pairs, the times rounded to thousandths. */
+const timeline = (shape: Element | null) => {
+  const animate = shape!.querySelector('animate')!;
+  const values = numbers(animate.getAttribute('values'));
+  return numbers(animate.getAttribute('keyTimes')).map((time, i) => [
+    Math.round(time * 1000) / 1000,
+    values[i],
+  ]);
+};
+
+describe('hasMotion', () => {
+  it('is true for a model with an animate, animation or step edge', () => {
+    expect(hasMotion({ edges: [{}, { animate: true }] })).toBe(true);
+    expect(hasMotion({ edges: [{ animation: 'slow' }] })).toBe(true);
+    expect(hasMotion({ edges: [{ step: 2 }] })).toBe(true);
+  });
+
+  it('is false for every other model, whatever its shape', () => {
+    expect(hasMotion({ edges: [{}, { animate: false, step: 0 }] })).toBe(false);
+    expect(hasMotion({ edges: [{ step: '1' }, null] })).toBe(false);
+    expect(hasMotion({ edges: 'none' })).toBe(false);
+    expect(hasMotion({})).toBe(false);
+    expect(hasMotion(undefined)).toBe(false);
+    expect(hasMotion(null)).toBe(false);
+  });
+});
+
+describe('parseRoute', () => {
+  it('moves a line to start at the origin and keeps where it started', () => {
+    expect(parseRoute('M10,20L40,20')).toEqual({ x: 10, y: 20, path: 'M0,0L30,0', length: 30 });
+  });
+
+  it('reads the curves and rounded corners Mermaid draws edges with', () => {
+    const route = parseRoute('M636.4,96.1L656.4,96.1A5,5 0 0,1 661.4,101.1L661.4,132.03Z');
+    expect(route).toMatchObject({ x: 636.4, y: 96.1 });
+    expect(route!.path).toBe('M0,0L20,0A5,5 0 0,1 25,5L25,35.93Z');
+    expect(parseRoute('M0,0C10,0 20,10 30,10Q40,10 50,0')!.path).toBe(
+      'M0,0C10,0 20,10 30,10Q40,10 50,0',
+    );
+  });
+
+  it('gives a length close to the distance travelled', () => {
+    expect(parseRoute('M0,0L30,0L30,40')!.length).toBe(70);
+  });
+
+  it('is undefined for path data it cannot place', () => {
+    // Relative commands, a command with the wrong count of numbers, no start, and no length.
+    for (const d of ['M0,0l10,0', 'M0,0H10', 'M0,0L10', 'L10,10', 'M5,5', 'M5,5L5,5', '', 'x']) {
+      expect(parseRoute(d), d).toBeUndefined();
+    }
+  });
+});
+
+describe('glowTimeline', () => {
+  it('turns lit spans into the values and keyTimes of a discrete animation', () => {
+    expect(glowTimeline([[0, 0.25]])).toEqual({ values: [1, 0], keyTimes: [0, 0.25] });
+    expect(glowTimeline([[0.5, 0.75]])).toEqual({ values: [0, 1, 0], keyTimes: [0, 0.5, 0.75] });
+    expect(glowTimeline([[0.5, 1]])).toEqual({ values: [0, 1], keyTimes: [0, 0.5] });
+  });
+
+  it('joins spans that touch or overlap', () => {
+    expect(
+      glowTimeline([
+        [0.125, 0.25],
+        [0.25, 0.5],
+        [0.25, 0.5],
+      ]),
+    ).toEqual({ values: [0, 1, 0], keyTimes: [0, 0.125, 0.5] });
+  });
+
+  it('is one value for a shape that is always or never lit', () => {
+    expect(glowTimeline([[0, 1]])).toEqual({ values: [1], keyTimes: [0] });
+    expect(glowTimeline([])).toEqual({ values: [0], keyTimes: [0] });
+  });
+});
+
+describe('edges with animate', () => {
+  it("takes away Mermaid's marching dashes and keeps the edge's own line", async () => {
+    const stock = await draw(STORY, { stock: true });
+    expect(stock).toContain('stroke-dashoffset');
+    const root = parse(await draw(STORY));
+    expect(root.querySelector('animate[attributeName="stroke-dashoffset"]')).toBeNull();
+    // e6 is a solid edge, e5 a dotted one (`-.->`), drawn as Mermaid draws a dotted edge.
+    const plain = parse(await draw(PLAIN, { stock: true }));
+    const dotted = plain.querySelector('g.edge.edge-pattern-dotted > path:not([class])')!;
+    const line = (id: string) => edge(root, id).querySelector(':scope > path:not([class])')!;
+    expect(line('e6').hasAttribute('stroke-dasharray')).toBe(false);
+    expect(line('e5').getAttribute('stroke-dasharray')).toBe(
+      dotted.getAttribute('stroke-dasharray'),
+    );
+    expect(line('e5').getAttribute('stroke-linecap')).toBe(dotted.getAttribute('stroke-linecap'));
+  });
+
+  it('puts two pulses on the edge, in the accent, that travel its line half a lap apart', async () => {
+    const root = parse(await draw(STORY));
+    expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(4);
+    const pulses = all(edge(root, 'e5'), `:scope > circle.${PULSE_CLASS}`);
+    expect(pulses).toHaveLength(2);
+    const d = edge(root, 'e5').querySelector(':scope > path:not([class])')!.getAttribute('d')!;
+    const route = parseRoute(d)!;
+    for (const pulse of pulses) {
+      expect(pulse.getAttribute('fill')).toBe(LIGHT.nodeBorder);
+      expect(pulse.getAttribute('aria-hidden')).toBe('true');
+      expect(pulse.getAttribute('pointer-events')).toBe('none');
+      // At the start of the line, and moved along it from there.
+      expect(Number(pulse.getAttribute('cx'))).toBe(route.x);
+      expect(Number(pulse.getAttribute('cy'))).toBe(route.y);
+      const motion = pulse.querySelector('animateMotion')!;
+      expect(motion.getAttribute('path')).toBe(route.path);
+      expect(motion.getAttribute('repeatCount')).toBe('indefinite');
+      expect(motion.getAttribute('calcMode')).toBe('linear');
+      // `begin` would fail Mermaid's check of what an extension wrote.
+      expect(motion.hasAttribute('begin')).toBe(false);
+    }
+    const [first, second] = pulses.map((pulse) => pulse.querySelector('animateMotion')!);
+    expect(first!.getAttribute('keyPoints')).toBe('0;1');
+    expect(first!.getAttribute('keyTimes')).toBe('0;1');
+    expect(second!.getAttribute('keyPoints')).toBe('0.5;1;0;0.5');
+    expect(second!.getAttribute('keyTimes')).toBe('0;0.5;0.5;1');
+    expect(second!.getAttribute('dur')).toBe(first!.getAttribute('dur'));
+  });
+
+  it('moves the pulses of a slow edge two and a half times slower, as Mermaid does its dashes', async () => {
+    const root = parse(
+      await draw(
+        'flowchart LR\n  A e1@--> B\n  A e2@--> B\n  e1@{ animation: fast }\n  e2@{ animation: slow }\n',
+      ),
+    );
+    const dur = (id: string) =>
+      Number(edge(root, id).querySelector('animateMotion')!.getAttribute('dur'));
+    expect(dur('e1')).toBeGreaterThanOrEqual(1.4);
+    expect(dur('e1')).toBeLessThanOrEqual(4);
+    expect(dur('e2')).toBeCloseTo(dur('e1') * 2.5, 1);
+  });
+});
+
+describe('edges with step', () => {
+  it("gives Mermaid's travelling dot and edge highlight the accent", async () => {
+    const stock = parse(await draw(STORY, { stock: true }));
+    expect(stock.querySelector('.edge-step-dot')!.getAttribute('fill')).toMatch(/^var\(/);
+    const root = parse(await draw(STORY));
+    const dots = all(root, 'circle.edge-step-dot');
+    const highlights = all(root, 'path.edge-step-highlight');
+    expect(dots).toHaveLength(4);
+    expect(highlights).toHaveLength(4);
+    for (const dot of dots) expect(dot.getAttribute('fill')).toBe(LIGHT.nodeBorder);
+    for (const path of highlights) expect(path.getAttribute('stroke')).toBe(LIGHT.nodeBorder);
+  });
+
+  it("lights each node as the story reaches it, on Mermaid's own loop", async () => {
+    const root = parse(await draw(STORY));
+    const loop = root.querySelector('.edge-step-dot animateMotion')!.getAttribute('dur');
+    // Three steps: a source is lit for its step's third, a target for the second half of it.
+    expect(timeline(glow(root, 'client'))).toEqual([
+      [0, 1],
+      [0.333, 0],
+    ]);
+    expect(timeline(glow(root, 'gateway'))).toEqual([
+      [0, 0],
+      [0.167, 1],
+      [0.667, 0],
+    ]);
+    expect(timeline(glow(root, 'api'))).toEqual([
+      [0, 0],
+      [0.5, 1],
+    ]);
+    expect(timeline(glow(root, 'db'))).toEqual([
+      [0, 0],
+      [0.833, 1],
+    ]);
+    for (const shape of all(root, `.${GLOW_CLASS}`)) {
+      const animate = shape.querySelector('animate')!;
+      expect(animate.getAttribute('attributeName')).toBe('opacity');
+      expect(animate.getAttribute('calcMode')).toBe('discrete');
+      expect(animate.getAttribute('dur')).toBe(loop);
+      expect(animate.getAttribute('repeatCount')).toBe('indefinite');
+      // Dark until its time comes, and where SMIL does not run.
+      expect(shape.getAttribute('opacity')).toBe('0');
+      expect(shape.getAttribute('fill')).toBe('none');
+      expect(shape.getAttribute('aria-hidden')).toBe('true');
+    }
+    // Nodes that only `animate` edges join are not part of the story.
+    expect(glow(root, 'queue')).toBeNull();
+    expect(glow(root, 'worker')).toBeNull();
+  });
+
+  it("draws the light as a copy of the node's own outline, whatever its shape", async () => {
+    const root = parse(await draw(STORY));
+    for (const [id, tag, geometry] of [
+      ['client', 'rect', ['x', 'y', 'width', 'height']],
+      ['gateway', 'polygon', ['points']],
+      ['db', 'path', ['d']],
+    ] as const) {
+      const outline = node(root, id).firstElementChild!;
+      const light = glow(root, id)!;
+      expect(outline.tagName).toBe(tag);
+      expect(light.tagName).toBe(tag);
+      for (const name of geometry) {
+        expect(light.getAttribute(name), `${id} ${name}`).toBe(outline.getAttribute(name));
+      }
+    }
+  });
+
+  it("lights a node with the class fail in the palette's critical colour, the others in the accent", async () => {
+    const root = parse(await draw(STORY));
+    expect(glow(root, 'down')!.getAttribute('stroke')).toBe(LIGHT.critBorderColor);
+    expect(timeline(glow(root, 'down'))).toEqual([
+      [0, 0],
+      [0.5, 1],
+      [0.667, 0],
+    ]);
+    for (const id of ['client', 'gateway', 'api', 'db']) {
+      expect(glow(root, id)!.getAttribute('stroke')).toBe(LIGHT.nodeBorder);
+    }
+  });
+
+  it('lights a subgraph an edge points at', async () => {
+    const root = parse(
+      await draw(
+        'flowchart LR\n  A e1@--> group\n  subgraph group[Workers]\n    B[Worker]\n  end\n  A e2@--> C\n  e1@{ step: 1 }\n  e2@{ step: 2 }\n',
+      ),
+    );
+    const cluster = root.querySelector('g.cluster[data-id="group"]')!;
+    const light = cluster.querySelector(`.${GLOW_CLASS}`)!;
+    expect(light.tagName).toBe('rect');
+    expect(light.getAttribute('width')).toBe(cluster.firstElementChild!.getAttribute('width'));
+  });
+
+  it('keeps the source of a story with one step lit all the time', async () => {
+    const root = parse(await draw('flowchart LR\n  A e1@--> B\n  e1@{ step: 1 }\n'));
+    const source = glow(root, 'A')!;
+    expect(source.querySelector('animate')).toBeNull();
+    expect(source.hasAttribute('opacity')).toBe(false);
+    expect(timeline(glow(root, 'B'))).toEqual([
+      [0, 0],
+      [0.5, 1],
+    ]);
+  });
+});
+
+describe('colours', () => {
+  it("uses the dark palette's accent and critical colour when Mermaid is drawn dark", async () => {
+    const root = parse(await draw(STORY, { themeVariables: DARK }));
+    expect(root.querySelector(`.${PULSE_CLASS}`)!.getAttribute('fill')).toBe(DARK.nodeBorder);
+    expect(root.querySelector('.edge-step-dot')!.getAttribute('fill')).toBe(DARK.nodeBorder);
+    expect(root.querySelector('.edge-step-highlight')!.getAttribute('stroke')).toBe(
+      DARK.nodeBorder,
+    );
+    expect(glow(root, 'client')!.getAttribute('stroke')).toBe(DARK.nodeBorder);
+    expect(glow(root, 'down')!.getAttribute('stroke')).toBe(DARK.critBorderColor);
+  });
+
+  it('still draws when a theme colour is not a plain hex colour', async () => {
+    // Mermaid fails a diagram whose extension wrote a value it does not allow.
+    const root = parse(
+      await draw(STORY, {
+        themeVariables: { nodeBorder: 'var(--brand, red)', critBorderColor: 'url(x)' },
+      }),
+    );
+    expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(4);
+    expect(all(root, `.${GLOW_CLASS}`)).toHaveLength(5);
+    expect(root.querySelector('.edge-step-dot')!.getAttribute('fill')).toMatch(/^var\(/);
+  });
+});
+
+describe('reduced motion', () => {
+  it('adds nothing that moves or blinks, and stops the marching dashes', async () => {
+    const root = parse(await draw(STORY, { reduced: true }));
+    expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(0);
+    expect(all(root, `.${GLOW_CLASS}`)).toHaveLength(0);
+    expect(root.querySelector('animate[attributeName="stroke-dashoffset"]')).toBeNull();
+    // What is left that moves is Mermaid's own step dot and highlight, which its own style
+    // sheet hides for this reader.
+    for (const moving of all(root, 'animate, animateMotion')) {
+      expect(moving.parentElement!.getAttribute('class')).toMatch(/^edge-step-(dot|highlight)$/);
+    }
+    expect(root.querySelector('style')!.textContent).toMatch(
+      /prefers-reduced-motion:\s*reduce[^}]*\{[^}]*\.edge-step-dot/,
+    );
+  });
+
+  it('reads the setting at every drawing', async () => {
+    let reduced = false;
+    const mermaid = createMermaid();
+    await mermaid.registerPlugins([motionExtension({ reducedMotion: () => reduced })]);
+    mermaid.initialize({ theme: 'base', themeVariables: LIGHT });
+    expect((await mermaid.render('a', STORY)).svg).toContain(PULSE_CLASS);
+    reduced = true;
+    expect((await mermaid.render('a', STORY)).svg).not.toContain(PULSE_CLASS);
+  });
+});
+
+describe('what it leaves alone', () => {
+  it('draws a flowchart without animate or step exactly as Mermaid does', async () => {
+    expect(await draw(PLAIN)).toBe(await draw(PLAIN, { stock: true }));
+  });
+
+  it('draws another kind of diagram exactly as Mermaid does', async () => {
+    expect(await draw(SEQUENCE)).toBe(await draw(SEQUENCE, { stock: true }));
+  });
+
+  it('does not touch another kind of diagram even when its hooks do run', async () => {
+    const mermaid = createMermaid();
+    await mermaid.registerPlugins([motionHooks({ reducedMotion: () => false })]);
+    mermaid.initialize({ theme: 'base', themeVariables: LIGHT });
+    expect((await mermaid.render('diagram', SEQUENCE)).svg).toBe(
+      await draw(SEQUENCE, { stock: true }),
+    );
+    expect((await mermaid.render('diagram', PLAIN)).svg).toBe(await draw(PLAIN, { stock: true }));
+  });
+
+  it('adds no attribute to the root <svg>', async () => {
+    const attributes = (svg: string) =>
+      [...parse(svg).attributes].map((attribute) => `${attribute.name}=${attribute.value}`);
+    expect(attributes(await draw(STORY))).toEqual(attributes(await draw(STORY, { stock: true })));
+  });
+
+  it("keeps an edge's own colour on the dot and highlight of an edge the author coloured", async () => {
+    const text =
+      'flowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ step: 1 }\n  e2@{ step: 2 }\n  linkStyle 0 stroke:#ff0000\n';
+    const stock = parse(await draw(text, { stock: true }));
+    const root = parse(await draw(text));
+    const fill = (from: Element, id: string) =>
+      edge(from, id).querySelector('.edge-step-dot')!.getAttribute('fill');
+    expect(fill(root, 'e1')).toBe(fill(stock, 'e1'));
+    expect(fill(stock, 'e1')).not.toMatch(/^var\(/);
+    expect(fill(root, 'e2')).toBe(LIGHT.nodeBorder);
+  });
+});

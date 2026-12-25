@@ -70,6 +70,11 @@ describe('diagramImagePath', () => {
     }
   });
 
+  it('changes with the motion option when it is on: the picture is the still one', () => {
+    expect(diagramImagePath(SOURCE, resolve({ motion: true }), 'png')).not.toBe(base);
+    expect(diagramImagePath(SOURCE, resolve({ motion: false }), 'png')).toBe(base);
+  });
+
   it('keeps the file names it gave before', () => {
     // Fixed values: a change here renames every feed image on every site.
     expect(diagramImagePath(SOURCE, resolve(), 'png')).toBe(PINNED_PNG);

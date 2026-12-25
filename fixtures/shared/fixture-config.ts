@@ -43,8 +43,9 @@ export const shared: AstroUserConfig = {
 };
 
 /**
- * `mermaidKit()` options for a fixture that takes them: `langs` with `mmd` beside `mermaid`, and
- * these, set by environment switches:
+ * `mermaidKit()` options for a fixture that takes them: `langs` with `mmd` beside `mermaid`,
+ * `motion` on (the other fixtures leave it off; see `motion` in tests/build-output/fixtures.ts),
+ * and these, set by environment switches:
  * `MERMAID_KIT_INJECT=false` turns injection off, so only pages whose layout includes
  * `<MermaidAssets />` and imports the stylesheet get the kit's assets.
  * `MERMAID_KIT_PARTS=off` turns captions, the lightbox and the source view off.
@@ -59,6 +60,8 @@ export function kitOptions(): MermaidKitOptions {
     iconPacks: fixtureIconPacks(),
     // A second fence language: /langs/ has an `mmd` fence.
     langs: ['mermaid', 'mmd'],
+    // /motion/ has the edges it changes; tests/e2e/motion.spec.ts checks both settings.
+    motion: true,
     ...(process.env.MERMAID_KIT_INJECT === 'false' ? { inject: false } : {}),
     ...(parts === 'off' ? { captions: false, lightbox: false, sourceView: false } : {}),
     ...(parts === 'no-lightbox' ? { lightbox: false } : {}),

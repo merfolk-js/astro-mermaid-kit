@@ -312,6 +312,34 @@ describe('icon packs', () => {
   });
 });
 
+describe('motion', () => {
+  const withMotion: ClientConfig = { ...config, motion: true };
+
+  it('registers nothing on a site without the option', async () => {
+    await createRenderer(config).render('light');
+    expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
+  });
+
+  it('does not register the extension on a page without diagrams', async () => {
+    document.body.replaceChildren();
+    await createRenderer(withMotion).render('light');
+    expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
+  });
+
+  it('registers the motion extension before the first run, and once for every later render', async () => {
+    const order: string[] = [];
+    mermaidApi.registerPlugins.mockImplementation(async () => void order.push('extension'));
+    mermaidApi.initialize.mockImplementation(() => order.push('initialize'));
+    const renderer = createRenderer(withMotion);
+    await renderer.render('light');
+    await renderer.render('dark');
+    expect(order).toEqual(['extension', 'initialize', 'initialize']);
+    expect(mermaidApi.registerPlugins).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'astro-mermaid-kit-motion' }),
+    ]);
+  });
+});
+
 describe('nameDiagram', () => {
   const pre = (html: string, name?: string) => {
     document.body.innerHTML = `<pre class="mermaid"${name ? ` data-name="${name}"` : ''}>${html}</pre>`;

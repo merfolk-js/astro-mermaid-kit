@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClientConfig } from './index.js';
 
-const mermaidApi = vi.hoisted(() => ({ initialize: vi.fn(), run: vi.fn() }));
+const mermaidApi = vi.hoisted(() => ({
+  initialize: vi.fn(),
+  run: vi.fn(),
+  registerPlugins: vi.fn(async () => {}),
+}));
 const imports = vi.hoisted(() => ({ mermaid: 0, lightbox: 0 }));
 // The factory may run once per file, so count at the point the code reads the module's
 // exports, which a dynamic import does and nothing else does.
@@ -212,5 +216,49 @@ describe('start', () => {
     await vi.waitFor(() => expect(mermaidApi.run).toHaveBeenCalledTimes(1));
     await settle();
     expect(mermaidApi.run).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with the motion option', () => {
+    /** A stand-in for `matchMedia('(prefers-reduced-motion: reduce)')` that a test can flip. */
+    function stubReducedMotion() {
+      const listeners: Array<() => void> = [];
+      const query = {
+        matches: false,
+        addEventListener: (_type: string, listener: () => void) => void listeners.push(listener),
+      };
+      const matchMedia = vi.fn(() => query);
+      vi.stubGlobal('matchMedia', matchMedia);
+      return {
+        matchMedia,
+        listeners,
+        set(matches: boolean) {
+          query.matches = matches;
+          for (const listener of listeners) listener();
+        },
+      };
+    }
+
+    it('draws the page again, in the same mode, when the reader changes their reduced-motion setting', async () => {
+      const reducedMotion = stubReducedMotion();
+      document.documentElement.classList.add('dark');
+      await startWith(PRE, { motion: true });
+      await vi.waitFor(() => expect(enhanceMermaid).toHaveBeenCalledTimes(1));
+      expect(reducedMotion.matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      expect(mermaidApi.run).toHaveBeenCalledTimes(1);
+
+      reducedMotion.set(true);
+      await vi.waitFor(() => expect(mermaidApi.run).toHaveBeenCalledTimes(2));
+      expect(mermaidApi.initialize).toHaveBeenLastCalledWith(config.dark);
+      // The open dialog holds a copy of the diagram as it was drawn before.
+      expect(handle.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not watch the setting on a site without the option', async () => {
+      const reducedMotion = stubReducedMotion();
+      await startWith(PRE);
+      await vi.waitFor(() => expect(mermaidApi.run).toHaveBeenCalledTimes(1));
+      expect(reducedMotion.listeners).toHaveLength(0);
+      expect(mermaidApi.registerPlugins).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,0 +1,425 @@
+// The `motion` option's drawing: a Mermaid extension that edits a flowchart's SVG while Mermaid
+// draws it, so the motion is part of the drawing the kit already manages. It survives a redraw
+// for the other colour mode and is copied into the lightbox with the rest of the SVG.
+//
+// Mermaid 13 has two kinds of motion in its flowchart syntax, and this builds on both:
+// - `e1@{ animate: true }` (or `animation: fast | slow`) draws marching dashes. Here the edge
+//   keeps its own line and two small pulses travel it, half a lap apart.
+// - `e1@{ step: 1 }` plays edges in order: a dot travels each step's edge while a highlight shows
+//   it. Here the dot and the highlight take the palette's accent, and each node lights as the
+//   story reaches it: an edge's source for the whole of its step, its target for the second half.
+//   A node with the class `fail` lights in the palette's critical colour.
+//
+// A reader who asked for reduced motion gets a still: no pulses, no lit nodes, and no marching
+// dashes. Mermaid's own style sheet already hides the step dot and highlight for them.
+//
+// Mermaid checks what a hook wrote against its allow-list and fails the diagram on anything else,
+// so every value written here is a number, a list of numbers, a keyword, a `#hex` colour, or a
+// string Mermaid wrote into this drawing itself. Loaded only on a site with `motion` on.
+import type { ExtensionPlugin, LazyExtension } from 'mermaid';
+
+type SvgTree = Parameters<NonNullable<ExtensionPlugin['postRender']>>[0];
+type SvgNode = SvgTree['root'];
+type Attrs = NonNullable<Parameters<SvgTree['append']>[2]>;
+type AttrName = Parameters<SvgTree['getAttr']>[1];
+
+export const PULSE_CLASS = 'mermaid-motion-pulse';
+export const GLOW_CLASS = 'mermaid-motion-glow';
+
+export interface MotionOptions {
+  /** Whether the reader asked for reduced motion. Read each time a diagram is drawn. */
+  reducedMotion: () => boolean;
+}
+
+/** Mermaid's ids for the flowchart: `request.diagram` and `ctx.diagram`. */
+const FLOWCHART = 'flowchart';
+const PULSE_RADIUS = 3;
+/** Pulses travel at this many px a second, within these seconds a lap. */
+const PULSE_SPEED = 110;
+const PULSE_SECONDS = { min: 1.4, max: 4 };
+/** How long Mermaid's dashes take for `animate: true` and `animation: fast`; `slow` takes 50. */
+const FAST_DASH_SECONDS = 20;
+/** Mermaid's dash pattern for a dotted edge (`-.->`), which its marching dashes replaced. */
+const DOTTED_DASH = '2';
+const GLOW_WIDTH = 2;
+/** What draws a node's or a subgraph's outline, and the attributes that place it. */
+const OUTLINE_TAGS = new Set(['rect', 'polygon', 'path', 'circle', 'ellipse']);
+const GEOMETRY: AttrName[] = [
+  'x',
+  'y',
+  'width',
+  'height',
+  'rx',
+  'ry',
+  'cx',
+  'cy',
+  'r',
+  'points',
+  'd',
+  'transform',
+];
+
+/**
+ * Attributes as Mermaid's tree takes them. Its types want branded strings that only Mermaid's
+ * own constructors make; at run time they are plain strings, checked after the hook.
+ */
+const attrs = (values: Record<string, string | number | readonly number[] | undefined>) =>
+  values as unknown as Attrs;
+
+const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const hex = (value: unknown): string | undefined =>
+  typeof value === 'string' && HEX.test(value) ? value : undefined;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+/** Two decimals, and never `-0`. */
+const round = (value: number) => Math.round(value * 100) / 100 + 0;
+
+const isStep = (step: unknown) =>
+  typeof step === 'number' && Number.isSafeInteger(step) && step > 0;
+
+/** Whether a parsed flowchart has an edge with `animate`, `animation` or `step`. */
+export function hasMotion(model: unknown): boolean {
+  const edges = (model as { edges?: unknown } | null | undefined)?.edges;
+  return (
+    Array.isArray(edges) &&
+    edges.some((edge: { animate?: unknown; animation?: unknown; step?: unknown } | null) =>
+      Boolean(edge && (edge.animate || edge.animation || isStep(edge.step))),
+    )
+  );
+}
+
+/** An edge's line, moved so it starts at the origin, for an `<animateMotion>` on a mark at `x`, `y`. */
+export interface Route {
+  x: number;
+  y: number;
+  path: string;
+  /** Roughly: the straight distances between the ends of its segments. */
+  length: number;
+}
+
+const ROUTE = /^[MLCQAZ\d\s,.eE+-]*$/;
+const SEGMENT = /([MLCQAZ])([^MLCQAZ]*)/g;
+const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+const NUMBERS: Record<string, number> = { M: 2, L: 2, C: 6, Q: 4, A: 7, Z: 0 };
+
+/**
+ * Reads path data as Mermaid writes an edge: absolute `M`, `L`, `C`, `Q`, `A` and `Z`, one set
+ * of numbers each. Undefined for anything else, and for a line with no length.
+ */
+export function parseRoute(d: string): Route | undefined {
+  if (!ROUTE.test(d)) return undefined;
+  let origin: [number, number] | undefined;
+  let last: [number, number] | undefined;
+  let length = 0;
+  let path = '';
+  for (const [, command, rest] of d.matchAll(SEGMENT)) {
+    const n = (rest!.match(NUMBER) ?? []).map(Number);
+    if (n.length !== NUMBERS[command!] || n.some((value) => !Number.isFinite(value))) {
+      return undefined;
+    }
+    if (!origin) {
+      if (command !== 'M') return undefined;
+      origin = [n[0]!, n[1]!];
+    }
+    if (command === 'Z') {
+      path += 'Z';
+      continue;
+    }
+    const [x0, y0] = origin;
+    const point = (i: number) => `${round(n[i]! - x0)},${round(n[i + 1]! - y0)}`;
+    path +=
+      command === 'A'
+        ? `A${round(n[0]!)},${round(n[1]!)} ${round(n[2]!)} ${n[3] ? 1 : 0},${n[4] ? 1 : 0} ${point(5)}`
+        : command + Array.from({ length: n.length / 2 }, (_, i) => point(i * 2)).join(' ');
+    const end: [number, number] = [n.at(-2)!, n.at(-1)!];
+    if (last) length += Math.hypot(end[0] - last[0], end[1] - last[1]);
+    last = end;
+  }
+  return origin && length > 0 ? { x: origin[0], y: origin[1], path, length } : undefined;
+}
+
+/** A stretch of one loop of the step story, as fractions of it: from `[0]` up to `[1]`. */
+export type Span = readonly [number, number];
+
+/**
+ * The `values` and `keyTimes` of a discrete opacity `<animate>` that shows its element during
+ * `spans` and hides it otherwise.
+ */
+export function glowTimeline(spans: readonly Span[]): { values: number[]; keyTimes: number[] } {
+  const cuts = [...new Set([0, ...spans.flat()])].filter((cut) => cut < 1).sort((a, b) => a - b);
+  const values: number[] = [];
+  const keyTimes: number[] = [];
+  for (const cut of cuts) {
+    const value = spans.some(([from, to]) => cut >= from && cut < to) ? 1 : 0;
+    if (value === values.at(-1)) continue;
+    values.push(value);
+    keyTimes.push(cut);
+  }
+  return { values, keyTimes };
+}
+
+const numbers = (list: string | undefined) => (list ?? '').split(';').map(Number);
+
+/** The edge and node elements of one drawing, and what its config says about colours. */
+function reader(tree: SvgTree) {
+  const classes = (node: SvgNode) => (tree.getAttr(node, 'class') ?? '').split(/\s+/);
+  const child = (node: SvgNode, test: (child: SvgNode) => boolean) =>
+    tree.children(node).find(test);
+  const positive = (node: SvgNode | undefined, name: AttrName) => {
+    const value = node === undefined ? Number.NaN : Number(tree.getAttr(node, name));
+    return Number.isFinite(value) && value > 0 ? value : undefined;
+  };
+  return { classes, child, positive };
+}
+
+/** The pulses on `animate` edges, or just their plain lines when `still`. */
+function drawPulses(tree: SvgTree, accent: string | undefined, still: boolean): void {
+  const { classes, child, positive } = reader(tree);
+  for (const group of tree.find({ tag: 'g', class: 'edge' })) {
+    const dashes = child(
+      group,
+      (node) =>
+        tree.tag(node) === 'animate' && tree.getAttr(node, 'attributeName') === 'stroke-dashoffset',
+    );
+    const line = child(
+      group,
+      (node) => tree.tag(node) === 'path' && tree.getAttr(node, 'class') === undefined,
+    );
+    const route = line === undefined ? undefined : parseRoute(tree.getAttr(line, 'd') ?? '');
+    // Not an edge this can read: it keeps Mermaid's marching dashes.
+    if (dashes === undefined || line === undefined || !route) continue;
+
+    tree.remove(dashes);
+    const dotted = classes(group).includes('edge-pattern-dotted');
+    tree.setAttr(line, 'stroke-dasharray', (dotted ? DOTTED_DASH : undefined) as never);
+    // Mermaid draws a dotted edge with butt caps: the group's round ones close a 2px gap.
+    if (dotted) tree.setAttr(line, 'stroke-linecap', 'butt');
+    if (still) continue;
+
+    const parent = tree.parent(group);
+    const fill =
+      accent ??
+      (parent === undefined ? undefined : tree.getAttr(parent, 'stroke')) ??
+      'currentColor';
+    const lap = clamp(route.length / PULSE_SPEED, PULSE_SECONDS.min, PULSE_SECONDS.max);
+    const dur = round((lap * (positive(dashes, 'dur') ?? FAST_DASH_SECONDS)) / FAST_DASH_SECONDS);
+    // `begin` is not on Mermaid's allow-list, so the second pulse starts half way along instead.
+    for (const lead of [0, 0.5]) {
+      const pulse = tree.append(
+        group,
+        'circle',
+        attrs({
+          class: PULSE_CLASS,
+          'aria-hidden': 'true',
+          // Where the line starts, so a pulse that cannot move sits on its edge.
+          cx: route.x,
+          cy: route.y,
+          r: PULSE_RADIUS,
+          fill,
+          stroke: 'none',
+          'pointer-events': 'none',
+        }),
+      );
+      tree.append(
+        pulse,
+        'animateMotion',
+        attrs({
+          path: route.path,
+          keyPoints: lead ? [lead, 1, 0, lead] : [0, 1],
+          keyTimes: lead ? [0, 1 - lead, 1 - lead, 1] : [0, 1],
+          calcMode: 'linear',
+          dur,
+          repeatCount: 'indefinite',
+        }),
+      );
+    }
+  }
+}
+
+/** Mermaid's step dot and highlight in the accent, where they have the theme's own line colour. */
+function colourSteps(tree: SvgTree, accent: string | undefined): void {
+  if (!accent) return;
+  for (const [name, paint] of [
+    ['edge-step-dot', 'fill'],
+    ['edge-step-highlight', 'stroke'],
+  ] as const) {
+    for (const node of tree.find({ class: name })) {
+      // An edge the author coloured (`linkStyle`) keeps its colour.
+      if (tree.getAttr(node, paint)?.startsWith('var(')) tree.setAttr(node, paint, accent as never);
+    }
+  }
+}
+
+/** When each step edge shows its highlight, read from the `<animate>` Mermaid gave it. */
+function stepSpans(tree: SvgTree): Map<string, Span[]> {
+  const { classes, child } = reader(tree);
+  const byEdge = new Map<string, Span[]>();
+  for (const highlight of tree.find({ class: 'edge-step-highlight' })) {
+    let group = tree.parent(highlight);
+    while (group !== undefined && !classes(group).includes('edge')) group = tree.parent(group);
+    const id = group === undefined ? undefined : tree.getAttr(group, 'data-id');
+    if (id === undefined) continue;
+    const animate = child(highlight, (node) => tree.tag(node) === 'animate');
+    const spans: Span[] = [];
+    if (animate === undefined) {
+      // A story of one step: its highlight is always on.
+      spans.push([0, 1]);
+    } else {
+      const values = numbers(tree.getAttr(animate, 'values'));
+      const keyTimes = numbers(tree.getAttr(animate, 'keyTimes'));
+      values.forEach((value, i) => {
+        const from = keyTimes[i];
+        const to = keyTimes[i + 1] ?? 1;
+        if (value === 1 && from !== undefined && from >= 0 && to > from) spans.push([from, to]);
+      });
+    }
+    byEdge.set(id, [...(byEdge.get(id) ?? []), ...spans]);
+  }
+  return byEdge;
+}
+
+/** The lit outlines on the nodes the step edges join, in step with Mermaid's own loop. */
+function drawGlows(
+  tree: SvgTree,
+  ends: ReadonlyMap<string, readonly [string, string]>,
+  colours: { accent: string | undefined; critical: string | undefined },
+): void {
+  const { classes, child, positive } = reader(tree);
+  const dot = tree.find({ class: 'edge-step-dot' })[0];
+  const dur = positive(
+    dot === undefined ? undefined : child(dot, (node) => tree.tag(node) === 'animateMotion'),
+    'dur',
+  );
+  if (dur === undefined) return;
+
+  const lit = new Map<string, Span[]>();
+  const light = (id: string, span: Span) => lit.set(id, [...(lit.get(id) ?? []), span]);
+  for (const [edge, spans] of stepSpans(tree)) {
+    const [source, target] = ends.get(edge) ?? [];
+    if (source === undefined || target === undefined) continue;
+    for (const [from, to] of spans) {
+      light(source, [from, to]);
+      light(target, [(from + to) / 2, to]);
+    }
+  }
+  if (lit.size === 0) return;
+
+  // A subgraph an edge points at lights too. A node of the same id wins.
+  const places = new Map<string, SvgNode>();
+  for (const name of ['cluster', 'node']) {
+    for (const group of tree.find({ tag: 'g', class: name })) {
+      const id = tree.getAttr(group, 'data-id');
+      if (id !== undefined) places.set(id, group);
+    }
+  }
+
+  for (const [id, spans] of lit) {
+    const group = places.get(id);
+    const outline =
+      group === undefined ? undefined : child(group, (node) => OUTLINE_TAGS.has(tree.tag(node)!));
+    if (group === undefined || outline === undefined) continue;
+    const tag = tree.tag(outline)!;
+    const failed = classes(group).includes('fail');
+    const colour = (failed ? colours.critical : undefined) ?? colours.accent;
+    const stroke = colour ?? tree.getAttr(outline, 'stroke');
+    if (stroke === undefined) continue;
+    const { values, keyTimes } = glowTimeline(spans);
+    if (!values.includes(1)) continue;
+    const always = values.length === 1;
+    const glow = tree.append(
+      group,
+      tag,
+      attrs({
+        ...Object.fromEntries(GEOMETRY.map((name) => [name, tree.getAttr(outline, name)])),
+        class: GLOW_CLASS,
+        'aria-hidden': 'true',
+        fill: 'none',
+        stroke,
+        'stroke-width': GLOW_WIDTH,
+        'stroke-linejoin': 'round',
+        opacity: always ? undefined : 0,
+        'pointer-events': 'none',
+        filter: colour ? `drop-shadow(0 0 3px ${colour})` : undefined,
+      }),
+    );
+    if (always) continue;
+    tree.append(
+      glow,
+      'animate',
+      attrs({
+        attributeName: 'opacity',
+        values,
+        keyTimes,
+        calcMode: 'discrete',
+        dur,
+        repeatCount: 'indefinite',
+      }),
+    );
+  }
+}
+
+/** Each drawn edge's source and target ids, from the flowchart's layout. */
+function edgeEnds(layout: unknown): Map<string, readonly [string, string]> {
+  const edges = (layout as { flow?: { graph?: { edges?: unknown } } } | null | undefined)?.flow
+    ?.graph?.edges;
+  const ends = new Map<string, readonly [string, string]>();
+  if (!Array.isArray(edges)) return ends;
+  for (const edge of edges as ({ id?: unknown; source?: unknown; target?: unknown } | null)[]) {
+    if (
+      edge &&
+      typeof edge.id === 'string' &&
+      typeof edge.source === 'string' &&
+      typeof edge.target === 'string'
+    ) {
+      ends.set(edge.id, [edge.source, edge.target]);
+    }
+  }
+  return ends;
+}
+
+const ENDS = 'ends';
+
+/** The hooks themselves. They do nothing to a diagram that is not a flowchart. */
+export function motionHooks(options: MotionOptions): ExtensionPlugin {
+  return {
+    kind: 'extension',
+    id: 'astro-mermaid-kit-motion',
+    postLayout(laidOut, ctx) {
+      if (ctx.diagram === FLOWCHART) ctx.state[ENDS] = edgeEnds(laidOut.layout);
+      return laidOut;
+    },
+    postRender(tree, ctx) {
+      if (ctx.diagram !== FLOWCHART) return;
+      const still = options.reducedMotion();
+      // The kit sets both from its palette: `accent` and `criticalBorder`.
+      const vars = ((ctx.config as { themeVariables?: unknown }).themeVariables ?? {}) as Record<
+        string,
+        unknown
+      >;
+      const accent = hex(vars.nodeBorder) ?? hex(vars.primaryBorderColor);
+      colourSteps(tree, accent);
+      drawPulses(tree, accent, still);
+      const ends = ctx.state[ENDS];
+      if (!still && ends instanceof Map) {
+        drawGlows(tree, ends as Map<string, readonly [string, string]>, {
+          accent,
+          critical: hex(vars.critBorderColor),
+        });
+      }
+    },
+  };
+}
+
+/**
+ * The extension to register with Mermaid. Its hooks run only for a flowchart with an `animate`
+ * or `step` edge, so every other diagram is drawn exactly as without it.
+ */
+export function motionExtension(options: MotionOptions): LazyExtension {
+  const hooks = motionHooks(options);
+  return {
+    id: hooks.id,
+    needs: (parse, request) =>
+      request.format === 'svg' && request.diagram === FLOWCHART && hasMotion(parse.model),
+    load: () => Promise.resolve(hooks),
+  };
+}

@@ -4,6 +4,7 @@
 import { registerIconPacks } from './icons.js';
 import type { ClientConfig } from './index.js';
 import { registerLayouts } from './layouts.js';
+import { registerMotion } from './motion.js';
 
 export type Mode = 'light' | 'dark';
 
@@ -104,8 +105,13 @@ export function createRenderer(
       try {
         // Loaded on demand so pages without diagrams never download the library.
         const { default: mermaid } = await import('mermaid');
-        // Before the first run, so the first drawing already has its icons and its layout.
-        await Promise.all([registerIconPacks(mermaid, config.iconPacks), registerLayouts(mermaid)]);
+        // Before the first run, so the first drawing already has its icons, its layout and,
+        // on a site with the `motion` option, its motion.
+        await Promise.all([
+          registerIconPacks(mermaid, config.iconPacks),
+          registerLayouts(mermaid),
+          registerMotion(mermaid, config.motion),
+        ]);
         mermaid.initialize(
           withGanttWidth(
             mode === 'dark' ? config.dark : config.light,

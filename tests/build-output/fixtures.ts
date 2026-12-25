@@ -10,6 +10,8 @@ export interface Fixture {
   starlight: boolean;
   /** Whether the fixture sets `validate: 'mermaid-lint'`. */
   validate: boolean;
+  /** Whether the fixture sets `motion: true` (those that use `kitOptions()`). */
+  motion: boolean;
 }
 
 export const FIXTURES: Fixture[] = [
@@ -19,6 +21,7 @@ export const FIXTURES: Fixture[] = [
     highlighter: 'shiki',
     starlight: false,
     validate: false,
+    motion: true,
   },
   {
     name: 'satteri-ec',
@@ -26,6 +29,7 @@ export const FIXTURES: Fixture[] = [
     highlighter: 'expressive-code',
     starlight: false,
     validate: false,
+    motion: false,
   },
   {
     name: 'unified-shiki',
@@ -33,6 +37,7 @@ export const FIXTURES: Fixture[] = [
     highlighter: 'shiki',
     starlight: false,
     validate: false,
+    motion: true,
   },
   {
     name: 'starlight-satteri',
@@ -40,6 +45,7 @@ export const FIXTURES: Fixture[] = [
     highlighter: 'expressive-code',
     starlight: true,
     validate: true,
+    motion: false,
   },
   {
     name: 'starlight-unified',
@@ -47,6 +53,7 @@ export const FIXTURES: Fixture[] = [
     highlighter: 'expressive-code',
     starlight: true,
     validate: true,
+    motion: false,
   },
 ];
 
