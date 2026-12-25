@@ -16,9 +16,9 @@ import type {
   MarkdownItInstance,
   MarkdownItMermaidOptions,
 } from '@merfolk-js/mermaid-kit/markdown-it';
-import { writeAssets } from './assets.js';
+import { deleteFeedImages, writeAssets } from './assets.js';
 import { stateDir } from './state-dir.js';
-import { SCRIPT, assetTags, injectTags, normaliseAssetsPath } from './tags.js';
+import { SCRIPT, assetTags, injectTags, normaliseAssetsPath, removeTags } from './tags.js';
 
 /** Options for the plugin: `eleventyConfig.addPlugin(mermaidKit, options)`. */
 export type EleventyKitOptions = Pick<
@@ -51,6 +51,14 @@ interface BuildEvent {
   runMode: 'build' | 'serve' | 'watch';
   /** `'fs'`, or `'json'` or `'ndjson'` for a build that writes no files. */
   outputMode: string;
+  /** Whether `--incremental` is on, with which a build may leave out pages that did not change. */
+  incremental: boolean;
+}
+
+/** What `eleventy.after` also passes. */
+interface AfterBuildEvent extends BuildEvent {
+  /** The pages written. */
+  results: unknown[];
 }
 
 /**
@@ -69,7 +77,8 @@ export interface EleventyConfig {
   addShortcode(name: string, callback: () => string): void;
   addAsyncFilter(name: string, callback: (html: string, url: string) => Promise<string>): void;
   getFilter(name: string): ((url: string) => string) | undefined;
-  on(event: string, callback: (event: BuildEvent) => void | Promise<void>): void;
+  on(event: 'eleventy.before', callback: (event: BuildEvent) => void): void;
+  on(event: 'eleventy.after', callback: (event: AfterBuildEvent) => Promise<void>): void;
 }
 
 /**
@@ -77,10 +86,7 @@ export interface EleventyConfig {
  * browser runtime, and the `mermaidFeed` filter gives a feed an image of each diagram. Throws on a
  * bad option.
  */
-export default function mermaidKit(
-  eleventyConfig: EleventyConfig,
-  options: EleventyKitOptions = {},
-): void {
+function mermaidKit(eleventyConfig: EleventyConfig, options: EleventyKitOptions = {}): void {
   const {
     sourceView = 'highlight',
     inject = true,
@@ -89,6 +95,13 @@ export default function mermaidKit(
   } = options;
   if (typeof inject !== 'boolean') {
     throw new Error('eleventy-mermaid-kit: inject must be a boolean');
+  }
+  // Not in the type, but a config in plain JavaScript can have it.
+  if ('validate' in shared && shared.validate !== undefined) {
+    throw new Error(
+      'eleventy-mermaid-kit: the plugin does not support validate: markdown-it rendering is ' +
+        'synchronous, and checking a diagram is not',
+    );
   }
   const assets = normaliseAssetsPath(assetsPath);
   // The highlighter is for the Astro package's source views. The one here is set below.
@@ -110,7 +123,7 @@ export default function mermaidKit(
   if (inject) {
     eleventyConfig.addTransform('mermaid-kit', function (content) {
       return String(this.page.outputPath).endsWith('.html')
-        ? injectTags(content, assetTags(url(assets)))
+        ? injectTags(content, url(assets))
         : content;
     });
   }
@@ -120,10 +133,16 @@ export default function mermaidKit(
     assetTags(eleventyConfig.getFilter('htmlBaseUrl') ? assets : url(assets)),
   );
 
-  eleventyConfig.addAsyncFilter('mermaidFeed', (html, pageUrl) =>
+  eleventyConfig.addAsyncFilter('mermaidFeed', async (html, pageUrl) => {
+    if (typeof html !== 'string') {
+      throw new Error(
+        `eleventy-mermaid-kit: the mermaidFeed filter needs a page's HTML, such as ` +
+          `post.content (got ${html === null ? 'null' : typeof html})`,
+      );
+    }
     // The content has the tags when the site put it through its own transforms for the feed.
-    feedHtml(html.replace(assetTags(url(assets)), ''), { url: pageUrl }),
-  );
+    return feedHtml(removeTags(html, url(assets)), { url: pageUrl });
+  });
 
   eleventyConfig.on('eleventy.before', ({ runMode }) => {
     initState(stateDir(), resolved, {
@@ -135,8 +154,11 @@ export default function mermaidKit(
 
   // After the build and not before it, when a site may empty its output folder.
   let written = false;
-  eleventyConfig.on('eleventy.after', async ({ directories, runMode, outputMode }) => {
-    if (outputMode !== 'fs') return;
+  eleventyConfig.on('eleventy.after', async (event) => {
+    const { directories, runMode, outputMode, incremental, results } = event;
+    // Eleventy does not say that this is a `--dryrun`, but then it has written no pages. A build
+    // that wrote none for another reason has none that needs the assets.
+    if (outputMode !== 'fs' || results.length === 0) return;
     const output = resolve(directories.output);
     const dir = join(output, assets);
     // The same on each rebuild of `--serve` and `--watch`: a changed config adds the plugin again.
@@ -151,6 +173,8 @@ export default function mermaidKit(
     // As with `astro dev`, not while the site is being written: an unfinished diagram cannot be
     // drawn, and no feed reader reads the feed.
     if (runMode !== 'build') return;
+    // An incremental build keeps them: a feed it did not write again still links to them.
+    if (!incremental) await deleteFeedImages(output);
     await renderFeedImages({
       dir: pathToFileURL(output + sep),
       logger: {
@@ -160,3 +184,7 @@ export default function mermaidKit(
     });
   });
 }
+
+export default mermaidKit;
+// What `require()` returns, so that `addPlugin(require('@merfolk-js/eleventy-mermaid-kit'))` works.
+export { mermaidKit as 'module.exports' };

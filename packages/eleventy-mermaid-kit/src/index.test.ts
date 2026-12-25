@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 // @ts-expect-error Eleventy 3 has no types.
@@ -40,12 +49,19 @@ interface Site {
   layout?: string;
   pathPrefix?: string;
   setup?: (config: any) => void;
+  /** Run after the plugin is added. */
+  after?: (config: any) => void;
+  dryRun?: boolean;
 }
 
-function eleventy({ options, templates, layout, pathPrefix, setup }: Site, output = 'out') {
+function eleventy(
+  { options, templates, layout, pathPrefix, setup, after, dryRun = false }: Site,
+  output = 'out',
+) {
   const base = `base-${sites++}.liquid`;
   return new Eleventy('src', output, {
     quietMode: true,
+    dryRun,
     configPath: null,
     ...(pathPrefix ? { pathPrefix } : {}),
     config(config: any) {
@@ -55,6 +71,7 @@ function eleventy({ options, templates, layout, pathPrefix, setup }: Site, outpu
       }
       setup?.(config);
       config.addPlugin(mermaidKit, options);
+      if (after) config.addPlugin(after);
     },
   } as object);
 }
@@ -132,6 +149,8 @@ describe('bad options', () => {
     [/inject must be a boolean/, { inject: { runtime: false } }],
     [/assetsPath/, { assetsPath: '../kit/' }],
     [/onUnavailable/, { feed: { onUnavailable: 'ignore' } }],
+    // Given in a plain JavaScript config, by a site that comes from the Astro integration.
+    [/does not support validate/, { validate: 'mermaid-lint' }],
   ])('throws %s when the plugin is added', (message, options) => {
     expect(add(options as EleventyKitOptions)).toThrow(message);
   });
@@ -218,6 +237,34 @@ describe('the mermaidFeed filter', () => {
     expect(pages['/feed/']).not.toContain('mermaid-figure');
   });
 
+  it('says what it needs when the content is missing', async () => {
+    const templates = { 'feed.liquid': '{{ nothing | mermaidFeed: "https://x.test/" }}' };
+    await expect(render({ templates })).rejects.toThrow(
+      expect.objectContaining({
+        originalError: expect.objectContaining({
+          message: expect.stringContaining('the mermaidFeed filter needs'),
+        }),
+      }),
+    );
+  });
+
+  it('drops the tags also when a transform after the plugin rewrote them', async () => {
+    const pages = await render({
+      templates: {
+        ...feed,
+        'feed.njk': feed['feed.njk'].replace('| mermaidFeed', '| renderTransforms(post.page) $&'),
+      },
+      options: { feed: { mode: 'link' } },
+      after: (config) =>
+        config.addTransform('minify', (html: string) =>
+          html.replace(/ (rel|href|type|src)="([^"]*)"/g, ' $1=$2'),
+        ),
+    });
+    expect(pages['/post/']).toContain('src=/_mermaid-kit/main.js');
+    // The feed page goes through the site's transform too.
+    expect(pages['/feed/']).toBe('<p><a href=https://x.test/docs/post/>A flowchart</a></p>\n');
+  });
+
   it("drops the page's tags from content that went through the site's transforms", async () => {
     const pages = await render({
       templates: {
@@ -249,8 +296,35 @@ describe('the assets', () => {
     expect(js).toContain('html.dark');
     // Mermaid is in chunks the entry imports on demand.
     expect(statSync(join(dir, 'main.js')).size).toBeLessThan(20_000);
-    expect(js).toMatch(/import\("\.\/chunks\/[^"]+\.js"\)/);
+    expect(js).toMatch(/import\("\.\/mermaid-kit-chunks\/[^"]+\.js"\)/);
   }, 30_000);
+
+  it('replace the chunks of an earlier version, and leave files of the site', async () => {
+    const dir = join(root, 'upgrade/assets');
+    const chunks = join(dir, 'mermaid-kit-chunks');
+    const options: EleventyKitOptions = { assetsPath: '/assets/' };
+    await eleventy({ options }, 'upgrade').write();
+    const written = readdirSync(chunks).sort();
+    expect(written.length).toBeGreaterThan(10);
+
+    writeFileSync(join(chunks, 'old-ABCDEFGH.js'), '');
+    mkdirSync(join(dir, 'chunks'));
+    writeFileSync(join(dir, 'chunks/site-ABCDEFGH.js'), '');
+    await eleventy({ options }, 'upgrade').write();
+    expect(readdirSync(chunks).sort()).toEqual(written);
+    expect(readdirSync(join(dir, 'chunks'))).toEqual(['site-ABCDEFGH.js']);
+  }, 30_000);
+
+  it('are not written by a dry run, which draws no feed images either', async () => {
+    const templates = {
+      'post.md': FENCE,
+      'feed.liquid':
+        '{% for post in collections.all %}{% if post.url == "/post/" %}' +
+        '{{ post.content | mermaidFeed: "https://x.test/post/" }}{% endif %}{% endfor %}',
+    };
+    await eleventy({ templates, dryRun: true }, 'dry').write();
+    expect(existsSync(join(root, 'dry'))).toBe(false);
+  });
 
   it('are not written by a build that writes no files', async () => {
     await eleventy({}, 'json').toJSON();

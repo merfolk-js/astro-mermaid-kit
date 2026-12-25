@@ -33,6 +33,17 @@ export default function (eleventyConfig) {
 }
 ```
 
+In a CommonJS config, `require` gives the plugin itself:
+
+```js
+// eleventy.config.cjs
+const mermaidKit = require('@merfolk-js/eleventy-mermaid-kit');
+
+module.exports = function (eleventyConfig) {
+  eleventyConfig.addPlugin(mermaidKit);
+};
+```
+
 Then write a fence:
 
 ````md
@@ -79,7 +90,8 @@ Most mean what they do in the Astro integration: see [Options](../options/). The
   Without a highlighter, or with `'plain'`, it has no colours. `false` leaves the source button out,
   and so does `lightbox: false`.
 - `inject: false` adds no tags to any page: see [Place the tags yourself](#place-the-tags-yourself).
-- `assetsPath` is where the plugin puts the stylesheet and the script, from the site's root.
+- `assetsPath` is where the plugin puts the stylesheet and the script, from the site's root. It cannot
+  have spaces or `%` in it.
 
 A fence can also set its own `caption`, `width` and `align`: see [Per-diagram settings](../options/#per-diagram-settings).
 
@@ -139,7 +151,9 @@ Without them, the feed has each diagram's source instead, and the build warns on
 `feed: { onUnavailable: 'error' }` to fail the build instead. `feed.mode`, `feed.format` and
 `feed.scale` are described on the [Feeds](../feeds/) page.
 
-`eleventy --serve` and `--watch` do not draw images. Run `eleventy` for the build you publish.
+`eleventy --serve` and `--watch` do not draw images. Run `eleventy` for the build you publish. It
+draws every image again, so an image is never left over from an older version of Mermaid. With
+`--incremental` it keeps the images that are already in the output folder. `--dryrun` writes none.
 
 ## With the rest of your site
 
@@ -154,5 +168,5 @@ Without them, the feed has each diagram's source instead, and the build warns on
 
 ## Not included
 
-There is no component for diagrams and no build-time validation. Those are
-parts of the Astro package.
+There is no component for diagrams and no build-time validation: the `validate` option is an error
+here. Those are parts of the Astro package.

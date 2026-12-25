@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -151,6 +151,49 @@ describe(`the Eleventy feed's images${NEEDS_CHROMIUM}`, () => {
     },
     60_000,
   );
+});
+
+describe(`an output folder kept between Eleventy builds${NEEDS_CHROMIUM}`, () => {
+  it.skipIf(!chromium)(
+    "gets every image drawn again, and keeps the site's own files",
+    async () => {
+      const first = await build('kept');
+      expect(first.code, first.output).toBe(0);
+      const dir = join(first.outDir, '_mermaid');
+      const names = readdirSync(dir).sort();
+      expect(names).toHaveLength(DIAGRAMS);
+
+      // As an earlier version of Mermaid drew it, and an image nothing links to any more.
+      for (const name of [...names, '0123456789abcdef.png']) {
+        writeFileSync(join(dir, name), 'stale');
+      }
+      writeFileSync(join(dir, 'notes.txt'), 'mine');
+      const second = await build('kept');
+      expect(second.code, second.output).toBe(0);
+      expect(readdirSync(dir).sort()).toEqual([...names, 'notes.txt'].sort());
+      for (const name of names) {
+        expect(readFileSync(join(dir, name)).toString('latin1', 1, 4)).toBe('PNG');
+      }
+
+      // An incremental build may leave the feed alone, which still links to them.
+      const incremental = await build('kept', {}, ['--incremental']);
+      expect(incremental.code, incremental.output).toBe(0);
+      expect(incremental.output).toContain('0 rendered, 3 reused');
+    },
+    60_000,
+  );
+});
+
+describe('an Eleventy config in CommonJS', () => {
+  it('gets the plugin from require()', async () => {
+    const { outDir, code, output } = await build(
+      'commonjs',
+      { ASTRO_MERMAID_KIT_NO_PLAYWRIGHT: '1' },
+      ['--config=commonjs.config.cjs'],
+    );
+    expect(code, output).toBe(0);
+    expect(assetUrls(parse(page(ELEVENTY, 'posts/login', outDir)))).toEqual(ASSETS);
+  }, 60_000);
 });
 
 describe('the Eleventy feed without Playwright', () => {
