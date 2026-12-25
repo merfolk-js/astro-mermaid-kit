@@ -21,7 +21,8 @@ what users read.
   outside it. In CSS, write a feature that a browser can skip as a plain declaration with a
   one-line exception comment, and use `@supports` only when the CSS without it must differ, as
   "Browser support" in CONTRIBUTING.md says.
-- **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`.
+- **Changelog.** Add each change to the "Unreleased" section of `CHANGELOG.md`, or of
+  `packages/starlight-mermaid/CHANGELOG.md` for the Starlight plugin.
 - **The docs deploy on every push to `main`.** Workers Builds does not wait for `ci`; the ruleset
   that requires `ci` before a merge is what keeps a failing change off the site. See "Docs site"
   in CONTRIBUTING.md.

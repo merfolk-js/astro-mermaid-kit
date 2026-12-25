@@ -157,6 +157,7 @@ export default defineConfig({
           label: 'Guide',
           items: [
             'getting-started',
+            'starlight',
             'options',
             'palettes',
             'feeds',

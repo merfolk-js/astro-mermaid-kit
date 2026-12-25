@@ -5,7 +5,7 @@ import type { FixtureOptions } from './tests/e2e/helpers.js';
 const CI = !!process.env.CI;
 
 /**
- * Each fixture's preview server gets its own port: 4401 for the first, 4405 for the last. The
+ * Each fixture's preview server gets its own port: 4401 for the first, 4407 for the last. The
  * inject-off build of satteri-shiki comes after them.
  */
 const port = (index: number) => 4401 + index;
@@ -28,6 +28,11 @@ const SMOKE_BROWSERS = { firefox: devices['Desktop Firefox'], webkit: devices['D
 const LIGHT = process.env.E2E_LIGHT === '1';
 const LIGHT_FIXTURES = ['unified-shiki', 'starlight-satteri'];
 const LIGHT_SPECS = [SMOKE_SPEC, 'render.spec.ts'];
+/**
+ * These always run the light pass. The Starlight plugin sets up the same kit, and the build-output
+ * suites check that its pages have the same markup, so this checks that the runtime reaches them.
+ */
+const PLUGIN_FIXTURES = ['starlight-plugin-satteri', 'starlight-plugin-unified'];
 /** The built docs site, after the fixtures, and the one spec that runs against it. */
 const DOCS_PORT = port(FIXTURES.length + 1);
 const DOCS_SPEC = 'docs-a11y.spec.ts';
@@ -79,7 +84,8 @@ export default defineConfig<FixtureOptions>({
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => {
-      const light = LIGHT && LIGHT_FIXTURES.includes(fixture.name);
+      const light =
+        PLUGIN_FIXTURES.includes(fixture.name) || (LIGHT && LIGHT_FIXTURES.includes(fixture.name));
       return {
         name: fixture.name,
         testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC],

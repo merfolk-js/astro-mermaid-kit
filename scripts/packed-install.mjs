@@ -1,13 +1,15 @@
-// Checks the packed tarball's file list, then installs it into copies of three fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of four fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
-// `@merfolk-js/astro-mermaid-kit/grammar`, resolves from a real node_modules. The three sites are the three
-// ways the component's source view is rendered:
+// `@merfolk-js/astro-mermaid-kit/grammar`, resolves from a real node_modules. The first three sites are the
+// three ways the component's source view is rendered, the last is the Starlight plugin:
 // - satteri-shiki: Shiki. `astro-expressive-code` is not installed, and the build must not need it.
 // - satteri-ec: Expressive Code, which the site depends on.
 // - starlight-satteri: Expressive Code through Starlight. The site does not depend on
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
+// - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
+//   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -20,7 +22,8 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
 
 /**
  * The sites to build. `checks` are pages and what each must contain (`needs`) or must not
- * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root.
+ * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
+ * and `kit` whether the kit does (it does unless `false`).
  */
 const SITES = [
   {
@@ -66,14 +69,27 @@ const SITES = [
       },
     ],
   },
+  {
+    fixture: 'starlight-plugin-unified',
+    expressiveCode: false,
+    kit: false,
+    checks: [
+      { page: 'flowchart/index.html', needs: [...FIGURE, 'class="expressive-code"'] },
+      {
+        page: 'starlight-component/index.html',
+        needs: [...FIGURE, 'class="expressive-code"', 'class="copy"'],
+        lacks: ['astro-code'],
+      },
+    ],
+  },
 ];
 
-/** Whether `astro-expressive-code` resolves from the site's root in `dir`. */
-function resolvesExpressiveCode(dir) {
+/** Whether a package resolves from the site's root in `dir`. */
+function resolves(name, dir) {
   try {
     execFileSync(
       'node',
-      ['--input-type=module', '-e', "import.meta.resolve('astro-expressive-code');"],
+      ['--input-type=module', '-e', `import.meta.resolve(${JSON.stringify(name)});`],
       { cwd: dir, stdio: 'ignore', env: cleanEnv() },
     );
     return true;
@@ -82,22 +98,26 @@ function resolvesExpressiveCode(dir) {
   }
 }
 
-/** Installs the tarball into a copy of the site's fixture in `dir`, builds it and checks it. */
-function buildSite(site, dir, tarball) {
+/** Installs the tarballs into a copy of the site's fixture in `dir`, builds it and checks it. */
+function buildSite(site, dir, tarballs) {
   let ok = true;
   const fail = (message) => {
     console.error(`packed-install: ${site.fixture}: ${message}`);
     ok = false;
   };
   mkdirSync(dir);
-  installCopy(dir, tarball, site.fixture);
+  installCopy(dir, tarballs, site.fixture);
 
   // The install is what the site's kind says: the Shiki and Starlight builds below pass
   // without `astro-expressive-code` in the site's own dependencies.
-  if (resolvesExpressiveCode(dir) !== site.expressiveCode) {
-    fail(
-      `astro-expressive-code ${site.expressiveCode ? 'does not resolve' : 'resolves'} from the site`,
-    );
+  const expected = {
+    'astro-expressive-code': site.expressiveCode,
+    '@merfolk-js/astro-mermaid-kit': site.kit ?? true,
+  };
+  for (const [name, visible] of Object.entries(expected)) {
+    if (resolves(name, dir) !== visible) {
+      fail(`${name} ${visible ? 'does not resolve' : 'resolves'} from the site`);
+    }
   }
 
   console.log(`\n$ pnpm exec astro build --root ${site.fixture}   (in ${dir})`);
@@ -130,7 +150,7 @@ function sourceViews(html) {
     .map((rest) => rest.split('class="mermaid-figure')[0]);
 }
 
-/** Files the tarball must hold, under its `package/` folder. */
+/** Files each tarball must hold, under its `package/` folder. */
 const REQUIRED_FILES = ['LICENSE', 'README.md', 'package.json'];
 
 /** The tarball's files, relative to its `package/` folder. */
@@ -154,14 +174,18 @@ function checkTarball(files) {
 const temp = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-packed-'));
 let failed = false;
 try {
-  const tarball = pack(temp);
-  const problems = checkTarball(tarballFiles(tarball));
-  if (problems.length) throw new Error(`the tarball ${problems.join('; ')}`);
-  console.log(`packed-install: the tarball holds ${REQUIRED_FILES.join(', ')} and no test files`);
+  const tarballs = pack(temp);
+  for (const [name, tarball] of Object.entries(tarballs)) {
+    const problems = checkTarball(tarballFiles(tarball));
+    if (problems.length) throw new Error(`${name}: the tarball ${problems.join('; ')}`);
+    console.log(
+      `packed-install: ${name}: the tarball holds ${REQUIRED_FILES.join(', ')} and no test files`,
+    );
+  }
 
   const dirOf = (site) => join(temp, `${site.fixture}-site`);
   for (const site of SITES) {
-    if (!buildSite(site, dirOf(site), tarball)) failed = true;
+    if (!buildSite(site, dirOf(site), tarballs)) failed = true;
   }
   // The package-level checks below run in the first site's install.
   const install = dirOf(SITES[0]);

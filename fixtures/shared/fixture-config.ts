@@ -95,3 +95,39 @@ export function kitOptions(): MermaidKitOptions {
 export function starlightExpressiveCode<T>(settings: T): T | false {
   return process.env.MERMAID_KIT_STARLIGHT_EC === 'false' ? false : settings;
 }
+
+/** A language of a site's own, on /code-settings/ of the sites that use the Starlight plugin. */
+export const tides = {
+  name: 'tides',
+  scopeName: 'source.tides',
+  repository: {},
+  patterns: [{ match: '\\b(high|low)\\b', name: 'keyword.control.tides' }],
+};
+
+/**
+ * Expressive Code settings for a site that uses the Starlight plugin: an alias, which
+ * /code-settings/ uses, and frame settings, none of them the kit's. `tides` is not here: one
+ * fixture adds it to `shiki.langs`, the other to Astro's `markdown.shikiConfig.langs`, which
+ * Expressive Code reads when `shiki.langs` is not set.
+ */
+export const pluginExpressiveCode = {
+  shiki: { langAlias: { reef: 'js' } },
+  frames: { showCopyToClipboardButton: true },
+  styleOverrides: { borderRadius: '7px' },
+};
+
+/**
+ * The integrations of a site that uses the Starlight plugin, with `mermaidKit()` listed as well
+ * when `MERMAID_KIT_BOTH` is `first` or `last`: a site that added the plugin and kept its old
+ * setup. Imported only then, as such a site's own dependencies do not include the kit.
+ */
+export async function alsoListKit(
+  options: MermaidKitOptions,
+  others: AstroIntegration[],
+): Promise<AstroIntegration[]> {
+  const where = process.env.MERMAID_KIT_BOTH;
+  if (!where) return others;
+  const { default: mermaidKit } = await import('@merfolk-js/astro-mermaid-kit');
+  const kit = mermaidKit(options);
+  return where === 'last' ? [...others, kit] : [kit, ...others];
+}

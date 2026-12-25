@@ -7,6 +7,11 @@ release may change options or markup.
 
 ### Added
 
+- A Starlight plugin, `@merfolk-js/starlight-mermaid`, sets up the kit in one line. It is its own
+  package, with its own [changelog](packages/starlight-mermaid/CHANGELOG.md).
+- `mermaidKit()` takes a second argument, `{ wrappedBy: '<package>' }`, for a package that adds the
+  kit to a site itself, as that plugin does. The kit then finds its own modules when the site has not
+  installed it, where the build used to fail on `@merfolk-js/astro-mermaid-kit/styles.css`.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 
@@ -19,6 +24,9 @@ release may change options or markup.
 
 ### Fixed
 
+- `mermaidKit()` on a site twice is set up once. The first in `integrations` is used, with its
+  options, and the build logs a warning about the second. The build used to fail with "Identifier
+  `start` has already been declared".
 - A flowchart with `flowchart.stepNumbers` on shows the number in each step badge. Mermaid paints
   the number in its `background` colour, which the kit sets to transparent, so each badge was a
   plain dot in both colour modes. The stylesheet now gives the badge the colour behind the diagram:

@@ -487,6 +487,12 @@ colour of the text around the diagram, so they follow the mode. The [Gallery](ht
 two: full-colour `logos` icons, and Astro's mark from `simple-icons`, because `logos:astro-icon` is
 a dark rocket that vanishes on a dark page.
 
+## Starlight
+
+A Starlight site can use a plugin, `@merfolk-js/starlight-mermaid`, in place of `mermaidKit()` and the
+grammar setup below. See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup
+and whether it has been released yet.
+
 ## Expressive Code
 
 On a site with Expressive Code, including Starlight, the source view is a real `mermaid` code block

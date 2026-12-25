@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // The kit's source, so type-checking does not need the kit built first.
+    "paths": {
+      "@merfolk-js/astro-mermaid-kit": ["../astro-mermaid-kit/src/index.ts"],
+      "@merfolk-js/astro-mermaid-kit/grammar": ["../astro-mermaid-kit/src/grammar.ts"]
+    }
+  },
+  "include": ["src", "vitest.config.ts"]
+}
