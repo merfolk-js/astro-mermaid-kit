@@ -105,6 +105,8 @@ const SITES = [
     fixture: 'vitepress',
     astro: false,
     vitepress: true,
+    // The site lists the VitePress package alone, so the kit is not its own to resolve.
+    kit: false,
     // VitePress's search asks for it and does not list it.
     ignorePeers: ['search-insights'],
     expressiveCode: false,
@@ -255,7 +257,7 @@ try {
 
   // The browser-safe entry resolves from a real install and runs without the integration.
   // The plugin passes it on, for a site that has not installed the kit.
-  const plugin = SITES.find((site) => site.kit === false);
+  const plugin = SITES.find((site) => site.fixture === 'starlight-plugin-unified');
   for (const [entry, cwd] of [
     ['@merfolk-js/astro-mermaid-kit/mermaid-config', install],
     ['@merfolk-js/starlight-mermaid/mermaid-config', dirOf(plugin)],
