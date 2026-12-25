@@ -16,6 +16,7 @@ const PAGES = [
   'validation',
   'components',
   'manual-setup',
+  'outside-astro',
   'coming-from-astro-mermaid',
   'gallery',
   'ai-tools',

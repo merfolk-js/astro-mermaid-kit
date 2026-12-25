@@ -5,6 +5,15 @@ release may change options or markup.
 
 ## Unreleased
 
+### Added
+
+- The kit works on a site without Astro. `astro` is now an optional peer dependency, and
+  `resolveAssets()` from the new `@merfolk-js/astro-mermaid-kit/setup` gives the browser runtime's
+  config and the palette's CSS, which the integration injects on an Astro site. See "Outside Astro"
+  in the README.
+- `start()` from `@merfolk-js/astro-mermaid-kit/client` returns a handle. Its `refresh()` draws the
+  diagrams added since the last render, for a site that swaps page content without a reload.
+
 ### Changed
 
 - The repository is now [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit). GitHub
@@ -45,6 +54,8 @@ release may change options or markup.
 
 ### Changed
 
+- mermaid-lightbox is 0.9.1 or later, which accepts Mermaid 13 as its peer. An install with strict
+  peer dependencies no longer fails on it.
 - The docs site takes starlight-mermaid-starter's new layout. The header is a row of boxes that
   lines up with the page below it, the sidebar's list is rows from edge to edge with the current
   page's row tinted, and the search dialog has the same rows, highlights the words that matched and
