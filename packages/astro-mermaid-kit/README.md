@@ -146,10 +146,15 @@ flowchart LR
 | `code`    | The fence stays an ordinary code block, highlighted as Mermaid. It is not drawn and has no figure.        |
 | `diagram` | The fence is drawn. Only [`fences: 'marked'`](#options) needs it; without that option it changes nothing. |
 
-- The kit takes the word off the line before the highlighter sees the fence, and leaves the rest of
-  the line as it is: `mermaid code title="flow.mmd"` reaches the highlighter as
-  `mermaid title="flow.mmd"`.
-- Only a word on its own counts. `title="the code"`, `{code}` and `/diagram/` are left alone.
+- The kit takes the word off the line before the highlighter sees the fence, and keeps the other
+  words: `mermaid code title="flow.mmd"` reaches the highlighter as `mermaid title="flow.mmd"`. On
+  a line that had the word, the space between the words that stay becomes a single space. Space
+  inside quotes, braces, square brackets or a `/pattern/` is kept.
+- Only a word on its own counts. `title="the code"`, `{code}`, `[the code]` and `/diagram/` are
+  left alone.
+- The two words have this meaning on every fence the kit reads, so a caption with one of them must
+  be quoted. `caption=Source code` without quotes is the caption "Source" and the word `code`: the
+  fence is left as code. Write `caption="Source code"`.
 - A fence left as code is not [validated](#validation), so it can show source that does not parse.
   A `caption`, `width` or `align` on it is not read.
 - It is a code block in a [feed](#feeds) too, with no image.
@@ -403,14 +408,36 @@ the redraw when the page changes colour mode. These differ:
   `mermaidConfig.themeVariables` reaches Mermaid as you wrote it.
 - **The stylesheet** leaves the drawing alone. Its label weight, and its styling of subgraph titles
   and sequence messages, are for the kit's palettes.
-- **The figure's colours** are the themes' own. The page behind an enlarged diagram is the theme's
-  background, `#ffffff` in light mode and `#13141f` in dark. The caption takes the theme's line and
-  text colour, `#1f2240` and `#e8e9f7`.
-- **The CSS custom properties** are `--mermaid-page`, `--mermaid-text` and `--mermaid-line`. The
-  other roles are not written, because Mermaid is not drawing with them.
+- **The figure's colours** are those of `default` and `dark`. The page behind an enlarged diagram
+  is the theme's background, `#ffffff` in light mode and `#13141f` in dark. The caption takes the
+  theme's line and text colour, `#1f2240` and `#e8e9f7`. They stay those two themes' colours when
+  `mermaidConfig.theme` names another theme: see [below](#the-figure-with-another-theme).
+- **The CSS custom properties** are `--mermaid-page`, `--mermaid-text` and `--mermaid-line`, with
+  the values above. The other roles are not written, because Mermaid is not drawing with them.
 - **[Motion](#motion)** has no accent or critical colour to take, so the pulses, the highlight
   and the lit nodes use the drawing's own colours.
 - **[Feed](#feeds) images** are drawn in light mode, so they use the `default` theme.
+
+#### The figure with another theme
+
+The kit does not read the colours of the theme you name in `mermaidConfig`, so the three custom
+properties keep the values of `default` and `dark`. With `mermaidConfig: { theme: 'forest' }`, a
+light theme drawn in both modes, dark mode would put the dark page of `dark` behind an enlarged
+diagram. Set the three properties in your own CSS to suit the theme:
+
+```css
+/* `forest` draws on white in both modes. */
+:root:root {
+  --mermaid-page: #ffffff; /* behind an enlarged diagram */
+  --mermaid-text: #333333; /* the dialog's text, and a caption link on hover */
+  --mermaid-line: #000000; /* captions */
+}
+```
+
+`:root:root` out-ranks the kit's own two rules, on `:root` and on `darkSelector`, wherever your CSS
+loads, so one rule covers both modes. For a theme with a different look in each mode, write a rule
+for each: `:root:root` for light and your `darkSelector` with `:root` added, such as
+`:root:root[data-theme='dark']`, for dark.
 
 It is a string only. `{ preset: 'mermaid' }` fails when the config loads, because there are no
 roles to override: change Mermaid's colours with `mermaidConfig.themeVariables`.

@@ -456,10 +456,15 @@ flowchart LR
 | `code`    | The fence stays an ordinary code block, highlighted as Mermaid. It is not drawn and has no figure.       |
 | `diagram` | The fence is drawn. Only [`fences: 'marked'`](#fences) needs it; without that option it changes nothing. |
 
-- The kit takes the word off the line before the highlighter sees the fence, and leaves the rest of
-  the line as it is: `mermaid code title="flow.mmd"` reaches the highlighter as
-  `mermaid title="flow.mmd"`.
-- Only a word on its own counts. `title="the code"`, `{code}` and `/diagram/` are left alone.
+- The kit takes the word off the line before the highlighter sees the fence, and keeps the other
+  words: `mermaid code title="flow.mmd"` reaches the highlighter as `mermaid title="flow.mmd"`. On
+  a line that had the word, the space between the words that stay becomes a single space. Space
+  inside quotes, braces, square brackets or a `/pattern/` is kept.
+- Only a word on its own counts. `title="the code"`, `{code}`, `[the code]` and `/diagram/` are
+  left alone.
+- The two words have this meaning on every fence the kit reads, so a caption with one of them must
+  be quoted. `caption=Source code` without quotes is the caption "Source" and the word `code`: the
+  fence is left as code. Write `caption="Source code"`.
 - A fence left as code is not [validated](../validation/), so it can show source that does not
   parse. A `caption`, `width` or `align` on it is not read.
 - It is a code block in a [feed](../feeds/) too, with no image.

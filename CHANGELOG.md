@@ -41,12 +41,17 @@ release may change options or markup.
 - The word `code` after a fence's language (` ```mermaid code `) leaves the fence an ordinary
   code block: it is highlighted, and it is not drawn or validated. The new `fences` option,
   `'all'` (the default) or `'marked'`, says which fences are drawn: with `'marked'`, only a fence
-  with the word `diagram`. The kit takes both words off the line before a highlighter reads it. A
-  fence with both fails the build. All three Markdown plugins and the Astro, Starlight, VitePress
+  with the word `diagram`. The kit takes both words off the line before a highlighter reads it,
+  also from a fence that fails validation and stays a code block. A fence with both fails the build. All three Markdown plugins and the Astro, Starlight, VitePress
   and Eleventy packages take the option. See "Leave a fence as code" on the docs site.
 
 ### Changed
 
+- The bare words `code` and `diagram` after a fence's language now have a meaning, so a fence
+  that already had one of them reads differently. A caption that contains either word must be
+  quoted: `mermaid caption=Source code`, which was drawn with the caption "Source", is now left as
+  a code block. Write `caption="Source code"`. A word inside quotes, braces, square brackets or a
+  `/pattern/` is not read, and nor is one with more on it, such as `code=1`.
 - The repository is now [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit). GitHub
   redirects the old address. The packages' names on npm are unchanged.
 
