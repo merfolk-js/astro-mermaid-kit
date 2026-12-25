@@ -169,6 +169,7 @@ export default defineConfig({
             'manual-setup',
             'outside-astro',
             'vitepress',
+            'eleventy',
             'coming-from-astro-mermaid',
           ],
         },

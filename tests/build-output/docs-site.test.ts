@@ -18,6 +18,7 @@ const PAGES = [
   'manual-setup',
   'outside-astro',
   'vitepress',
+  'eleventy',
   'coming-from-astro-mermaid',
   'gallery',
   'ai-tools',

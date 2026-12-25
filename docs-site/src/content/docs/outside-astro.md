@@ -17,7 +17,8 @@ The same subpaths exist on `@merfolk-js/astro-mermaid-kit`. Its released version
 required peer dependency.
 :::
 
-For a VitePress site, use the [VitePress package](../vitepress/) instead: it does all of this for you.
+For a VitePress or an Eleventy site, use the [VitePress](../vitepress/) or [Eleventy](../eleventy/)
+package instead: it does all of this for you.
 
 ```bash
 pnpm add @merfolk-js/mermaid-kit mermaid satteri
