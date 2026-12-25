@@ -935,7 +935,7 @@ themselves. See [Where the assets go](#where-the-assets-go).
 ## Outside Astro
 
 The Markdown plugins, the browser runtime and the stylesheet are in a package of their own,
-[`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/astro-mermaid-kit/tree/main/packages/mermaid-kit),
+[`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit),
 which has nothing from Astro in it. This package is built on it. A site built another way sets up by
 hand what the integration does on an Astro site. It needs a bundler, such as
 [Vite](https://vite.dev/), for the browser code.
