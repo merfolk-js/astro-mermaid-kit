@@ -6,6 +6,8 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.1.0
+
 ### Added
 
 - The Starlight plugin: `starlight({ plugins: [starlightMermaid()] })` adds `mermaidKit()` with the

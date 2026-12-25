@@ -20,8 +20,7 @@ starlight({
 });
 ```
 
-It is not on npm yet. Until its first release, use `mermaidKit()` as in
-[Getting started](https://merfolk-astro.jasonworden.com/getting-started/).
+See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup.
 
 ## In this repository
 

@@ -7,11 +7,6 @@ description: Add Mermaid diagrams to a Starlight site in one line, with the star
 the kit in one line. Without it, a Starlight site needs two steps: `mermaidKit()` in `integrations`,
 and the kit's grammars in Starlight's `expressiveCode` settings.
 
-:::note[Not on npm yet]
-The plugin's first release is on its way. Until then, use the
-[two-step setup](../getting-started/#expressive-code-and-starlight).
-:::
-
 ## Install
 
 ```bash

@@ -564,8 +564,7 @@ from the kit's own test builds; yours will be close.
 ## Starlight
 
 A Starlight site can use a plugin, `@merfolk-js/starlight-mermaid`, in place of `mermaidKit()` and the
-grammar setup below. See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup
-and whether it has been released yet.
+grammar setup below. See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup.
 
 ## Expressive Code
 
