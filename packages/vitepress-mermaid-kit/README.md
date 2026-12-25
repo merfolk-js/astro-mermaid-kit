@@ -108,6 +108,9 @@ A fence can also set its own `caption`, `width` and `align`: see [Per-diagram se
 - An imported snippet (`<<< @/flow.mermaid`) stays a code block.
 - Do not put a `mermaid` fence in a `::: code-group`. The tabs only switch code blocks, so the
   figure would show under every tab.
+- The theme needs Vue's Options API, which is on by default. If your config turns it off with
+  `__VUE_OPTIONS_API__: false`, no diagram is drawn. Vue warns about it in
+  `vitepress dev`, but the built site shows no error.
 
 ## Not included
 
