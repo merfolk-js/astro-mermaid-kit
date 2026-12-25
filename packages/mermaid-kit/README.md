@@ -8,9 +8,9 @@ that shows the source.
 If one of these fits your site, use it instead. It is built on this package and does the setup for
 you:
 
-- [`@merfolk-js/astro-mermaid-kit`](https://github.com/merfolk-js/astro-mermaid-kit/tree/main/packages/astro-mermaid-kit)
+- [`@merfolk-js/astro-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/astro-mermaid-kit)
   for Astro
-- [`@merfolk-js/vitepress-mermaid-kit`](https://github.com/merfolk-js/astro-mermaid-kit/tree/main/packages/vitepress-mermaid-kit)
+- [`@merfolk-js/vitepress-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/vitepress-mermaid-kit)
   for VitePress
 
 Documentation: <https://merfolk-astro.jasonworden.com/outside-astro/>.
