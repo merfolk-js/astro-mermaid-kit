@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/mermaid-js/mermaid/issues
     about: A diagram that renders wrong in Mermaid's own live editor too is a Mermaid bug.
   - name: Security vulnerability
-    url: https://github.com/merfolk-js/astro-mermaid-kit/security/advisories/new
+    url: https://github.com/merfolk-js/mermaid-kit/security/advisories/new
     about: Report vulnerabilities privately, not in a public issue.

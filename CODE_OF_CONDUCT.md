@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement, the maintainer [@jasonworden](https://github.com/jasonworden). Conduct reports are welcome through GitHub private reporting (open a [private report](https://github.com/merfolk-js/astro-mermaid-kit/security/advisories/new) on this repository; it is not limited to security issues) or by contacting @jasonworden on GitHub. There is no email address for reports. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement, the maintainer [@jasonworden](https://github.com/jasonworden). Conduct reports are welcome through GitHub private reporting (open a [private report](https://github.com/merfolk-js/mermaid-kit/security/advisories/new) on this repository; it is not limited to security issues) or by contacting @jasonworden on GitHub. There is no email address for reports. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
