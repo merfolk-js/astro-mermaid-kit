@@ -950,8 +950,10 @@ is still an optional peer dependency. Not all of this is released: 0.8.0 does no
 `/markdown-it`, and `astro` is a required peer dependency there.
 
 For a VitePress site, use
-[`@merfolk-js/vitepress-mermaid-kit`](https://merfolk-astro.jasonworden.com/vitepress/) instead: it
-does all of this for you.
+[`@merfolk-js/vitepress-mermaid-kit`](https://merfolk-astro.jasonworden.com/vitepress/) instead, and
+for an Eleventy site
+[`@merfolk-js/eleventy-mermaid-kit`](https://merfolk-astro.jasonworden.com/eleventy/): they do all of
+this for you.
 
 ```bash
 pnpm add @merfolk-js/mermaid-kit mermaid satteri

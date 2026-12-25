@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import { FIXTURES, INJECT_OFF, PLAIN_SITES, VITEPRESS } from './tests/build-output/fixtures.js';
+import {
+  ELEVENTY,
+  FIXTURES,
+  INJECT_OFF,
+  PLAIN_SITES,
+  VITEPRESS,
+} from './tests/build-output/fixtures.js';
 import type { FixtureOptions } from './tests/e2e/helpers.js';
 import { portBase } from './tests/port-base.js';
 
@@ -43,15 +49,21 @@ const DOCS_SPEC = 'docs-a11y.spec.ts';
 /** The sites without Astro, and the one spec that runs against them. */
 const plainPort = (index: number) => port(FIXTURES.length + 2 + index);
 const PLAIN_SPEC = 'plain.spec.ts';
-/** The VitePress site, last, and the one spec that runs against it. */
+/** The VitePress site and the one spec that runs against it. */
 const VITEPRESS_PORT = plainPort(PLAIN_SITES.length);
 const VITEPRESS_SPEC = 'vitepress.spec.ts';
+/** The Eleventy site, last: its build, its inject-off build, and the one spec that runs on both. */
+const ELEVENTY_SITES = [
+  { name: ELEVENTY.name, outDir: 'dist', port: VITEPRESS_PORT + 1 },
+  { name: `${ELEVENTY.name}-inject-off`, outDir: ELEVENTY.injectOffDir, port: VITEPRESS_PORT + 2 },
+];
+const ELEVENTY_SPEC = 'eleventy.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
-// spec on two fixtures. The `docs-site` project runs axe on the built docs site, and the plain and
-// VitePress projects run one spec each on the sites without Astro. They run against `astro preview`
-// (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and
+// spec on two fixtures. The `docs-site` project runs axe on the built docs site, and the plain,
+// VitePress and Eleventy projects run one spec each on the sites without Astro. They run against
+// `astro preview` (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and
 // `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
   testDir: 'tests/e2e',
@@ -105,6 +117,13 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${VITEPRESS_PORT}/flowchart.html`,
       reuseExistingServer: !CI,
     },
+    ...ELEVENTY_SITES.map((site) => ({
+      // Both servers run in one project, which Vite refuses without --bypass-lock.
+      command: `pnpm exec vite preview --outDir ${site.outDir} --port ${site.port} --strictPort --bypass-lock`,
+      cwd: ELEVENTY.dir,
+      url: `http://localhost:${site.port}/posts/login/`,
+      reuseExistingServer: !CI,
+    })),
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => {
@@ -112,7 +131,7 @@ export default defineConfig<FixtureOptions>({
         PLUGIN_FIXTURES.includes(fixture.name) || (LIGHT && LIGHT_FIXTURES.includes(fixture.name));
       return {
         name: fixture.name,
-        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC, VITEPRESS_SPEC],
+        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC, VITEPRESS_SPEC, ELEVENTY_SPEC],
         ...(light ? { testMatch: LIGHT_SPECS } : {}),
         use: {
           ...devices['Desktop Chrome'],
@@ -148,6 +167,11 @@ export default defineConfig<FixtureOptions>({
       testMatch: VITEPRESS_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${VITEPRESS_PORT}` },
     },
+    ...ELEVENTY_SITES.map((site) => ({
+      name: site.name,
+      testMatch: ELEVENTY_SPEC,
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${site.port}` },
+    })),
     ...Object.entries(SMOKE_BROWSERS).flatMap(([browser, device]) =>
       SMOKE_FIXTURES.map((name) => {
         const index = FIXTURES.findIndex((fixture) => fixture.name === name);

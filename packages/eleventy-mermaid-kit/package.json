@@ -1,0 +1,66 @@
+{
+  "name": "@merfolk-js/eleventy-mermaid-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mermaid diagrams for Eleventy sites: figures, captions, lightbox, source view, palettes and feed images.",
+  "keywords": [
+    "eleventy",
+    "eleventy-plugin",
+    "mermaid"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://merfolk-astro.jasonworden.com/eleventy/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
+    "directory": "packages/eleventy-mermaid-kit"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "@playwright/test": ">=1.40.0",
+    "mermaid": "^13.0.0",
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "mermaid": "^13.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@merfolk-js/mermaid-kit": "workspace:*",
+    "esbuild": "^0.28.2"
+  }
+}

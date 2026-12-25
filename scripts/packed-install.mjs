@@ -1,4 +1,4 @@
-// Checks each packed tarball's file list, then installs them into copies of seven fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of eight fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
@@ -10,16 +10,18 @@
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
-// plain-satteri, plain-markdown-it and vitepress have no Astro: they install with strict peer
-// dependencies, which fails if the core requires `astro` or another Markdown processor. The first two
-// depend on the core, @merfolk-js/mermaid-kit, and build with their own script. vitepress depends on
-// @merfolk-js/vitepress-mermaid-kit alone, and gets the core through it, as the Astro sites do
-// through @merfolk-js/astro-mermaid-kit. No site without Astro gets the Astro package.
+// plain-satteri, plain-markdown-it, vitepress and eleventy have no Astro: they install with strict
+// peer dependencies, which fails if the core requires `astro` or another Markdown processor. The
+// first two depend on the core, @merfolk-js/mermaid-kit, and build with their own script. vitepress
+// depends on @merfolk-js/vitepress-mermaid-kit alone and eleventy on
+// @merfolk-js/eleventy-mermaid-kit, and they get the core through it, as the Astro sites do through
+// @merfolk-js/astro-mermaid-kit. The Eleventy build also bundles the browser runtime with esbuild,
+// from the installed packages. No site without Astro gets the Astro package.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { FIXTURE as fixture, cleanEnv, installCopy, pack, run } from './packed-copy.mjs';
 
 // The figure's class list is left open: Starlight sites add `not-content` to it.
@@ -30,8 +32,8 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
  * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
  * and `kit` whether the Astro package does (on an Astro site it does unless `false`).
  * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
- * the site's `build.mjs`, or by `vitepress` when that is set. `ignorePeers` are peers that a
- * package which is not ours leaves missing.
+ * the site's `build.mjs`, or by the command `cli` runs, given the site's folder. `files` must be in
+ * the build output too. `ignorePeers` are peers that a package which is not ours leaves missing.
  */
 const SITES = [
   {
@@ -105,7 +107,7 @@ const SITES = [
   {
     fixture: 'vitepress',
     astro: false,
-    vitepress: true,
+    cli: (site) => run('pnpm', ['exec', 'vitepress', 'build', basename(site)], dirname(site)),
     // VitePress's search asks for it and does not list it.
     ignorePeers: ['search-insights'],
     expressiveCode: false,
@@ -113,6 +115,22 @@ const SITES = [
       { page: 'flowchart.html', needs: [...FIGURE, 'class="mermaid-caption"', 'vp-code'] },
       { page: 'mustache.html', needs: [...FIGURE, 'A{{Prepare}} --&gt; B{{ 1 + 1 }}'] },
     ],
+  },
+  {
+    fixture: 'eleventy',
+    astro: false,
+    // Eleventy builds the folder it runs in.
+    cli: (site) => run('node', [join(dirname(site), 'node_modules/@11ty/eleventy/cmd.cjs')], site),
+    expressiveCode: false,
+    checks: [
+      {
+        page: 'posts/login/index.html',
+        needs: [...FIGURE, 'class="mermaid-caption"', 'src="/_mermaid-kit/main.js"'],
+      },
+      // No Playwright is installed here, so the feed has the diagrams' source.
+      { page: 'feed.xml', needs: ['class=&quot;language-mermaid&quot;'] },
+    ],
+    files: ['_mermaid-kit/main.js', '_mermaid-kit/styles.css'],
   },
 ];
 
@@ -137,7 +155,7 @@ function buildSite(site, dir, tarballs) {
     console.error(`packed-install: ${site.fixture}: ${message}`);
     ok = false;
   };
-  const { astro = true, vitepress = false, ignorePeers } = site;
+  const { astro = true, cli, ignorePeers, files = [] } = site;
   mkdirSync(dir);
   installCopy(dir, tarballs, site.fixture, { strictPeers: !astro, ignorePeers });
 
@@ -167,7 +185,7 @@ function buildSite(site, dir, tarballs) {
   }
 
   if (astro) run('pnpm', ['exec', 'astro', 'build', '--root', site.fixture], dir);
-  else if (vitepress) run('pnpm', ['exec', 'vitepress', 'build', site.fixture], dir);
+  else if (cli) cli(join(dir, site.fixture));
   else run('node', [join(site.fixture, 'build.mjs')], dir);
 
   const dist = join(dir, site.fixture, 'dist');
@@ -181,6 +199,9 @@ function buildSite(site, dir, tarballs) {
     else if (missing.length) fail(`${page} lacks ${missing.join(', ')}`);
     else if (unwanted.length) fail(`${page} has ${unwanted.join(', ')} in a source view`);
     else console.log(`packed-install: ${site.fixture}: ${page} ok`);
+  }
+  for (const file of files) {
+    if (!existsSync(join(dist, file))) fail(`${file} was not written`);
   }
   return ok;
 }

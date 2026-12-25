@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    <link rel="icon" href="data:,">
+    {% if not inject %}{% mermaidKitAssets %}{% endif %}
+  </head>
+  <body>
+    <button id="toggle" type="button" onclick="document.documentElement.classList.toggle('dark')">Toggle dark mode</button>
+    <main>
+      <h1>{{ title }}</h1>
+      {{ content | safe }}
+    </main>
+  </body>
+</html>

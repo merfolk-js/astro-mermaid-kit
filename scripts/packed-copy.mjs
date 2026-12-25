@@ -63,6 +63,7 @@ const PACKAGES = {
   '@merfolk-js/astro-mermaid-kit': 'astro-mermaid-kit',
   '@merfolk-js/starlight-mermaid': 'starlight-mermaid',
   '@merfolk-js/vitepress-mermaid-kit': 'vitepress-mermaid-kit',
+  '@merfolk-js/eleventy-mermaid-kit': 'eleventy-mermaid-kit',
 };
 
 /**
