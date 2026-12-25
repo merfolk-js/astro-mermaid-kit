@@ -3,29 +3,13 @@ import { builtinModules } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { importGraph } from '../tests/import-graph.js';
 import * as entry from './mermaid-config.js';
 import { resolveMermaidConfig as fromMain } from './index.js';
 import { roseTeal } from './palettes/index.js';
 import { themeVariables } from './palettes/theme-variables.js';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
-
-/** Every module `file` loads at run time, following relative imports; type-only ones are erased. */
-function importGraph(file: string, seen = new Map<string, string[]>()): Map<string, string[]> {
-  if (seen.has(file)) return seen;
-  const specifiers = [
-    ...readFileSync(file, 'utf8').matchAll(
-      /^\s*(?:(?:import|export)\s(?!type\s)[^;]*?\sfrom\s+|import\s+)['"]([^'"]+)['"]/gm,
-    ),
-  ].map((match) => match[1]!);
-  seen.set(file, specifiers);
-  for (const specifier of specifiers) {
-    if (specifier.startsWith('.')) {
-      importGraph(join(dirname(file), specifier.replace(/\.js$/, '.ts')), seen);
-    }
-  }
-  return seen;
-}
 
 // A playground imports this entry in the browser.
 describe('@merfolk-js/astro-mermaid-kit/mermaid-config', () => {

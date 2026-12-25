@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { FIXTURES, INJECT_OFF } from './tests/build-output/fixtures.js';
+import { FIXTURES, INJECT_OFF, PLAIN } from './tests/build-output/fixtures.js';
 import type { FixtureOptions } from './tests/e2e/helpers.js';
 
 const CI = !!process.env.CI;
@@ -36,11 +36,15 @@ const PLUGIN_FIXTURES = ['starlight-plugin-satteri', 'starlight-plugin-unified']
 /** The built docs site, after the fixtures, and the one spec that runs against it. */
 const DOCS_PORT = port(FIXTURES.length + 1);
 const DOCS_SPEC = 'docs-a11y.spec.ts';
+/** The site without Astro, last, and the one spec that runs against it. */
+const PLAIN_PORT = port(FIXTURES.length + 2);
+const PLAIN_SPEC = 'plain.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
-// spec on two fixtures. The `docs-site` project runs axe on the built docs site. They run against
-// `astro preview`, so run `pnpm build` and `pnpm build:fixtures` first.
+// spec on two fixtures. The `docs-site` project runs axe on the built docs site, and
+// `plain-satteri` runs one spec on the site without Astro. They run against `astro preview`
+// (`vite preview` for plain-satteri), so run `pnpm build` and `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -81,6 +85,12 @@ export default defineConfig<FixtureOptions>({
       url: `http://localhost:${DOCS_PORT}/`,
       reuseExistingServer: !CI,
     },
+    {
+      command: `pnpm exec vite preview --port ${PLAIN_PORT} --strictPort`,
+      cwd: PLAIN.dir,
+      url: `http://localhost:${PLAIN_PORT}/flowchart/`,
+      reuseExistingServer: !CI,
+    },
   ],
   projects: [
     ...FIXTURES.map((fixture, index) => {
@@ -88,7 +98,7 @@ export default defineConfig<FixtureOptions>({
         PLUGIN_FIXTURES.includes(fixture.name) || (LIGHT && LIGHT_FIXTURES.includes(fixture.name));
       return {
         name: fixture.name,
-        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC],
+        testIgnore: [INJECT_OFF_SPEC, DOCS_SPEC, PLAIN_SPEC],
         ...(light ? { testMatch: LIGHT_SPECS } : {}),
         use: {
           ...devices['Desktop Chrome'],
@@ -113,6 +123,11 @@ export default defineConfig<FixtureOptions>({
       name: 'docs-site',
       testMatch: DOCS_SPEC,
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${DOCS_PORT}` },
+    },
+    {
+      name: PLAIN.name,
+      testMatch: PLAIN_SPEC,
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PLAIN_PORT}` },
     },
     ...Object.entries(SMOKE_BROWSERS).flatMap(([browser, device]) =>
       SMOKE_FIXTURES.map((name) => {

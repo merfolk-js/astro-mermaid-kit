@@ -86,8 +86,10 @@ export function pack(to) {
  * Copies a fixture and `shared` into `dir` and installs the fixture's dependencies there, with
  * our own packages from the tarballs. The site gets only what its own manifest lists, as a site
  * installing from npm does: one with the Starlight plugin gets the kit as the plugin's dependency.
+ * With `strictPeers`, the install fails on a peer dependency the manifest does not list, unless it
+ * is optional.
  */
-export function installCopy(dir, tarballs, fixture = FIXTURE) {
+export function installCopy(dir, tarballs, fixture = FIXTURE, { strictPeers = false } = {}) {
   // The fixture imports from ../shared, so both go in `dir` side by side, and one install at
   // the top serves both.
   copyFixture(fixture, join(dir, fixture));
@@ -114,5 +116,9 @@ export function installCopy(dir, tarballs, fixture = FIXTURE) {
   // The plugin's own dependency on the kit is a version range, which would come from npm. JSON is
   // YAML too.
   writeFileSync(join(dir, 'pnpm-workspace.yaml'), `${JSON.stringify({ overrides: files })}\n`);
-  run('pnpm', ['install', '--prefer-offline', '--no-frozen-lockfile'], dir);
+  // By default pnpm installs a missing peer itself, which would hide it from the strict check.
+  const peers = strictPeers
+    ? ['--strict-peer-dependencies', '--config.auto-install-peers=false']
+    : [];
+  run('pnpm', ['install', '--prefer-offline', '--no-frozen-lockfile', ...peers], dir);
 }

@@ -285,8 +285,8 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
   };
 }
 
-/** Any site: `resolveMermaidConfig` reads no option that depends on the site. */
-const ANY_SITE: SiteEnv = { highlighter: 'shiki', starlight: false };
+/** For callers that read no option that depends on the site: `resolveMermaidConfig`, `./setup`. */
+export const ANY_SITE: SiteEnv = { highlighter: 'shiki', starlight: false };
 
 /**
  * The full Mermaid config the kit draws with in one colour mode, given the options passed to
