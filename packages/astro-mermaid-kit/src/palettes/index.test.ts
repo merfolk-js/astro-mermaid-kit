@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import * as palettes from './index.js';
-import { PRESETS, checkPalette, neutral, resolvePalette, roseTeal } from './index.js';
+import { PRESETS, checkPalette, contrast, neutral, resolvePalette, roseTeal } from './index.js';
 import { themeVariables } from './theme-variables.js';
 
 describe.each(Object.entries(PRESETS))('%s', (_name, pair) => {
@@ -18,6 +18,12 @@ describe.each(Object.entries(PRESETS))('%s', (_name, pair) => {
 
   it.each(['light', 'dark'] as const)('%s passes every contrast check', (mode) => {
     expect(checkPalette(pair[mode])).toEqual([]);
+  });
+
+  // The number in a flowchart step badge (`flowchart.stepNumbers`): the stylesheet paints it in
+  // the page colour, and Mermaid fills the badge with the line colour.
+  it.each(['light', 'dark'] as const)('%s keeps a step badge number readable', (mode) => {
+    expect(contrast(pair[mode].page, pair[mode].line)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
