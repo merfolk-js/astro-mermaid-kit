@@ -3,28 +3,38 @@ title: Outside Astro
 description: Use the Markdown plugins, the browser runtime and the stylesheet on a site built without Astro.
 ---
 
-The Markdown plugins, the browser runtime and the stylesheet import nothing from Astro, and `astro`
-is an optional peer dependency. A site built another way sets up by hand what the integration does
-on an Astro site. It needs a bundler, such as [Vite](https://vite.dev/), for the browser code.
+The Markdown plugins, the browser runtime and the stylesheet are in a package of their own,
+`@merfolk-js/mermaid-kit`, which has nothing from Astro in it. The Astro package is built on it. A
+site built another way sets up by hand what the integration does on an Astro site. It needs a
+bundler, such as [Vite](https://vite.dev/), for the browser code.
+
+:::note
+The package is not on npm yet. The install command below works from its first release.
+
+The same subpaths exist on `@merfolk-js/astro-mermaid-kit`. Its released version, 0.8.0, has
+`/satteri`, `/remark`, `/client` and `/styles.css`. It does not have `/setup` or `/markdown-it`, so
+`resolveAssets()` and `markdownItMermaid` below need its next release. 0.8.0 also has `astro` as a
+required peer dependency.
+:::
 
 For a VitePress site, use the [VitePress package](../vitepress/) instead: it does all of this for you.
 
 ```bash
-pnpm add @merfolk-js/astro-mermaid-kit mermaid satteri
+pnpm add @merfolk-js/mermaid-kit mermaid satteri
 ```
 
 With another Markdown processor, install that instead of `satteri`.
 
 ## Resolve the options
 
-`resolveAssets()` from `@merfolk-js/astro-mermaid-kit/setup` takes the `palette`, `darkSelector`,
+`resolveAssets()` from `@merfolk-js/mermaid-kit/setup` takes the `palette`, `darkSelector`,
 `lightbox`, `mermaidConfig` and `iconPacks` [options](../options/) and returns what a page needs:
 `clientConfig` for the browser runtime, and `paletteCss`, the palette's custom properties. It uses
 no Node API, so call it from one module that both the build and the browser code import:
 
 ```js
 // kit.js
-import { resolveAssets } from '@merfolk-js/astro-mermaid-kit/setup';
+import { resolveAssets } from '@merfolk-js/mermaid-kit/setup';
 
 export const kit = resolveAssets({ darkSelector: 'html.dark' });
 ```
@@ -35,7 +45,7 @@ With [Sätteri](https://satteri.bruits.org/docs/):
 
 ```js
 // build.js
-import { satteriMermaid } from '@merfolk-js/astro-mermaid-kit/satteri';
+import { satteriMermaid } from '@merfolk-js/mermaid-kit/satteri';
 import { markdownToHtml } from 'satteri';
 import { kit } from './kit.js';
 
@@ -43,7 +53,7 @@ const { html } = markdownToHtml(markdown, { mdastPlugins: [satteriMermaid()] });
 const head = `<style>${kit.paletteCss}</style>`;
 ```
 
-With unified, add `remarkMermaid` from `@merfolk-js/astro-mermaid-kit/remark` before
+With unified, add `remarkMermaid` from `@merfolk-js/mermaid-kit/remark` before
 `remark-rehype`. The plugins' own options are under [Manual setup](../manual-setup/). They do not read
 the ones given to `resolveAssets()`: to turn the lightbox off, pass `lightbox: false` to both.
 
@@ -56,7 +66,7 @@ With [markdown-it](https://github.com/markdown-it/markdown-it) 14 or later, use
 
 ```js
 // build.js
-import { markdownItMermaid } from '@merfolk-js/astro-mermaid-kit/markdown-it';
+import { markdownItMermaid } from '@merfolk-js/mermaid-kit/markdown-it';
 import MarkdownIt from 'markdown-it';
 
 const md = new MarkdownIt().use(markdownItMermaid);
@@ -85,8 +95,8 @@ plugins.
 In the script every page loads:
 
 ```js
-import { start } from '@merfolk-js/astro-mermaid-kit/client';
-import '@merfolk-js/astro-mermaid-kit/styles.css';
+import { start } from '@merfolk-js/mermaid-kit/client';
+import '@merfolk-js/mermaid-kit/styles.css';
 import { kit } from './kit.js';
 
 const runtime = start(kit.clientConfig);
@@ -115,4 +125,4 @@ A second `start()` starts nothing again and returns the same `runtime`.
 - The [feed helpers](../feeds/), which read what the integration records during an Astro build.
 
 The source view is not highlighted unless your own pipeline highlights its `language-mermaid` code
-block. `mermaidGrammar` from `@merfolk-js/astro-mermaid-kit/grammar` is the grammar for Shiki.
+block. `mermaidGrammar` from `@merfolk-js/mermaid-kit/grammar` is the grammar for Shiki.

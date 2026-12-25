@@ -1,0 +1,143 @@
+{
+  "name": "@merfolk-js/mermaid-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mermaid diagrams for sites built with any tool: Markdown plugins, browser runtime, palettes, stylesheet and feed images.",
+  "keywords": [
+    "mermaid",
+    "remark-plugin",
+    "markdown-it-plugin",
+    "satteri"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://merfolk-astro.jasonworden.com/outside-astro/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
+    "directory": "packages/mermaid-kit"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    "./satteri": {
+      "types": "./dist/adapters/satteri.d.ts",
+      "default": "./dist/adapters/satteri.js"
+    },
+    "./remark": {
+      "types": "./dist/adapters/remark.d.ts",
+      "default": "./dist/adapters/remark.js"
+    },
+    "./markdown-it": {
+      "types": "./dist/adapters/markdown-it.d.ts",
+      "default": "./dist/adapters/markdown-it.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./feed": {
+      "types": "./dist/feed/index.d.ts",
+      "default": "./dist/feed/index.js"
+    },
+    "./grammar": {
+      "types": "./dist/grammar.d.ts",
+      "default": "./dist/grammar.js"
+    },
+    "./palettes": {
+      "types": "./dist/palettes/index.d.ts",
+      "default": "./dist/palettes/index.js"
+    },
+    "./mermaid-config": {
+      "types": "./dist/mermaid-config.d.ts",
+      "default": "./dist/mermaid-config.js"
+    },
+    "./setup": {
+      "types": "./dist/setup.d.ts",
+      "default": "./dist/setup.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./client/dev-deps": {
+      "types": "./dist/client/dev-deps.d.ts",
+      "default": "./dist/client/dev-deps.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./internal/build": {
+      "types": "./dist/internal-build.d.ts",
+      "default": "./dist/internal-build.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-styles.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@mermaid-lint/core": ">=0.79.0",
+    "@playwright/test": ">=1.40.0",
+    "markdown-it": ">=14",
+    "mermaid": "^13.0.0",
+    "playwright": ">=1.40.0",
+    "satteri": "^0.11.7"
+  },
+  "peerDependenciesMeta": {
+    "@mermaid-lint/core": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    },
+    "markdown-it": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    },
+    "satteri": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.6",
+    "autoprefixer": "^10.7.1",
+    "happy-dom": "^21.0.4",
+    "markdown-it": "^15.2.0",
+    "mermaid": "^13.0.0",
+    "postcss": "^8.5.35",
+    "rehype-stringify": "^10.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "satteri": "^0.11.7",
+    "typescript": "^6.0.3",
+    "unified": "^11.0.5",
+    "vfile": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@merfolk-js/mermaid-lightbox": "^0.9.1",
+    "@mermaid-js/layout-elk": "^13.0.0",
+    "@mermaid-js/plugin-icons": "^13.0.0",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "hast-util-from-html": "^2.1.0",
+    "hast-util-select": "^7.0.0",
+    "hast-util-to-html": "^9.0.7",
+    "hastscript": "^9.0.3",
+    "micromark-util-sanitize-uri": "^2.0.1",
+    "shiki": "^4.6.1"
+  }
+}

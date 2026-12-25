@@ -1,19 +1,9 @@
 // The theme settings for the `<MermaidDiagram>` source view on a Shiki site. A fence's source
 // view is an ordinary code block, so Astro highlights it with `markdown.shikiConfig`; the
 // component renders its own with Astro's `<Code>`, and passes it the same settings, so both match.
+import type { ShikiTheme, ShikiThemeSettings } from '@merfolk-js/mermaid-kit/internal';
 import { bundledThemes } from 'shiki';
 import githubDark from 'shiki/themes/github-dark.mjs';
-
-/** A theme by name, or a theme object (a custom theme). */
-export type ShikiTheme = string | Record<string, unknown>;
-
-/** The parts of `markdown.shikiConfig` that decide how a code block looks. */
-export interface ShikiThemeSettings {
-  theme?: ShikiTheme;
-  themes?: Record<string, ShikiTheme>;
-  defaultColor?: string | false;
-  wrap?: boolean | null;
-}
 
 /** The props `<Code>` takes for them, with every theme as an object. */
 export interface CodeThemeProps {

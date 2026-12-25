@@ -25,7 +25,7 @@ function resolvePackage(name: string, from: string): string | undefined {
 /**
  * The names of every package a site in `dir` installs: its dependencies, theirs, and the peers they
  * require. Read from the manifests, because the kit is a workspace link here, and its folder also
- * holds its dev dependencies, `astro` among them, which no site gets.
+ * holds its dev dependencies, other Markdown processors among them, which no site gets.
  */
 function installedTree(dir: string, names = new Set<string>(), seen = new Set<string>()) {
   if (seen.has(dir)) return names;
@@ -52,7 +52,9 @@ describe.each(PLAIN_SITES)('$name, a site without Astro', (site) => {
     const names = [...installedTree(site.dir)];
     // Guards the walk: it reached the kit's own dependencies.
     expect(names).toEqual(expect.arrayContaining([site.processor, '@merfolk-js/mermaid-lightbox']));
-    expect(names.filter((name) => /^(astro$|astro-|@astrojs\/)/.test(name))).toEqual([]);
+    expect(
+      names.filter((name) => /^(astro$|astro-|@astrojs\/|@merfolk-js\/astro-)/.test(name)),
+    ).toEqual([]);
     const processors = PLAIN_SITES.map(({ processor }) => processor as string);
     expect(names.filter((name) => processors.includes(name))).toEqual([site.processor]);
   });

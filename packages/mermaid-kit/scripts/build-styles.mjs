@@ -81,7 +81,7 @@ export function buildStyles() {
     throw new Error('build-styles: mermaid-lightbox/style.css has an @import to inline too');
   }
   const unprefixed =
-    `/* astro-mermaid-kit's stylesheet, built from src/styles.css. It inlines mermaid-lightbox ${version}'s\n` +
+    `/* @merfolk-js/mermaid-kit's stylesheet, built from its src/styles.css. It inlines mermaid-lightbox ${version}'s\n` +
     `   style.css first, where the source imports it, so it loads nothing else. */\n` +
     source.replace(
       LIGHTBOX_IMPORT_WITH_NOTE,

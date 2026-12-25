@@ -1,5 +1,5 @@
-import { roseTeal } from '@merfolk-js/astro-mermaid-kit/palettes';
-import { resolveAssets } from '@merfolk-js/astro-mermaid-kit/setup';
+import { roseTeal } from '@merfolk-js/mermaid-kit/palettes';
+import { resolveAssets } from '@merfolk-js/mermaid-kit/setup';
 import type { UserConfig } from 'vitepress';
 import { describe, expect, it } from 'vitest';
 import { withMermaidKit } from './index.js';
@@ -81,7 +81,7 @@ describe('the Vite settings', () => {
   it('bundle both packages for SSR, where Node cannot import their stylesheet', () => {
     expect(plugin().config().ssr.noExternal).toEqual([
       '@merfolk-js/vitepress-mermaid-kit',
-      '@merfolk-js/astro-mermaid-kit',
+      '@merfolk-js/mermaid-kit',
     ]);
   });
 

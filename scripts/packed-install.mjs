@@ -11,9 +11,10 @@
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
 // plain-satteri, plain-markdown-it and vitepress have no Astro: they install with strict peer
-// dependencies, which fails if the kit requires `astro` or another Markdown processor. The first two
-// build with their own script. vitepress depends on @merfolk-js/vitepress-mermaid-kit alone, and
-// gets the kit through it.
+// dependencies, which fails if the core requires `astro` or another Markdown processor. The first two
+// depend on the core, @merfolk-js/mermaid-kit, and build with their own script. vitepress depends on
+// @merfolk-js/vitepress-mermaid-kit alone, and gets the core through it, as the Astro sites do
+// through @merfolk-js/astro-mermaid-kit. No site without Astro gets the Astro package.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -27,7 +28,7 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
 /**
  * The sites to build. `checks` are pages and what each must contain (`needs`) or must not
  * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
- * and `kit` whether the kit does (it does unless `false`).
+ * and `kit` whether the Astro package does (on an Astro site it does unless `false`).
  * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
  * the site's `build.mjs`, or by `vitepress` when that is set. `ignorePeers` are peers that a
  * package which is not ours leaves missing.
@@ -105,8 +106,6 @@ const SITES = [
     fixture: 'vitepress',
     astro: false,
     vitepress: true,
-    // The site lists the VitePress package alone, so the kit is not its own to resolve.
-    kit: false,
     // VitePress's search asks for it and does not list it.
     ignorePeers: ['search-insights'],
     expressiveCode: false,
@@ -146,7 +145,7 @@ function buildSite(site, dir, tarballs) {
   // without `astro-expressive-code` in the site's own dependencies.
   const expected = {
     'astro-expressive-code': site.expressiveCode,
-    '@merfolk-js/astro-mermaid-kit': site.kit ?? true,
+    '@merfolk-js/astro-mermaid-kit': site.kit ?? astro,
   };
   for (const [name, visible] of Object.entries(expected)) {
     if (resolves(name, dir) !== visible) {
@@ -158,6 +157,13 @@ function buildSite(site, dir, tarballs) {
   const packages = readdirSync(join(dir, 'node_modules', '.pnpm'));
   if (packages.some((name) => name.startsWith('astro@')) !== astro) {
     fail(`astro is ${astro ? 'not ' : ''}installed`);
+  }
+  // The core reaches every site, from its tarball; the Astro package only the Astro ones.
+  if (!packages.some((name) => name.startsWith('@merfolk-js+mermaid-kit@file+'))) {
+    fail('the core package is not installed from its tarball');
+  }
+  if (packages.some((name) => name.startsWith('@merfolk-js+astro-mermaid-kit@')) !== astro) {
+    fail(`the Astro package is ${astro ? 'not ' : ''}installed`);
   }
 
   if (astro) run('pnpm', ['exec', 'astro', 'build', '--root', site.fixture], dir);

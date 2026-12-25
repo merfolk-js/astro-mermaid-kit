@@ -1,8 +1,8 @@
-import type { KitAssets } from '@merfolk-js/astro-mermaid-kit/setup';
+import type { KitAssets } from '@merfolk-js/mermaid-kit/setup';
 import type { Plugin } from 'vitepress';
 
 const THIS = '@merfolk-js/vitepress-mermaid-kit';
-const KIT = '@merfolk-js/astro-mermaid-kit';
+const KIT = '@merfolk-js/mermaid-kit';
 
 /**
  * VitePress sets a code block's background on the frame around it, which the source view does not

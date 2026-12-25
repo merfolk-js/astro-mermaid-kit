@@ -7,6 +7,10 @@ release may change options or markup.
 
 ### Added
 
+- `@merfolk-js/mermaid-kit`, a new package in this repository, holds everything that does not need
+  Astro: the remark, Sätteri and markdown-it plugins, the browser runtime, the palettes, the
+  stylesheet, the grammar and the feed helpers. Use it on a site built with another tool. It is not on
+  npm yet. See "Outside Astro" on the docs site.
 - `@merfolk-js/vitepress-mermaid-kit`, a new package in this repository, gives a VitePress 1.6 site
   the kit's figures from `mermaid` fences: `withMermaidKit()` wraps the config and
   `enhanceAppWithMermaidKit()` goes in the theme. Diagrams follow VitePress's appearance switch, draw
@@ -64,6 +68,8 @@ release may change options or markup.
 
 ### Changed
 
+- `@merfolk-js/astro-mermaid-kit` is built on `@merfolk-js/mermaid-kit`, which it installs. Every
+  option and every import, such as `@merfolk-js/astro-mermaid-kit/remark`, works as before.
 - mermaid-lightbox is 0.9.1 or later, which accepts Mermaid 13 as its peer. An install with strict
   peer dependencies no longer fails on it.
 - The docs site takes starlight-mermaid-starter's new layout. The header is a row of boxes that

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { findChromium } from '../../packages/astro-mermaid-kit/src/feed/chromium.js';
+import { findChromium } from '../../packages/mermaid-kit/src/feed/chromium.js';
 import { KIT_ICON_COLOUR, KITREMOTE_ICON_COLOUR } from '../../fixtures/shared/icon-packs.js';
 import { astroBuild } from './build.js';
 import { FIXTURES, parse } from './fixtures.js';

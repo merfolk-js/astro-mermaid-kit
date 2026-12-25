@@ -7,13 +7,18 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { dirname, extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { AstroIntegrationLogger } from 'astro';
 import { ICON_PACK_ERROR } from '../icon-packs.js';
 import { readManifest, readState } from '../state.js';
 import type { FeedImageEntry } from '../state.js';
 import { findChromium } from './chromium.js';
 import { normaliseBase } from './image-path.js';
 import type { FeedBrowser, FeedPage } from './chromium.js';
+
+/** What the renderer reports with. Astro's integration logger is one, and so is `console`. */
+export interface FeedLogger {
+  info(message: string): void;
+  warn(message: string): void;
+}
 
 const TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -261,7 +266,7 @@ function withPageErrors(error: unknown, pathname: string, errors: string[]): unk
  */
 export async function renderFeedImages(args: {
   dir: URL;
-  logger: AstroIntegrationLogger;
+  logger: FeedLogger;
 }): Promise<{ rendered: number; reused: number }> {
   const entries = readManifest();
   if (!entries.length) return { rendered: 0, reused: 0 };

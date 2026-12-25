@@ -7,13 +7,23 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ResolvedOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
-import type { ShikiThemeSettings } from './source-themes.js';
 
 export const STATE_ENV = 'ASTRO_MERMAID_KIT_STATE_DIR';
 
 const CONFIG_FILE = 'config.json';
 const PALETTE_FILE = 'palette.css';
 const MANIFEST_FILE = 'feed-manifest.jsonl';
+
+/** A theme by name, or a theme object (a custom theme). */
+export type ShikiTheme = string | Record<string, unknown>;
+
+/** The parts of `markdown.shikiConfig` that decide how a code block looks. */
+export interface ShikiThemeSettings {
+  theme?: ShikiTheme;
+  themes?: Record<string, ShikiTheme>;
+  defaultColor?: string | false;
+  wrap?: boolean | null;
+}
 
 /** What `initState` records about the site, besides the resolved options. */
 export interface SiteState {

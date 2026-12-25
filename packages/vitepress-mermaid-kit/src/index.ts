@@ -1,10 +1,10 @@
 // `@merfolk-js/vitepress-mermaid-kit`: the config side, for `.vitepress/config.ts`. The browser side
 // is src/theme.ts.
-import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/astro-mermaid-kit/grammar';
-import { markdownItMermaid } from '@merfolk-js/astro-mermaid-kit/markdown-it';
-import type { MarkdownItMermaidOptions } from '@merfolk-js/astro-mermaid-kit/markdown-it';
-import { resolveAssets } from '@merfolk-js/astro-mermaid-kit/setup';
-import type { SetupOptions } from '@merfolk-js/astro-mermaid-kit/setup';
+import { mermaidGrammar, mermaidInMarkdown } from '@merfolk-js/mermaid-kit/grammar';
+import { markdownItMermaid } from '@merfolk-js/mermaid-kit/markdown-it';
+import type { MarkdownItMermaidOptions } from '@merfolk-js/mermaid-kit/markdown-it';
+import { resolveAssets } from '@merfolk-js/mermaid-kit/setup';
+import type { SetupOptions } from '@merfolk-js/mermaid-kit/setup';
 import type { MarkdownOptions, RawConfigExports, UserConfig } from 'vitepress';
 import { assetsModule } from './assets-module.js';
 

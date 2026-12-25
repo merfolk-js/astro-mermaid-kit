@@ -1,5 +1,5 @@
-import { start } from '@merfolk-js/astro-mermaid-kit/client';
-import '@merfolk-js/astro-mermaid-kit/styles.css';
+import { start } from '@merfolk-js/mermaid-kit/client';
+import '@merfolk-js/mermaid-kit/styles.css';
 import { kit } from './kit.js';
 
 const runtime = start(kit.clientConfig);

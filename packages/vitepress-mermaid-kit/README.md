@@ -6,7 +6,7 @@ dark colours; a caption naming the diagram type; an Enlarge button that opens th
 dialog; and a button that shows the highlighted source.
 
 It uses the Markdown plugin, browser runtime and stylesheet of
-[`@merfolk-js/astro-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/astro-mermaid-kit).
+[`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit).
 It does not need `astro`.
 
 Documentation: <https://merfolk-astro.jasonworden.com/vitepress/>.

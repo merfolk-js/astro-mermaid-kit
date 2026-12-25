@@ -8,7 +8,7 @@
  * - `slug`: its Mermaid syntax-reference page (https://mermaid.js.org/syntax/<slug>.html).
  *
  * Shared by the Markdown adapters (through `buildFigure` in figure.ts) and the
- * `<MermaidDiagram>` component (src/components/MermaidDiagram.astro), so both produce
+ * `<MermaidDiagram>` component (MermaidDiagram.astro in the Astro package), so both produce
  * identical captions.
  */
 interface DiagramType {

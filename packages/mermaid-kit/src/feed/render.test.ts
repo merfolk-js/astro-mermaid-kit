@@ -4,7 +4,6 @@ import { Server, get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { AstroIntegrationLogger } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveOptions } from '../options.js';
 import type { ResolvedOptions } from '../options.js';
@@ -23,7 +22,7 @@ let root: string;
 let dist: string;
 let previousState: string | undefined;
 let resolved: ResolvedOptions;
-const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
+const logger = { info: vi.fn(), warn: vi.fn() };
 
 /** What the fake browser saw. */
 interface Recorded {
@@ -193,7 +192,7 @@ function record(page: string, source: string, format: 'png' | 'svg' = 'png') {
 const run = () =>
   renderFeedImages({
     dir: pathToFileURL(`${dist}/`),
-    logger: logger as unknown as AstroIntegrationLogger,
+    logger,
   });
 
 beforeEach(() => {

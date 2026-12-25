@@ -1,4 +1,4 @@
-import { satteriMermaid } from '@merfolk-js/astro-mermaid-kit/satteri';
+import { satteriMermaid } from '@merfolk-js/mermaid-kit/satteri';
 import { markdownToHtml } from 'satteri';
 import { buildSite } from '../shared/plain/build.mjs';
 

@@ -4,7 +4,7 @@ import type { EnhanceAppContext } from 'vitepress';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const kit = vi.hoisted(() => ({ start: vi.fn(), refresh: vi.fn() }));
-vi.mock('@merfolk-js/astro-mermaid-kit/client', () => ({ start: kit.start }));
+vi.mock('@merfolk-js/mermaid-kit/client', () => ({ start: kit.start }));
 
 // The part of VitePress's client the theme entry uses. Its real entry is source for Vite.
 const vitepress = vi.hoisted(() => ({ inBrowser: true, updated: [] as Array<() => void> }));
