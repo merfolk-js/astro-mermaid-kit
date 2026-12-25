@@ -124,7 +124,7 @@ create it again, signed in to npm with 2FA as an owner of `merfolk-js`:
 ```bash
 npm trust list @merfolk-js/starlight-mermaid
 npm trust github @merfolk-js/starlight-mermaid --file release.yml \
-  --repo merfolk-js/astro-mermaid-kit --env npm --allow-publish
+  --repo merfolk-js/mermaid-kit --env npm --allow-publish
 ```
 
 ## Docs site
