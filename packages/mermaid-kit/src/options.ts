@@ -2,12 +2,15 @@
 import type { MermaidConfig } from 'mermaid';
 import { resolveCaptions } from './captions.js';
 import { resolveIconPacks } from './icon-packs.js';
+import { resolveFences } from './fence-meta.js';
+import type { FenceMode } from './fence-meta.js';
 import { resolveLangs } from './langs.js';
 import type { IconPackOption, ResolvedIconPack } from './icon-packs.js';
 import type { CaptionOptions, CaptionWording } from './captions.js';
 import type { ClientConfig } from './client/index.js';
 import { resolvePalette } from './palettes/index.js';
-import type { Mode, PaletteOption, PalettePair } from './palettes/index.js';
+import type { Mode, PaletteOption, ResolvedPalette } from './palettes/index.js';
+import { MERMAID_THEMES } from './palettes/mermaid.js';
 import { themeVariables } from './palettes/theme-variables.js';
 
 export type FeedMode = 'image' | 'source' | 'image-and-source' | 'link';
@@ -20,6 +23,11 @@ export type FeedOnUnavailable = 'source' | 'error';
 
 /** Options for `mermaidKit()`. */
 export interface MermaidKitOptions {
+  /**
+   * The colours diagrams are drawn in: a preset of the kit's (default `'neutral'`), a preset with
+   * per-role overrides, or `'mermaid'` for Mermaid's own look: its `default` theme in light mode
+   * and its `dark` theme in dark mode, with none of the kit's colours, font or sizes.
+   */
   palette?: PaletteOption;
   /** CSS selector the root element matches in dark mode. */
   darkSelector?: string;
@@ -37,6 +45,13 @@ export interface MermaidKitOptions {
    * default: `['mermaid', 'mmd']` draws both, `['mmd']` leaves a `mermaid` fence a code block.
    */
   langs?: string[];
+  /**
+   * Which fences in `langs` are drawn. `'all'` (the default) draws every one but those with the
+   * word `code` after the language (```` ```mermaid code ````), which stay code blocks. `'marked'`
+   * draws only those with the word `diagram` (```` ```mermaid diagram ````) and leaves the rest
+   * as code blocks.
+   */
+  fences?: FenceMode;
   validate?: false | 'mermaid-lint' | { onInvalid: 'code-block' | 'error' };
   feed?:
     | false
@@ -84,7 +99,8 @@ export interface SiteEnv {
 }
 
 export interface ResolvedOptions {
-  palette: PalettePair;
+  /** The kit's colours in both modes, or `'mermaid'` when Mermaid draws with its own themes. */
+  palette: ResolvedPalette;
   darkSelector: string;
   captions: boolean;
   /** The wording table every caption, Enlarge label and feed alt text uses. */
@@ -93,6 +109,7 @@ export interface ResolvedOptions {
   sourceView: 'shiki' | 'expressive-code' | 'plain' | false;
   figureClasses: string[];
   langs: string[];
+  fences: FenceMode;
   validate: false | { onInvalid: 'code-block' | 'error' };
   feed:
     | false
@@ -184,7 +201,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedO
   const lightbox = user.lightbox ?? true;
 
   return {
-    palette: resolvePalette(user.palette),
+    palette: user.palette === 'mermaid' ? 'mermaid' : resolvePalette(user.palette),
     darkSelector,
     ...resolveCaptions(user.captions),
     lightbox,
@@ -193,6 +210,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedO
     sourceView: lightbox ? resolveSourceView(user.sourceView, env) : false,
     figureClasses: [...new Set(figureClasses)],
     langs: resolveLangs(user.langs),
+    fences: resolveFences(user.fences),
     validate:
       validate === undefined || validate === false
         ? false
@@ -243,12 +261,22 @@ function deepMerge(
 
 /** The object passed to `mermaid.initialize()` for one colour mode. */
 export function mermaidInitConfig(o: ResolvedOptions, mode: Mode): Record<string, unknown> {
-  const pinned: Record<string, unknown> = {
+  // What the runtime needs whatever the diagrams look like.
+  const runtime: Record<string, unknown> = {
     // Mermaid 13's default from npm as well. Stated, so only the kit's own `run()` draws.
     startOnLoad: false,
     // Without this, `run()` draws a "Syntax error" picture in place of a diagram that
     // fails, and the reader never sees its source.
     suppressErrorRendering: true,
+  };
+  if (o.palette === 'mermaid') {
+    // Mermaid's own look: one of its themes by name, and nothing else of the kit's. No theme
+    // variables, no font and no flowchart sizes, so a diagram is drawn as Mermaid draws it by
+    // default. `mermaidConfig` is still merged over this, so a site's own `theme` wins.
+    return deepMerge({ ...runtime, theme: MERMAID_THEMES[mode] }, o.mermaidConfig);
+  }
+  const pinned: Record<string, unknown> = {
+    ...runtime,
     // No `layout` and no `look`: Mermaid 13's default layout is its built-in `layered` engine
     // (Mermaid 12 defaulted to ELK, which the kit pinned away), and `look` is gone, its classic
     // geometry now part of the `base` theme. Pinning `layout` would also override the engines
@@ -278,6 +306,8 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     lightbox: o.lightbox,
     light: mermaidInitConfig(o, 'light'),
     dark: mermaidInitConfig(o, 'dark'),
+    // Only with Mermaid's own look, so every other site sends the same config as before.
+    ...(o.palette === 'mermaid' ? { palette: 'mermaid' as const } : {}),
     // Left out when there are none, so a site without packs sends the same config as before.
     ...(o.iconPacks.length ? { iconPacks: o.iconPacks } : {}),
     // The same for motion: only a site that turned it on sends the key.
@@ -291,8 +321,10 @@ export const ANY_SITE: SiteEnv = { highlighter: 'shiki', starlight: false };
 /**
  * The full Mermaid config the kit draws with in one colour mode, given the options passed to
  * `mermaidKit()`: the pinned defaults, the palette's theme variables and `mermaidConfig` merged
- * over them. It is what the browser runtime passes to `mermaid.initialize()`, for drawing a
- * diagram outside a figure in the site's colours, such as in a playground. It runs in the browser.
+ * over them. With `palette: 'mermaid'` it names Mermaid's `default` or `dark` theme and carries
+ * no theme variables, font or sizes of the kit's. It is what the browser runtime passes to
+ * `mermaid.initialize()`, for drawing a diagram outside a figure in the site's colours, such as in
+ * a playground. It runs in the browser.
  * Throws on a bad palette or dark selector, as the integration does.
  */
 export function resolveMermaidConfig(options: MermaidKitOptions, mode: Mode): MermaidConfig {

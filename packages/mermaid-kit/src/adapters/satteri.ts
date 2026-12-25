@@ -8,7 +8,7 @@ import type {
   MdastVisitorContext,
   PluginFactoryContext,
 } from 'satteri';
-import { parseFenceMeta } from '../fence-meta.js';
+import { parseFenceMeta, planFence } from '../fence-meta.js';
 import { buildFigure } from '../figure.js';
 import {
   adapterOptions,
@@ -29,7 +29,8 @@ type Code = Parameters<NonNullable<MdastPluginInstance['code']>>[0];
 
 /**
  * The Sätteri Markdown plugin: turns each ```mermaid fence, or a fence in another of `langs`,
- * into the kit's figure. Registered
+ * into the kit's figure. A fence with `code` after its language stays a code block, and with
+ * `fences: 'marked'` so does every fence without `diagram`. Registered
  * as a factory so validation can name the file being compiled.
  */
 export function satteriMermaid(
@@ -41,8 +42,21 @@ export function satteriMermaid(
   const slots = slotsFor(o.sourceView);
   const onInvalid = o.onInvalid ?? warnInvalid;
 
-  const replace = (node: Readonly<Code>, ctx: MdastVisitorContext): void => {
-    const nodes = buildFigure(node.value, figure, slots, parseFenceMeta(node.meta));
+  /**
+   * The meta to draw the fence with, without `code` and `diagram`, or undefined for a fence that
+   * is not drawn. One in `langs` that is left as code loses those words here, so the highlighter
+   * does not read them.
+   */
+  const metaToDraw = (node: Readonly<Code>, ctx: MdastVisitorContext): string | undefined => {
+    if (!isDiagramFence(node, o.langs)) return undefined;
+    const plan = planFence(node.meta, o.fences);
+    if (plan.draw) return plan.meta;
+    if (plan.changed) ctx.setField(node, 'meta', plan.meta);
+    return undefined;
+  };
+
+  const replace = (node: Readonly<Code>, meta: string, ctx: MdastVisitorContext): void => {
+    const nodes = buildFigure(node.value, figure, slots, parseFenceMeta(meta));
     ctx.replaceNode(node, nodes as Custom[] as MdastContent[]);
   };
 
@@ -51,7 +65,8 @@ export function satteriMermaid(
       return {
         name: 'astro-mermaid-kit',
         code(node, ctx) {
-          if (isDiagramFence(node, o.langs)) replace(node, ctx);
+          const meta = metaToDraw(node, ctx);
+          if (meta !== undefined) replace(node, meta, ctx);
         },
       };
     }
@@ -60,9 +75,10 @@ export function satteriMermaid(
       name: 'astro-mermaid-kit',
       options: { position: true },
       async code(node, ctx) {
-        if (!isDiagramFence(node, o.langs)) return;
+        const meta = metaToDraw(node, ctx);
+        if (meta === undefined) return;
         if (await isValid(node.value)) {
-          replace(node, ctx);
+          replace(node, meta, ctx);
           return;
         }
         const info: InvalidFenceInfo = {};

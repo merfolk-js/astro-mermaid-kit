@@ -83,11 +83,83 @@ describe('markdownItMermaid', () => {
       ['an empty fence', '~~~mermaid\n~~~\n'],
       ['a fence in a list item', `- item\n\n  ${fence('mermaid').replaceAll('\n', '\n  ')}`],
       ['a source marked as a copy', fence('mermaid diagram-source')],
+      ['a fence left as code', fence('mermaid code') + fence('mermaid')],
+      ['a fence left as code, with more on its line', fence('mermaid  code   width=400')],
+      ['a fence marked as a diagram', fence('mermaid diagram caption="Login" width=400')],
+      [
+        "fences: 'marked'",
+        fence('mermaid') + fence('mermaid diagram') + fence('mermaid code'),
+        { fences: 'marked' },
+      ],
+      [
+        "fences: 'marked' with custom langs",
+        fence('mmd diagram') + fence('mmd') + fence('mermaid diagram'),
+        { fences: 'marked', langs: ['mmd'] },
+      ],
     ];
     it.each(cases)('%s', async (_name, markdown, options = {}) => {
       const { sourceView: _, attributes: __, ...shared } = options;
       const expected = await viaRemark(markdown, { ...shared, sourceView: 'plain' });
       expect(parse(render(markdown, { ...options, sourceView: 'plain' }))).toEqual(parse(expected));
+    });
+  });
+
+  describe('a fence left as code', () => {
+    it('is an ordinary code block with no figure', () => {
+      const html = render(fence('mermaid code'));
+      expect(html).toBe(
+        '<pre><code class="language-mermaid">flowchart LR\n  A --&gt; B\n</code></pre>\n',
+      );
+    });
+
+    it("goes to the site's highlighter without the word, and with the rest of its line", () => {
+      const highlight = vi.fn(() => '');
+      const md = new MarkdownIt({ highlight }).use(markdownItMermaid, { sourceView: false });
+      md.render(fence('mermaid code') + fence('mermaid {1,2}  code title="a b"'));
+      expect(highlight.mock.calls).toEqual([
+        [`${FLOWCHART}\n`, 'mermaid', ''],
+        [`${FLOWCHART}\n`, 'mermaid', '{1,2} title="a b"'],
+      ]);
+    });
+
+    it('goes to a fence rule added before the plugin, with the same line', () => {
+      const md = new MarkdownIt();
+      const seen: string[] = [];
+      const fenceRule = md.renderer.rules.fence!;
+      md.renderer.rules.fence = (tokens, idx, ...rest) => {
+        seen.push(tokens[idx]!.info);
+        return fenceRule(tokens, idx, ...rest);
+      };
+      md.use(markdownItMermaid, { fences: 'marked' });
+      md.render(fence('mermaid') + fence('mermaid diagram') + fence('mermaid code wrap'));
+      expect(seen).toEqual(['mermaid', 'mermaid wrap']);
+    });
+
+    it('is planned again when the same tokens are rendered again', () => {
+      const md = new MarkdownIt().use(markdownItMermaid);
+      const tokens = md.parse(fence('mermaid code'), {});
+      const first = md.renderer.render(tokens, md.options, {});
+      expect(tokens.find((token) => token.type === 'fence')!.info).toBe('mermaid code');
+      expect(md.renderer.render(tokens, md.options, {})).toBe(first);
+      expect(first).not.toContain('mermaid-figure');
+    });
+
+    it('fails the page on a fence with both words', () => {
+      expect(() => render(fence('mermaid diagram code'))).toThrow(
+        /a fence has both code and diagram/,
+      );
+    });
+
+    it('leaves the words on a fence in another language', () => {
+      const highlight = vi.fn(() => '');
+      new MarkdownIt({ highlight }).use(markdownItMermaid).render(fence('js code diagram'));
+      expect(highlight.mock.calls).toEqual([[`${FLOWCHART}\n`, 'js', 'code diagram']]);
+    });
+
+    it('throws on a fences option that is not a mode', () => {
+      expect(() => render(fence('mermaid'), { fences: 'some' as never })).toThrow(
+        /fences must be 'all' or 'marked'/,
+      );
     });
   });
 

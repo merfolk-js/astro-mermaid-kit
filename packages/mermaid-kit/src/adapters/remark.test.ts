@@ -311,6 +311,112 @@ describe('remarkMermaid', () => {
     });
   });
 
+  describe('a fence left as code', () => {
+    const source = 'flowchart LR\n  A --> B';
+    const figures = (tree: Node) => elements(tree, 'div', 'mermaid-figure');
+    /** The code blocks outside a figure, as their language classes. */
+    const codeBlocks = (tree: Node) =>
+      elements(tree, 'pre')
+        .filter((pre) => !classes(pre).includes('mermaid'))
+        .map((pre) => classes(childElements(pre)[0]!));
+
+    it('is a fence with the word code: an ordinary code block, with no figure', async () => {
+      const tree = await hast(fence('mermaid code', source));
+      expect(figures(tree)).toHaveLength(0);
+      expect(elements(tree, 'p', 'mermaid-caption')).toHaveLength(0);
+      expect(codeBlocks(tree)).toEqual([['language-mermaid']]);
+      expect(textOf(elements(tree, 'code')[0]!).trimEnd()).toBe(source);
+    });
+
+    it('takes the word off the fence, and keeps the rest of its line for the highlighter', async () => {
+      const tree = await mdast(
+        [fence('mermaid code', source), fence('mermaid code title="flow.mmd" {1,2}', source)].join(
+          '\n\n',
+        ),
+      );
+      const codes = all(tree, (n) => n.type === 'code');
+      expect(codes.map((code) => code.lang)).toEqual(['mermaid', 'mermaid']);
+      expect(codes.map((code) => code.meta ?? '')).toEqual(['', 'title="flow.mmd" {1,2}']);
+    });
+
+    it('still draws the fences around it', async () => {
+      const tree = await hast(
+        [fence('mermaid', source), fence('mermaid code', source), fence('mermaid', source)].join(
+          '\n\n',
+        ),
+      );
+      expect(figures(tree)).toHaveLength(2);
+      expect(codeBlocks(tree).filter((c) => c.length > 0)).toHaveLength(3);
+    });
+
+    it('draws a fence with the word diagram as it draws one without, settings included', async () => {
+      const marked = await hast(fence('mermaid diagram caption="Login" width=400', source));
+      const bare = await hast(fence('mermaid caption="Login" width=400', source));
+      expect(figures(marked)).toHaveLength(1);
+      expect(JSON.stringify(marked.children)).toBe(JSON.stringify(bare.children));
+    });
+
+    it("with fences: 'marked', draws only the fences with the word diagram", async () => {
+      const tree = await hast(
+        [
+          fence('mermaid', 'flowchart LR\n  Not --> Drawn'),
+          fence('mermaid diagram', source),
+          fence('mermaid code', 'flowchart LR\n  Never --> Drawn'),
+        ].join('\n\n'),
+        { fences: 'marked' },
+      );
+      expect(figures(tree)).toHaveLength(1);
+      expect(textOf(elements(tree, 'pre', 'mermaid')[0]!)).toBe(source);
+      // The two left as code, and the drawn one's source view.
+      expect(codeBlocks(tree)).toEqual([
+        ['language-mermaid'],
+        ['language-mermaid'],
+        ['language-mermaid'],
+      ]);
+    });
+
+    it("with fences: 'marked', follows langs", async () => {
+      const tree = await hast(
+        [fence('mmd diagram', source), fence('mmd', source), fence('js diagram', 'let a;')].join(
+          '\n\n',
+        ),
+        { fences: 'marked', langs: ['mmd'] },
+      );
+      expect(figures(tree)).toHaveLength(1);
+    });
+
+    it('is not checked by validate', async () => {
+      const isValid = vi.fn(async () => false);
+      const onInvalid = vi.fn();
+      const tree = await hast(
+        [fence('mermaid code', 'not a diagram'), fence('mermaid', 'nor this')].join('\n\n'),
+        { fences: 'marked', validate: { onInvalid: 'error' }, isValid, onInvalid },
+      );
+      expect(figures(tree)).toHaveLength(0);
+      expect(isValid).not.toHaveBeenCalled();
+      expect(onInvalid).not.toHaveBeenCalled();
+    });
+
+    it('fails the page on a fence with both words', async () => {
+      await expect(hast(fence('mermaid code diagram', source))).rejects.toThrow(
+        /a fence has both code and diagram/,
+      );
+    });
+
+    it('leaves the words on a fence in another language', async () => {
+      const tree = await mdast(fence('js code diagram', 'let a;'));
+      expect(all(tree, (n) => n.type === 'code').map((code) => code.meta)).toEqual([
+        'code diagram',
+      ]);
+    });
+
+    it('throws on a fences option that is not a mode', () => {
+      expect(() => remarkMermaid({ fences: 'some' as never })).toThrow(
+        /fences must be 'all' or 'marked'/,
+      );
+    });
+  });
+
   it('applies the figure classes and turns off captions and the lightbox', async () => {
     const tree = await hast(fence('mermaid', 'flowchart LR\n  A --> B'), {
       captions: false,

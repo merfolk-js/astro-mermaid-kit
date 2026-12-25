@@ -8,6 +8,13 @@ import { registerMotion } from './motion.js';
 
 export type Mode = 'light' | 'dark';
 
+/**
+ * With Mermaid's own look (`palette: 'mermaid'`), what marks a diagram and its drawing. The
+ * stylesheet's rules for the inside of a drawing (label weight, subgraph titles, the halo behind
+ * sequence messages, step badges) skip a marked one, so Mermaid's theme is all that styles it.
+ */
+export const PALETTE_ATTRIBUTE = 'data-palette';
+
 export function currentMode(darkSelector: string): Mode {
   return document.documentElement.matches(darkSelector) ? 'dark' : 'light';
 }
@@ -108,6 +115,8 @@ export function createRenderer(
       nodes.forEach((el, i) => {
         el.removeAttribute('data-processed');
         el.textContent = sources[i]!;
+        // Before the drawing exists, so it is never shown with the kit's own styles.
+        if (config.palette) el.setAttribute(PALETTE_ATTRIBUTE, config.palette);
       });
       try {
         // Loaded on demand so pages without diagrams never download the library.
@@ -143,8 +152,14 @@ export function createRenderer(
       // Mermaid empties a diagram before drawing it and leaves it empty when the drawing
       // fails, so put back the source of every diagram that has no drawing.
       nodes.forEach((el, i) => {
-        if (!el.querySelector('svg')) el.textContent = sources[i]!;
-        else nameDiagram(el);
+        const svg = el.querySelector('svg');
+        if (!svg) {
+          el.textContent = sources[i]!;
+          return;
+        }
+        nameDiagram(el);
+        // On the drawing too: the lightbox shows a copy of it outside this element.
+        if (config.palette) svg.setAttribute(PALETTE_ATTRIBUTE, config.palette);
       });
       try {
         await afterRender?.();

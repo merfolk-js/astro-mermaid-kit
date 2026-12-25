@@ -179,8 +179,9 @@ describe('step badge numbers in src/styles.css', () => {
   );
 
   it('covers the diagram on the page and its copy in the lightbox', () => {
-    expect(rules.map((rule) => rule.selector)).toEqual([
-      ':is(pre.mermaid, .mermaid-lightbox-inner) .edge-step-badge',
+    expect(rules.map((rule) => rule.selector.replace(/\s+/g, ' '))).toEqual([
+      ":is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner) " +
+        ":where(svg:not([data-palette='mermaid'])) .edge-step-badge",
     ]);
   });
 });

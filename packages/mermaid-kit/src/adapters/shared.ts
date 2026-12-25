@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import type { FigureNode, FigureOptions, FigureSlots } from '../figure.js';
 import { isResolvedWording, resolveCaptions } from '../captions.js';
 import type { CaptionOptions, CaptionWording } from '../captions.js';
+import { resolveFences } from '../fence-meta.js';
+import type { FenceMode } from '../fence-meta.js';
 import { resolveLangs } from '../langs.js';
 import type { ResolvedOptions } from '../options.js';
 
@@ -23,6 +25,12 @@ export interface InvalidFenceInfo {
 export type AdapterOptions = FigureOptions & {
   /** The fence languages that become figures. Default: `['mermaid']`. */
   langs: string[];
+  /**
+   * Which fences in `langs` are drawn. `'all'` (the default): every one but those with the word
+   * `code` after the language. `'marked'`: only those with the word `diagram`. A fence that is
+   * not drawn stays a code block, and is not checked by `validate`.
+   */
+  fences: FenceMode;
   validate: ResolvedOptions['validate'];
   /** Asked about each fence when `validate` is on. */
   isValid?: (source: string) => Promise<boolean>;
@@ -53,6 +61,7 @@ export const DEFAULTS: AdapterOptions = {
   sourceView: 'shiki',
   figureClasses: [],
   langs: ['mermaid'],
+  fences: 'all',
   validate: false,
 };
 
@@ -76,6 +85,7 @@ export function adapterOptions(
   }
   const o: AdapterOptions = { ...DEFAULTS, ...rest, ...wording };
   o.langs = resolveLangs(rest.langs);
+  o.fences = resolveFences(rest.fences);
   if (o.validate !== false && o.isValid === undefined) {
     throw new Error(`astro-mermaid-kit: ${pluginName} needs isValid when validate is on`);
   }
@@ -135,7 +145,8 @@ export function slotsFor(sourceView: FigureOptions['sourceView']): FigureSlots {
 
 /**
  * A diagram fence: a fence in one of `langs` that is not the source view's own copy. The copy is
- * left alone whatever its language.
+ * left alone whatever its language. Whether the fence is drawn is then `planFence`'s to say, from
+ * the words on its line and the `fences` option.
  */
 export const isDiagramFence = (
   node: { lang?: string | null | undefined; meta?: string | null | undefined },

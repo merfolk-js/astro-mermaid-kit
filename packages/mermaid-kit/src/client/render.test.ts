@@ -305,6 +305,46 @@ describe('rendering with the kit init config', () => {
   });
 });
 
+describe("Mermaid's own look", () => {
+  const stock: ClientConfig = {
+    darkSelector: 'html.dark',
+    lightbox: true,
+    light: { theme: 'default' },
+    dark: { theme: 'dark' },
+    palette: 'mermaid',
+  };
+
+  it('marks each diagram before Mermaid draws it, and each drawing after', async () => {
+    let markedBeforeDrawing: boolean | undefined;
+    mermaidApi.run.mockImplementation(async () => {
+      const pre = document.querySelector('pre.mermaid')!;
+      markedBeforeDrawing = pre.getAttribute('data-palette') === 'mermaid';
+      pre.innerHTML = '<svg></svg>';
+    });
+    await createRenderer(stock).render('light');
+    expect(markedBeforeDrawing).toBe(true);
+    expect(document.querySelector('pre.mermaid > svg')!.getAttribute('data-palette')).toBe(
+      'mermaid',
+    );
+    expect(mermaidApi.initialize).toHaveBeenLastCalledWith({ theme: 'default' });
+  });
+
+  it('marks the new drawing after a change of mode', async () => {
+    const renderer = createRenderer(stock);
+    await renderer.render('light');
+    await renderer.render('dark');
+    expect(mermaidApi.initialize).toHaveBeenLastCalledWith({ theme: 'dark' });
+    expect(document.querySelector('pre.mermaid > svg')!.getAttribute('data-palette')).toBe(
+      'mermaid',
+    );
+  });
+
+  it("marks nothing with a palette of the kit's", async () => {
+    await createRenderer(config).render('light');
+    expect(document.querySelector('[data-palette]')).toBeNull();
+  });
+});
+
 describe('icon packs', () => {
   const withPacks: ClientConfig = {
     ...config,

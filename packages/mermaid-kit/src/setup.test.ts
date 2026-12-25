@@ -46,6 +46,21 @@ describe('resolveAssets', () => {
     });
   });
 
+  it("gives Mermaid's own look its themes, the mark for the runtime and the figure's three colours", () => {
+    const { clientConfig, paletteCss: css } = resolveAssets({
+      palette: 'mermaid',
+      darkSelector: 'html.dark',
+    });
+    expect(clientConfig).toMatchObject({
+      palette: 'mermaid',
+      light: { theme: 'default' },
+      dark: { theme: 'dark' },
+    });
+    expect(clientConfig.light).not.toHaveProperty('themeVariables');
+    expect(css).toBe(paletteCss('mermaid', 'html.dark'));
+    expect(css.match(/--mermaid-/g)).toHaveLength(6);
+  });
+
   it('gives a client config that survives JSON, so a build can write it into a page', () => {
     const { clientConfig } = resolveAssets();
     expect(JSON.parse(JSON.stringify(clientConfig))).toEqual(clientConfig);

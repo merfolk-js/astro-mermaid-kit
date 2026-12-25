@@ -8,7 +8,8 @@ import type { ResolvedOptions } from '../options.js';
  * both name it the same way. The hash covers everything that changes the picture: the
  * source, the light palette, the merged Mermaid config, the format, the scale and the `motion`
  * option when it is on (off, a name is what it was before the option existed). Feed images are
- * always drawn light, so the dark palette is left out.
+ * always drawn light, so the dark palette is left out. With `palette: 'mermaid'` there is no
+ * palette, and its name stands in for one.
  */
 export function diagramImagePath(
   source: string,
@@ -18,7 +19,7 @@ export function diagramImagePath(
   const scale = o.feed ? o.feed.scale : null;
   const input = JSON.stringify([
     source,
-    o.palette.light,
+    o.palette === 'mermaid' ? o.palette : o.palette.light,
     mermaidInitConfig(o, 'light'),
     format,
     scale,

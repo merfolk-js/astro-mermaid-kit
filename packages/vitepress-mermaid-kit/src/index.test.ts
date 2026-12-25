@@ -53,6 +53,27 @@ describe("withMermaidKit, in VitePress's Markdown renderer", () => {
     expect(html).toContain('<pre><code>flowchart LR</code></pre>');
   });
 
+  it('leaves a fence with code to VitePress, without the word', async () => {
+    const html = await render(FLOWCHART.replace('mermaid', 'mermaid code'));
+    expect(html).toMatch(/^<div class="language-mermaid vp-adaptive-theme"><button/);
+    expect(html).toContain('<span class="lang">mermaid</span>');
+    expect(html).not.toContain('mermaid-figure');
+  });
+
+  it("with fences: 'marked', draws only a fence with diagram", async () => {
+    const html = await render(`${FLOWCHART}\n${FLOWCHART.replace('mermaid', 'mermaid diagram')}`, {
+      fences: 'marked',
+    });
+    expect(html.match(/<div class="mermaid-figure"/g)).toHaveLength(1);
+    expect(html).toMatch(/^<div class="language-mermaid vp-adaptive-theme"><button/);
+  });
+
+  it('throws on a fences option that is not a mode, when VitePress makes its renderer', async () => {
+    await expect(render(FLOWCHART, { fences: 'some' as never })).rejects.toThrow(
+      /fences must be 'all' or 'marked'/,
+    );
+  });
+
   it('leaves out the Enlarge button and the source view without the lightbox', async () => {
     const html = await render(FLOWCHART, { lightbox: false });
     expect(html).toContain('mermaid-figure');

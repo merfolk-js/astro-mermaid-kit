@@ -189,6 +189,23 @@ describe('langs', () => {
   });
 });
 
+describe('fences', () => {
+  const pluginOptions = async (options: MermaidKitOptions) => {
+    const processor = { name: 'unified', options: { remarkPlugins: [] as unknown[] } };
+    await setup(options, { processor });
+    return (processor.options.remarkPlugins[0] as [unknown, { fences: string }])[1];
+  };
+
+  it("hands the Markdown plugin 'all' by default, and 'marked' when set", async () => {
+    expect((await pluginOptions({})).fences).toBe('all');
+    expect((await pluginOptions({ fences: 'marked' })).fences).toBe('marked');
+  });
+
+  it('throws on a bad value when the config loads', async () => {
+    await expect(setup({ fences: 'none' as never })).rejects.toThrow(/fences must be/);
+  });
+});
+
 describe('injecting the runtime and the stylesheet', () => {
   it('injects the client with its config inlined', async () => {
     const { injectScript } = await setup({ lightbox: false, darkSelector: 'html.dark' });

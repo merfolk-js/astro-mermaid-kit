@@ -62,6 +62,24 @@ it('rejects bad palettes', () => {
   expect(() => resolvePalette({ preset: 'nope' as never })).toThrow(/palette/);
 });
 
+it("has no pair for 'mermaid', which is Mermaid's own themes and not a preset", () => {
+  expect(Object.keys(PRESETS)).toEqual(['neutral', 'rose-teal']);
+  expect(() => resolvePalette('mermaid' as never)).toThrow(
+    /^astro-mermaid-kit: palette 'mermaid' means Mermaid's own themes/,
+  );
+  expect(() => resolvePalette({ preset: 'mermaid' as never })).toThrow(
+    /preset "mermaid" is not a preset: write palette: 'mermaid'/,
+  );
+  // With overrides too: the themes take none.
+  expect(() =>
+    resolvePalette({ preset: 'mermaid' as never, light: { accent: '#123456' } }),
+  ).toThrow(/take no per-role overrides/);
+});
+
+it("types 'mermaid' as a palette option", () => {
+  expect(palettes.definePalette('mermaid')).toBe('mermaid');
+});
+
 it('prefixes errors with the package name', () => {
   expect(() => resolvePalette({ dark: { line: 'red' } })).toThrow(/^astro-mermaid-kit: palette/);
 });

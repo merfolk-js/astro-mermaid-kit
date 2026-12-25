@@ -37,6 +37,8 @@ const SEQUENCE = 'sequenceDiagram\n  Alice->>Bob: Hello\n  Bob-->>Alice: Hi\n';
 interface DrawOptions {
   reduced?: boolean;
   themeVariables?: Record<string, string>;
+  /** One of Mermaid's own themes, with no theme variables: what `palette: 'mermaid'` gives. */
+  theme?: 'default' | 'dark';
   /** Draw with stock Mermaid, without the extension. */
   stock?: boolean;
 }
@@ -48,7 +50,11 @@ async function draw(text: string, options: DrawOptions = {}): Promise<string> {
       motionExtension({ reducedMotion: () => options.reduced ?? false }),
     ]);
   }
-  mermaid.initialize({ theme: 'base', themeVariables: options.themeVariables ?? LIGHT });
+  mermaid.initialize(
+    options.theme
+      ? { theme: options.theme }
+      : { theme: 'base', themeVariables: options.themeVariables ?? LIGHT },
+  );
   return (await mermaid.render('diagram', text)).svg;
 }
 
@@ -403,6 +409,28 @@ describe('colours', () => {
     expect(outlineOf(root, 'down').getAttribute('stroke')).toBe(DARK.critBorderColor);
     expect(heads(root, 'e1')[0]!.getAttribute('fill')).toBe(DARK.nodeBorder);
   });
+
+  it.each(['default', 'dark'] as const)(
+    "takes the drawing's own colours in Mermaid's %s theme, where the kit passes no theme variables",
+    async (theme) => {
+      const root = parse(await draw(STORY, { theme }));
+      expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(4);
+      expect(all(root, `.${LIT_CLASS}`)).toHaveLength(5);
+      expect(all(root, `.${HEAD_CLASS}`)).toHaveLength(4);
+      // Mermaid's own paint for the dot and the highlight, and each light in its node's outline.
+      expect(root.querySelector('.edge-step-dot')!.getAttribute('fill')).toMatch(/^var\(/);
+      expect(root.querySelector('.edge-step-highlight')!.getAttribute('stroke')).toMatch(/^var\(/);
+      for (const id of ['client', 'down']) {
+        const light = outlineOf(root, id);
+        expect(light.getAttribute('stroke')).toMatch(/^var\(/);
+        expect(light.getAttribute('fill')).toBe('none');
+      }
+      // No colour of a palette's anywhere in it.
+      for (const colour of [LIGHT.nodeBorder, LIGHT.critBorderColor, DARK.nodeBorder]) {
+        expect(root.outerHTML).not.toContain(colour);
+      }
+    },
+  );
 
   it('still draws when a theme colour is not a plain hex colour', async () => {
     // Mermaid fails a diagram whose extension wrote a value it does not allow.

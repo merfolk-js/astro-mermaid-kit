@@ -70,11 +70,22 @@ export interface PalettePair {
 
 export type PresetName = 'neutral' | 'rose-teal';
 
-/** A preset name, or a preset (default `neutral`) with per-role overrides. */
+/**
+ * A preset name, a preset (default `neutral`) with per-role overrides, or `'mermaid'`: no palette
+ * of the kit's, so Mermaid draws with its own themes, `default` in light mode and `dark` in dark
+ * mode. `'mermaid'` is not a preset: it has no roles to override.
+ */
 export type PaletteOption =
   | PresetName
+  | 'mermaid'
   | {
       preset?: PresetName;
       light?: Partial<MermaidPalette>;
       dark?: Partial<MermaidPalette>;
     };
+
+/** The `palette` option resolved: a full pair, or `'mermaid'` for Mermaid's own themes. */
+export type ResolvedPalette = PalettePair | 'mermaid';
+
+/** The roles the figure's own styles read: the dialog's background, the caption and its links. */
+export type FigureColours = Pick<MermaidPalette, 'page' | 'text' | 'line'>;

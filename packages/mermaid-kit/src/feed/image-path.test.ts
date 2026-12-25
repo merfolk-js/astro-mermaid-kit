@@ -44,6 +44,21 @@ describe('diagramImagePath', () => {
     ).toBe(base);
   });
 
+  it("has a name of its own with Mermaid's own look, which has no palette", () => {
+    const stock = diagramImagePath(SOURCE, resolve({ palette: 'mermaid' }), 'png');
+    expect(stock).toMatch(/^_mermaid\/[0-9a-f]{16}\.png$/);
+    expect(stock).not.toBe(base);
+    expect(stock).toBe(diagramImagePath(SOURCE, resolve({ palette: 'mermaid' }), 'png'));
+    // The theme is part of the picture.
+    expect(
+      diagramImagePath(
+        SOURCE,
+        resolve({ palette: 'mermaid', mermaidConfig: { theme: 'forest' } }),
+        'png',
+      ),
+    ).not.toBe(stock);
+  });
+
   it('changes with mermaidConfig', () => {
     expect(
       diagramImagePath(SOURCE, resolve({ mermaidConfig: { flowchart: { curve: 'step' } } }), 'png'),
