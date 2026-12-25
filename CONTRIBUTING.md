@@ -104,26 +104,13 @@ If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually exp
 match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
 
-### First release of the Starlight plugin
+### The Starlight plugin's trusted publisher
 
-`packages/starlight-mermaid/package.json` has `"private": true`, which keeps the workflow and
-`npm publish` from publishing it. npm only lets you add a trusted publisher to a package that
-exists, so the first version is published by hand:
-
-1. Release a kit version above 0.7.0 first. The plugin needs `wrappedBy` in `mermaidKit()`, which
-   0.7.0 does not have, and `workspace:^` becomes `^<the kit's version>` when it is packed.
-2. On a branch from that `main`, remove `"private": true`, give the changelog's "Unreleased" section
-   the version, and remove the notes that it is not on npm yet from `README.md` and
-   `docs-site/src/content/docs/starlight.md`.
-3. Publish that commit from your machine, signed in to npm with 2FA as an owner of `merfolk-js`:
-   `pnpm install && pnpm build`, then in `packages/starlight-mermaid`,
-   `pnpm pack && npm publish ./merfolk-js-starlight-mermaid-0.1.0.tgz --access public`.
-4. Merge the branch. The workflow finds the version on npm and does nothing. Tag the commit
-   `starlight-mermaid-v0.1.0` by hand.
-5. Right before the next version bump merges, add the trusted publisher on npmjs.com, in the
-   package's Settings, Trusted publishing, GitHub Actions: organization `merfolk-js`, repository
-   `astro-mermaid-kit`, workflow `release.yml`, environment `npm`, and allow `npm publish`. It
-   expires after 2 days without a publish.
+`@merfolk-js/starlight-mermaid` 0.1.0 was published by hand, because npm only lets you add a trusted
+publisher to a package that exists. Right before the plugin's next version bump merges, add one on
+npmjs.com, in the package's Settings, Trusted publishing, GitHub Actions: organization `merfolk-js`,
+repository `astro-mermaid-kit`, workflow `release.yml`, environment `npm`, and allow `npm publish`.
+It expires after 2 days without a publish.
 
 ## Docs site
 

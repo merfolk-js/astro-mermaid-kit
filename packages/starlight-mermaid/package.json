@@ -1,7 +1,6 @@
 {
   "name": "@merfolk-js/starlight-mermaid",
   "version": "0.1.0",
-  "private": true,
   "description": "Starlight plugin for Mermaid diagrams: figures, captions, lightbox and highlighted source, in one line.",
   "keywords": [
     "starlight",
