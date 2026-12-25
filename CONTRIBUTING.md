@@ -110,8 +110,8 @@ verbose log.
 `npm publish` from publishing it. npm only lets you add a trusted publisher to a package that
 exists, so the first version is published by hand:
 
-1. Release a kit version above 0.6.1 first. The plugin needs `wrappedBy` in `mermaidKit()`, which
-   0.6.1 does not have, and `workspace:^` becomes `^<the kit's version>` when it is packed.
+1. Release a kit version above 0.7.0 first. The plugin needs `wrappedBy` in `mermaidKit()`, which
+   0.7.0 does not have, and `workspace:^` becomes `^<the kit's version>` when it is packed.
 2. On a branch from that `main`, remove `"private": true`, give the changelog's "Unreleased" section
    the version, and remove the notes that it is not on npm yet from `README.md` and
    `docs-site/src/content/docs/starlight.md`.
