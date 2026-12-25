@@ -1,4 +1,4 @@
-// Checks each packed tarball's file list, then installs them into copies of five fixtures outside
+// Checks each packed tarball's file list, then installs them into copies of six fixtures outside
 // the workspace, each with its own install, and builds them. This proves what a site installing
 // from npm gets: the `files` and `exports` fields, the licence and README, and that
 // `<MermaidDiagram>`, which ships as source and imports `@merfolk-js/astro-mermaid-kit/internal` and
@@ -10,8 +10,9 @@
 //   `astro-expressive-code`, so under pnpm neither the site nor the kit can import it by name.
 // - starlight-plugin-unified: `@merfolk-js/starlight-mermaid`. The site does not depend on the kit,
 //   so under pnpm it cannot import the kit by name, and the kit has to find its own modules.
-// The fifth, plain-satteri, has no Astro: it installs with strict peer dependencies, which fails if
-// the kit requires `astro`, and builds with its own script.
+// The last two, plain-satteri and plain-markdown-it, have no Astro: they install with strict peer
+// dependencies, which fails if the kit requires `astro` or the other Markdown processor, and build
+// with their own script.
 // Run `pnpm build` first. Set KEEP_PACKED_INSTALL=1 to keep the temp dir.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -88,6 +89,12 @@ const SITES = [
   },
   {
     fixture: 'plain-satteri',
+    astro: false,
+    expressiveCode: false,
+    checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],
+  },
+  {
+    fixture: 'plain-markdown-it',
     astro: false,
     expressiveCode: false,
     checks: [{ page: 'flowchart/index.html', needs: [...FIGURE, 'class="mermaid-caption"'] }],

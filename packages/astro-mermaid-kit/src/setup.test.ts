@@ -69,6 +69,7 @@ const { exports } = JSON.parse(readFileSync(join(SRC, '..', 'package.json'), 'ut
 const ASTRO_FREE = [
   './satteri',
   './remark',
+  './markdown-it',
   './client',
   './palettes',
   './mermaid-config',

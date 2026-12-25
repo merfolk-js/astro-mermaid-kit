@@ -11,6 +11,8 @@ on an Astro site. It needs a bundler, such as [Vite](https://vite.dev/), for the
 pnpm add @merfolk-js/astro-mermaid-kit mermaid satteri
 ```
 
+With another Markdown processor, install that instead of `satteri`.
+
 ## Resolve the options
 
 `resolveAssets()` from `@merfolk-js/astro-mermaid-kit/setup` takes the `palette`, `darkSelector`,
@@ -44,6 +46,37 @@ With unified, add `remarkMermaid` from `@merfolk-js/astro-mermaid-kit/remark` be
 the ones given to `resolveAssets()`: to turn the lightbox off, pass `lightbox: false` to both.
 
 Put `paletteCss` in the page's `<head>`, so the colours are there before anything is drawn.
+
+### markdown-it
+
+With [markdown-it](https://github.com/markdown-it/markdown-it) 14 or later, use
+`markdownItMermaid`:
+
+```js
+// build.js
+import { markdownItMermaid } from '@merfolk-js/astro-mermaid-kit/markdown-it';
+import MarkdownIt from 'markdown-it';
+
+const md = new MarkdownIt().use(markdownItMermaid);
+const html = md.render(markdown);
+```
+
+It gives the same figure as the other two plugins. Every other fence goes to the fence rule that was
+there before, so your highlighter still runs on it. If a plugin replaces the fence rule instead of
+wrapping it, add that plugin first.
+
+Its options, the second argument of `use()`, are `captions`, `lightbox`, `figureClasses` and
+[`langs`](../options/#langs), as for the [other plugins](../manual-setup/), and two of its own:
+
+- `sourceView`: `'highlight'` (the default) shows what your `highlight` function returns for the
+  language `mermaid`, if that starts with `<pre`, and otherwise the source without colours. `'plain'`
+  never calls `highlight`. `false` leaves the source view out.
+- `attributes`: extra attributes for the figure and its caption, such as `{ 'v-pre': '' }` where Vue
+  compiles the page. For classes, use `figureClasses`.
+
+It does not take `validate`, and throws if you pass it: markdown-it renders synchronously, and
+checking a diagram is asynchronous. Check the diagrams in a separate step, or use one of the other
+plugins.
 
 ## Start the browser runtime
 

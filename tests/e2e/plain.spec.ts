@@ -1,7 +1,7 @@
 import { neutral } from '@merfolk-js/astro-mermaid-kit/palettes';
 import { collectErrors, expect, expectDiagramsRendered, rgb, test } from './helpers.js';
 
-// The site built without Astro (fixtures/plain-satteri), whose dark selector is `html.dark`.
+// The sites built without Astro (`PLAIN_SITES`), whose dark selector is `html.dark`.
 
 test('a diagram draws without a console error', async ({ page }) => {
   const errors = collectErrors(page);

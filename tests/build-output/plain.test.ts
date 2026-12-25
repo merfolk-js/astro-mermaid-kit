@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { figureHtml, page, pageScripts, parse, PLAIN } from './fixtures.js';
+import { figureHtml, page, pageScripts, parse, PLAIN_SITES } from './fixtures.js';
 
 interface Manifest {
   dependencies?: Record<string, string>;
@@ -47,16 +47,18 @@ function installedTree(dir: string, names = new Set<string>(), seen = new Set<st
   return names;
 }
 
-describe('the site without Astro', () => {
-  it('installs no Astro package', () => {
-    const names = [...installedTree(PLAIN.dir)];
+describe.each(PLAIN_SITES)('$name, a site without Astro', (site) => {
+  it('installs no Astro package, and no other Markdown processor', () => {
+    const names = [...installedTree(site.dir)];
     // Guards the walk: it reached the kit's own dependencies.
-    expect(names).toEqual(expect.arrayContaining(['satteri', '@merfolk-js/mermaid-lightbox']));
+    expect(names).toEqual(expect.arrayContaining([site.processor, '@merfolk-js/mermaid-lightbox']));
     expect(names.filter((name) => /^(astro$|astro-|@astrojs\/)/.test(name))).toEqual([]);
+    const processors = PLAIN_SITES.map(({ processor }) => processor as string);
+    expect(names.filter((name) => processors.includes(name))).toEqual([site.processor]);
   });
 
   it('has the full figure markup', () => {
-    const doc = parse(page(PLAIN, 'flowchart'));
+    const doc = parse(page(site, 'flowchart'));
     const source = 'flowchart LR\n  A[Start] --> B{Ready?}\n  B -->|Yes| C[Ship]\n  B -->|No| A';
     const pre = doc.querySelector('div.mermaid-figure > pre.mermaid')!;
     expect(pre.getAttribute('data-diagram')).toBe(source);
@@ -73,7 +75,7 @@ describe('the site without Astro', () => {
   });
 
   it('has a caption written on the fence', () => {
-    const doc = parse(page(PLAIN, 'written-caption'));
+    const doc = parse(page(site, 'written-caption'));
     expect(figureHtml(doc.body)).toContain('mermaid-caption-text');
     expect(doc.querySelector('p.mermaid-caption')!.textContent).toBe(
       'A Mermaid flowchart: Login flow',
@@ -81,15 +83,15 @@ describe('the site without Astro', () => {
   });
 
   it('links the stylesheet, the palette and a script that loads Mermaid on demand', () => {
-    const doc = parse(page(PLAIN, 'flowchart'));
+    const doc = parse(page(site, 'flowchart'));
     expect(doc.querySelector('style')!.textContent).toMatch(
       /^:root\{--mermaid-page:.*\}html\.dark\{--mermaid-page:/,
     );
     const href = doc.querySelector('link[rel="stylesheet"]')!.getAttribute('href')!;
-    const css = readFileSync(join(PLAIN.dir, 'dist', href), 'utf8');
+    const css = readFileSync(join(site.dir, 'dist', href), 'utf8');
     expect(css).toContain('.mermaid-figure');
 
-    const scripts = pageScripts(join(PLAIN.dir, 'dist'), doc).join('\n');
+    const scripts = pageScripts(join(site.dir, 'dist'), doc).join('\n');
     expect(scripts).toContain('html.dark');
     // Mermaid is over 400 kB; what loads with the page is the kit's runtime alone.
     expect(scripts.length).toBeLessThan(50_000);
