@@ -6,6 +6,8 @@ the repository root. The package is on 0.x, so a minor release may change option
 
 ## Unreleased
 
+## 0.2.0
+
 ### Added
 
 - `/components`, `/palettes` and `/mermaid-config`, which pass on the kit's entries of the same names.
