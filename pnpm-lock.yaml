@@ -362,7 +362,7 @@ importers:
         version: 13.0.0(@mermaid-js/core@13.0.0)
       '@mermaid-lint/core':
         specifier: '>=0.79.0'
-        version: 0.84.1
+        version: 0.79.0
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
