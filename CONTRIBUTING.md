@@ -18,14 +18,14 @@ Run these from the repository root.
 
 | Script                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the kit first: the Starlight plugin and the VitePress package are compiled and tested against the kit's `dist/`.                                                                                                                                                                                                                                                              |
-| `pnpm typecheck`         | Builds the kit, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                     |
+| `pnpm build`             | Compiles each package in `packages/` to its `dist/`, the core first: the Astro and VitePress packages are compiled and tested against the core's `dist/`, and the Starlight plugin against the Astro package's.                                                                                                                                                                                                                    |
+| `pnpm typecheck`         | Builds the core, then type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                                    |
 | `pnpm test`              | The packages' unit tests (Vitest). Run `pnpm build` first.                                                                                                                                                                                                                                                                                                                                                                         |
 | `pnpm build:fixtures`    | Builds every fixture site, and satteri-shiki again with `inject: false` into `dist-inject-off/`. Run `pnpm build` first.                                                                                                                                                                                                                                                                                                           |
 | `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                                                                |
 | `pnpm test:e2e`          | Browser tests (Playwright) on a preview of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, one spec each on the two plain sites and the VitePress site, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                           |
 | `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri, one of starlight-plugin-satteri and one of vitepress outside the workspace, and checks in Chromium that a diagram draws in `astro dev` (with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view) and in `vitepress dev`. A workspace link would hide dev-only failures. |
-| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified, plain-satteri, plain-markdown-it and vitepress outside the workspace, each with its own install, and builds them. The installs of the last three have strict peer dependencies on, so they fail if the kit requires `astro` or a Markdown processor the site does not use.                        |
+| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri, starlight-plugin-unified, plain-satteri, plain-markdown-it and vitepress outside the workspace, each with its own install, and builds them. The installs of the last three have strict peer dependencies on, so they fail if the core requires `astro` or a Markdown processor the site does not use.                       |
 | `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                                                                        |
 | `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                                                               |
 | `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                                                                |
@@ -49,12 +49,22 @@ E2E_PORT_BASE=4601 pnpm test:e2e
 
 ## Layout
 
-- `packages/astro-mermaid-kit/`: the kit. Unit tests sit beside the code as
-  `*.test.ts`. `.astro` and `.css` files ship as source; the rest is compiled by `tsc`.
-- `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the kit.
-  Rendering, and the check that the kit runs once, stay in the kit.
+In each package, unit tests sit beside the code as `*.test.ts`, and `tsc` compiles the TypeScript.
+
+- `packages/mermaid-kit/`: the core, with everything that does not need Astro: the figure builder,
+  the Markdown adapters, the browser runtime, the palettes, the stylesheet, the grammar, the options,
+  the feed code and the build state. It is private until its first release. A unit test fails if any
+  module in it names an Astro package, even for a type. `./internal` (for code that runs while a page
+  renders) and `./internal/build` (for the build around it) are for the packages below, not for sites.
+- `packages/astro-mermaid-kit/`: the published package, on top of the core: the integration, the
+  `.astro` components, which ship as source, and what only they use. Its other subpaths are files
+  that re-export the core's, and its `dist/styles.css` is a copy of the core's. Under pnpm a site
+  cannot resolve the core by name, so whatever a component, an injected script or `optimizeDeps`
+  names goes through this package.
+- `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the Astro
+  package. Rendering, and the check that the kit runs once, stay in that package.
 - `packages/vitepress-mermaid-kit/`: the VitePress package, private until its first release. It
-  depends on the kit. `src/index.ts` is the config side and runs in Node; `src/theme.ts` is the
+  depends on the core. `src/index.ts` is the config side and runs in Node; `src/theme.ts` is the
   browser side; `src/assets-module.ts` is the Vite plugin that passes the options from one to the
   other.
 - `fixtures/`: ten sites that depend on the packages as `workspace:*`. All but `plain-satteri`,
@@ -74,7 +84,7 @@ E2E_PORT_BASE=4601 pnpm test:e2e
     browser entry with Vite. plain-markdown-it uses markdown-it 14, the oldest the kit supports; the
     unit tests use 15.
   - `vitepress`: a VitePress site with pages of its own. It depends on the VitePress package and not
-    on the kit, as a real site does.
+    on the core, as a real site does.
   - `shared/`: the Markdown pages, layout and `<MermaidDiagram>` page every Astro fixture builds, and
     in `plain/` what the two sites without Astro share.
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
@@ -109,9 +119,10 @@ To release the kit, bump `version` in `packages/astro-mermaid-kit/package.json` 
 workflow passes on that push, the release workflow publishes the version if it is not on npm yet,
 by npm trusted publishing, then tags the tested commit `v<version>`. It runs three jobs:
 
-- `build` (read-only): checks whether the version is on npm, then installs, builds and packs the
-  tarball, checks that its `package.json` has no `workspace:` or `catalog:` ranges, and uploads it
-  as an artifact.
+- `build` (read-only): checks whether the version is on npm, and stops if one of the package's
+  `@merfolk-js/*` dependencies is not: `@merfolk-js/mermaid-kit` has to be published first, which
+  this workflow does not do. Then it installs, builds and packs the tarball, checks that its
+  `package.json` has no `workspace:` or `catalog:` ranges, and uploads it as an artifact.
 - `publish`: the only job with `id-token: write`, in the `npm` environment. It checks out nothing and installs nothing: it
   downloads the tarball, checks its SHA-256 and runs `npm publish --ignore-scripts` on it, so no
   dependency or build script runs while it can get a publish token.

@@ -25,7 +25,9 @@ See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup.
 ## VitePress
 
 For VitePress sites there is
-[`packages/vitepress-mermaid-kit`](packages/vitepress-mermaid-kit/README.md), which is not on npm yet.
+[`packages/vitepress-mermaid-kit`](packages/vitepress-mermaid-kit/README.md). Both are built on
+[`packages/mermaid-kit`](packages/mermaid-kit/README.md), which has the Markdown plugins, the browser
+runtime and the stylesheet for a site built with any other tool. Neither of these two is on npm yet.
 
 ## In this repository
 
