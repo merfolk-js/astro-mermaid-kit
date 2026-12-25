@@ -104,13 +104,28 @@ If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually exp
 match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
 
+### When the Starlight plugin needs a release
+
+The two packages have their own versions. The plugin depends on the kit with `workspace:^`, which
+is packed as `^<the kit's version>`. On 0.x that range takes the kit's patches but not its next minor:
+`^0.8.0` takes 0.8.1, not 0.9.0.
+
+- A kit patch needs no plugin release.
+- A kit minor needs one in the same pull request, or Starlight sites stay on the old kit. Bump the
+  plugin's minor if the kit's release breaks something for its users, and its patch if not. The
+  workflow publishes the kit first.
+
 ### The Starlight plugin's trusted publisher
 
-`@merfolk-js/starlight-mermaid` 0.1.0 was published by hand, because npm only lets you add a trusted
-publisher to a package that exists. Right before the plugin's next version bump merges, add one on
-npmjs.com, in the package's Settings, Trusted publishing, GitHub Actions: organization `merfolk-js`,
-repository `astro-mermaid-kit`, workflow `release.yml`, environment `npm`, and allow `npm publish`.
-It expires after 2 days without a publish.
+`@merfolk-js/starlight-mermaid` has a trusted publisher of its own, first used for 0.2.0. (0.1.0 was
+published by hand, because npm only lets you add one to a package that exists.) To list it, or to
+create it again, signed in to npm with 2FA as an owner of `merfolk-js`:
+
+```bash
+npm trust list @merfolk-js/starlight-mermaid
+npm trust github @merfolk-js/starlight-mermaid --file release.yml \
+  --repo merfolk-js/astro-mermaid-kit --env npm --allow-publish
+```
 
 ## Docs site
 
