@@ -26,12 +26,38 @@ const DASHES = 'animate[attributeName="stroke-dashoffset"]';
 /** The nodes the step edges join, in the order the story reaches them. */
 const STORY_NODES = ['client', 'gateway', 'api', 'rejected', 'db'];
 
+/** A class the motion extension writes, so its code is in the script that has this string. */
+const EXTENSION_CODE = 'mermaid-motion-pulse';
+/** The most the motion extension's script may weigh, minified and before compression, in bytes. */
+const EXTENSION_BUDGET = 12_000;
+
 const diagram = (page: Page) => page.locator('pre.mermaid > svg');
 const litOf = (svg: Locator, node: string) => svg.locator(`g.node[data-id="${node}"] > ${LIT}`);
 
 async function open(page: Page) {
   await page.goto('/motion/');
   await expectDiagramsRendered(page);
+}
+
+/**
+ * Opens `path` and returns the size in bytes of each script the page loaded that holds the motion
+ * extension's code: what the option adds to a page's weight.
+ */
+async function motionScripts(page: Page, path: string): Promise<number[]> {
+  const sizes: Promise<number | undefined>[] = [];
+  page.on('response', (response) => {
+    if (!new URL(response.url()).pathname.endsWith('.js')) return;
+    sizes.push(
+      response.body().then(
+        (body) => (body.includes(EXTENSION_CODE) ? body.length : undefined),
+        () => undefined,
+      ),
+    );
+  });
+  await page.goto(path);
+  if (await page.locator('pre.mermaid').count()) await expectDiagramsRendered(page);
+  await page.waitForLoadState('networkidle');
+  return (await Promise.all(sizes)).filter((size) => size !== undefined);
 }
 
 /** Checks the kit's motion is drawn in `svg`, in the colours of `mode`. */
@@ -224,6 +250,16 @@ test.describe('with the motion option', () => {
     await expectMotion(svg, 'light');
   });
 
+  test('the option costs one small script, and only on a page with a diagram', async ({ page }) => {
+    const loaded = await motionScripts(page, '/motion/');
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0]).toBeLessThan(EXTENSION_BUDGET);
+    // A page without a diagram loads neither Mermaid nor the extension.
+    await expect(page.locator('pre.mermaid')).toHaveCount(1);
+    expect(await motionScripts(page, '/plain/')).toEqual([]);
+    await expect(page.locator('pre.mermaid')).toHaveCount(0);
+  });
+
   test('a flowchart without animate or step edges gets nothing added', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/flowchart/');
@@ -237,6 +273,12 @@ test.describe('with the motion option', () => {
 test.describe('without the motion option', () => {
   test.beforeEach(({ fixture }) => {
     test.skip(fixture.motion, 'this fixture turns motion on');
+  });
+
+  test("a page never loads the motion extension's script", async ({ page }) => {
+    // The option is opt-in: a site that leaves it off pays no request for it, on any page.
+    expect(await motionScripts(page, '/motion/')).toEqual([]);
+    expect(await motionScripts(page, '/plain/')).toEqual([]);
   });
 
   test("the diagram keeps Mermaid's own motion, in both modes", async ({ page, fixture }) => {
