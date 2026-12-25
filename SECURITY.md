@@ -8,7 +8,7 @@ fixes.
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through
-[GitHub private vulnerability reporting](https://github.com/merfolk-js/astro-mermaid-kit/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/merfolk-js/mermaid-kit/security/advisories/new).
 
 Include what you found, the steps to reproduce it and the version or commit you tested. You can
 expect an acknowledgement within a few days. Fixes are published with a GitHub security advisory

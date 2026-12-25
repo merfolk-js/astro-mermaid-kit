@@ -167,8 +167,8 @@ describe("the docs site's header, footer and phone menu", () => {
     ]);
     expect(links).toEqual([
       ['npm', 'https://www.npmjs.com/package/@merfolk-js/astro-mermaid-kit'],
-      ['GitHub', 'https://github.com/merfolk-js/astro-mermaid-kit'],
-      ['Report an issue', 'https://github.com/merfolk-js/astro-mermaid-kit/issues/new'],
+      ['GitHub', 'https://github.com/merfolk-js/mermaid-kit'],
+      ['Report an issue', 'https://github.com/merfolk-js/mermaid-kit/issues/new'],
     ]);
   });
 
@@ -187,7 +187,7 @@ describe("the docs site's header, footer and phone menu", () => {
   it("links each docs page's source on GitHub from Edit page", () => {
     const edit = docsPage('getting-started').querySelector('a[href*="/edit/"]');
     expect(edit?.getAttribute('href')).toBe(
-      'https://github.com/merfolk-js/astro-mermaid-kit/edit/main/docs-site/src/content/docs/getting-started.md',
+      'https://github.com/merfolk-js/mermaid-kit/edit/main/docs-site/src/content/docs/getting-started.md',
     );
     expect(edit?.textContent).toContain('Edit page');
   });

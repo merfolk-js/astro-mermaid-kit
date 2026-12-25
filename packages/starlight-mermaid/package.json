@@ -29,7 +29,7 @@
   "homepage": "https://merfolk-astro.jasonworden.com/starlight/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/merfolk-js/astro-mermaid-kit.git",
+    "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
     "directory": "packages/starlight-mermaid"
   },
   "engines": {

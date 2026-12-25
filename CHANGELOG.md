@@ -5,6 +5,11 @@ release may change options or markup.
 
 ## Unreleased
 
+### Changed
+
+- The repository is now [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit). GitHub
+  redirects the old address. The packages' names on npm are unchanged.
+
 ## 0.8.0
 
 ### Added
