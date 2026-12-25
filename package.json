@@ -8,9 +8,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "pnpm --filter @merfolk-js/astro-mermaid-kit build",
-    "test": "pnpm --filter @merfolk-js/astro-mermaid-kit test",
-    "typecheck": "pnpm --filter @merfolk-js/astro-mermaid-kit typecheck",
+    "build": "pnpm --filter \"./packages/*\" build",
+    "test": "pnpm --filter \"./packages/*\" test",
+    "typecheck": "pnpm --filter \"./packages/*\" typecheck",
     "build:fixtures": "pnpm clean:fixtures && pnpm --filter \"./fixtures/*\" build && pnpm --filter fixture-satteri-shiki build:inject-off && pnpm docs:build",
     "clean:fixtures": "pnpm --filter \"./fixtures/*\" exec node -e \"for (const d of ['dist', 'dist-inject-off']) fs.rmSync(d, { recursive: true, force: true })\"",
     "docs:dev": "pnpm --filter docs-site dev",

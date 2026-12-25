@@ -561,6 +561,12 @@ from the kit's own test builds; yours will be close.
 - **With the option off**, the only trace is in the runtime script every site already loads: it is
   about 0.2 kB larger, gzipped, than in 0.6.1, for the code that reads the option.
 
+## Starlight
+
+A Starlight site can use a plugin, `@merfolk-js/starlight-mermaid`, in place of `mermaidKit()` and the
+grammar setup below. See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup
+and whether it has been released yet.
+
 ## Expressive Code
 
 On a site with Expressive Code, including Starlight, the source view is a real `mermaid` code block

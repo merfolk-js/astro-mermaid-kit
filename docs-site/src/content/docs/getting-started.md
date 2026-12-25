@@ -85,7 +85,7 @@ export default defineConfig({
 
 On Starlight, the same setting goes in
 `starlight({ expressiveCode: { shiki: { langs: [mermaidGrammar, mermaidInMarkdown] } } })`. This
-site does exactly that.
+site does exactly that. The [Starlight](../starlight/) plugin does both steps for you.
 
 On a Shiki site the kit adds both to `markdown.shikiConfig.langs` itself.
 
@@ -101,6 +101,7 @@ labels and math extensions.
 
 ## Next
 
+- [Starlight](../starlight/) sets up a Starlight site in one line.
 - [Options](../options/) lists every setting.
 - [Palettes](../palettes/) changes the colours.
 - [Feeds](../feeds/) puts diagrams in an RSS feed.

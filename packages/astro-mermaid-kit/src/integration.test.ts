@@ -578,3 +578,99 @@ describe('astro:build:done', () => {
     expect(logger.error).not.toHaveBeenCalled();
   });
 });
+
+describe('mermaidKit() on a site twice', () => {
+  /**
+   * Runs `mermaidKit()` twice on one site, as Astro does: every setup hook in list order, then the
+   * later hooks. Each integration is copied into the list, as Astro and Starlight do.
+   */
+  async function setupTwo(first: MermaidKitOptions, second: MermaidKitOptions) {
+    const remarkPlugins: unknown[] = [];
+    const kits = [mermaidKit(first), mermaidKit(second, { wrappedBy: 'a-plugin' })];
+    const config = {
+      base: '/',
+      root: pathToFileURL(`${cacheRoot}/`),
+      cacheDir: pathToFileURL(`${cacheRoot}/`),
+      integrations: kits.map(({ name, hooks }) => ({ name, hooks: { ...hooks } })),
+      markdown: { processor: { name: 'unified', options: { remarkPlugins } }, shikiConfig: {} },
+    };
+    const calls = kits.map(() => ({
+      updateConfig: vi.fn(),
+      injectScript: vi.fn(),
+      logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+    }));
+    for (const [i, { hooks }] of config.integrations.entries()) {
+      await hooks['astro:config:setup']!({ config, command: 'build', ...calls[i]! } as never);
+    }
+    return { kits, config, calls, remarkPlugins };
+  }
+
+  it('sets up the first and ignores the second, with one warning', async () => {
+    const { calls, remarkPlugins } = await setupTwo({ langs: ['one'] }, { langs: ['two'] });
+    expect(remarkPlugins).toHaveLength(1);
+    expect(remarkPlugins[0]).toEqual([remarkMermaid, expect.objectContaining({ langs: ['one'] })]);
+    const [first, second] = calls;
+    expect(first!.injectScript).toHaveBeenCalled();
+    expect(first!.logger.warn).not.toHaveBeenCalled();
+    expect(second!.injectScript).not.toHaveBeenCalled();
+    expect(second!.updateConfig).not.toHaveBeenCalled();
+    expect(second!.logger.warn).toHaveBeenCalledTimes(1);
+    expect(second!.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('remove mermaidKit() from integrations'),
+    );
+    const { readState } = await import('./state.js');
+    expect(readState().options.langs).toEqual(['one']);
+  });
+
+  it("leaves the first one's feed manifest alone", async () => {
+    const { kits, calls } = await setupTwo({}, {});
+    const { recordFeedImage, readManifest } = await import('./state.js');
+    await kits[0]!.hooks['astro:build:start']!({} as never);
+    recordFeedImage({ page: '/a/', source: 's', path: '/x.png' });
+    await kits[1]!.hooks['astro:build:start']!({} as never);
+    expect(readManifest()).toHaveLength(1);
+    const dir = pathToFileURL(`${cacheRoot}/dist/`);
+    await kits[1]!.hooks['astro:build:done']!({ dir, logger: calls[1]!.logger } as never);
+    expect(calls[1]!.logger.info).not.toHaveBeenCalled();
+  });
+
+  it('still runs when something replaced its hooks in the list', async () => {
+    // The fake site lists two kits, neither with this kit's own hook.
+    const { logger, processor } = await setup(
+      {},
+      { integrations: ['astro-mermaid-kit', 'astro-mermaid-kit'] },
+    );
+    expect(processor.options.mdastPlugins).toHaveLength(1);
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a kit that another package adds', () => {
+  it('names its optimiser entries through that package and adds its module resolver', async () => {
+    const updateConfig = vi.fn();
+    const kit = mermaidKit({}, { wrappedBy: '@merfolk-js/starlight-mermaid' });
+    await kit.hooks['astro:config:setup']!({
+      config: {
+        base: '/',
+        root: pathToFileURL(`${cacheRoot}/`),
+        cacheDir: pathToFileURL(`${cacheRoot}/`),
+        integrations: [],
+        markdown: { processor: { name: 'satteri', options: {} }, shikiConfig: {} },
+      },
+      command: 'dev',
+      updateConfig,
+      injectScript: vi.fn(),
+      logger: { warn: vi.fn() },
+    } as never);
+    const { vite } = updateConfig.mock.calls[0]![0];
+    expect(vite.plugins.map(({ name }: { name: string }) => name)).toEqual([
+      'astro-mermaid-kit:expressive-code',
+      'astro-mermaid-kit:modules',
+    ]);
+    expect(vite.optimizeDeps.include).toEqual([
+      '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit/client',
+      '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit/client/dev-deps',
+      '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
+    ]);
+  });
+});

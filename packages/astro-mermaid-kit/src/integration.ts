@@ -13,6 +13,8 @@ import { shikiThemeSettings } from './source-themes.js';
 import type { ShikiThemeSettings } from './source-themes.js';
 import { initState, paletteCssPath, recordShikiThemes, resetManifest } from './state.js';
 import { createValidator } from './validate.js';
+import { kitModules, throughWrapper } from './wrapper.js';
+import type { MermaidKitWrapper } from './wrapper.js';
 
 /** Integrations that bring Expressive Code. Starlight adds it inside its own setup hook. */
 const EXPRESSIVE_CODE_INTEGRATIONS = new Set(['astro-expressive-code', '@astrojs/starlight']);
@@ -67,17 +69,58 @@ function grammarFor(langs: string[]): typeof mermaidGrammar {
   return { ...mermaidGrammar, aliases: [...(mermaidGrammar.aliases ?? []), ...extra] };
 }
 
+/** The integration's name, which `isRepeated` looks for in the site's list. */
+const NAME = 'astro-mermaid-kit';
+
 const hasIntegration = (config: Pick<AstroConfig, 'integrations'>, name: string): boolean =>
   config.integrations.some((integration) => integration.name === name);
 
-export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
+/**
+ * Whether another `mermaidKit()` comes before this one in the site's integrations. Setup hooks run
+ * in list order, so that one is already set up. A Starlight plugin that adds the kit puts it right
+ * after Starlight, and a site may list `mermaidKit()` as well.
+ *
+ * An integration object is copied on its way into the list, by Astro and by Starlight, but its
+ * hooks are not, so the hook says which entry is this one. If it is not in the list, say because
+ * something wrapped the hook, this returns false: a kit that runs twice is better than none.
+ */
+function isRepeated(
+  { integrations }: Pick<AstroConfig, 'integrations'>,
+  setup: AstroIntegration['hooks']['astro:config:setup'],
+): boolean {
+  return (
+    integrations
+      .filter(({ name }) => name === NAME)
+      .findIndex(({ hooks }) => hooks['astro:config:setup'] === setup) > 0
+  );
+}
+
+/**
+ * The Astro integration. The second argument is for a package that adds the kit to a site itself:
+ * see `MermaidKitWrapper`.
+ */
+export function mermaidKit(
+  options: MermaidKitOptions = {},
+  wrapper: MermaidKitWrapper = {},
+): AstroIntegration {
+  // Set in astro:config:setup, read by the later hooks: a repeated kit does nothing in any of them.
+  let repeated = false;
   // Set in astro:config:setup and astro:config:done, read by the Vite plugin when it loads.
   let sourceView: ResolvedOptions['sourceView'] = false;
   let expressiveCodeRuns = false;
-  return {
-    name: 'astro-mermaid-kit',
+  const integration: AstroIntegration = {
+    name: NAME,
     hooks: {
       'astro:config:setup': async ({ config, command, updateConfig, injectScript, logger }) => {
+        repeated = isRepeated(config, integration.hooks['astro:config:setup']);
+        if (repeated) {
+          logger.warn(
+            'mermaidKit() is on this site twice, so the second one is ignored, its options ' +
+              'included. If a Starlight plugin such as starlightMermaid() adds it, remove ' +
+              'mermaidKit() from integrations and give the plugin its options.',
+          );
+          return;
+        }
         const site = detectSite(config);
         const resolved = resolveOptions(options, site);
         initState(config.cacheDir, resolved, { base: config.base, command });
@@ -126,13 +169,17 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
                 fromStarlight: site.starlight && !hasIntegration(config, 'astro-expressive-code'),
                 warn: (message) => logger.warn(message),
               }),
+              ...(wrapper.wrappedBy === undefined ? [] : [kitModules()]),
             ],
             optimizeDeps: {
-              include: [
-                '@merfolk-js/astro-mermaid-kit/client',
-                '@merfolk-js/astro-mermaid-kit/client/dev-deps',
-                '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
-              ],
+              include: throughWrapper(
+                [
+                  '@merfolk-js/astro-mermaid-kit/client',
+                  '@merfolk-js/astro-mermaid-kit/client/dev-deps',
+                  '@merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
+                ],
+                wrapper,
+              ),
             },
           },
         });
@@ -165,6 +212,7 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
       // Every integration's setup has run, Starlight's included, so the list says whether
       // Expressive Code really runs. Starlight with `expressiveCode: false` does not add it.
       'astro:config:done': ({ config, logger }) => {
+        if (repeated) return;
         // The final code themes, after every integration's setup, for the <MermaidDiagram>
         // source view on a Shiki site: it then matches a fence's, which Astro highlights itself.
         recordShikiThemes(
@@ -181,12 +229,13 @@ export function mermaidKit(options: MermaidKitOptions = {}): AstroIntegration {
         }
       },
       'astro:build:start': () => {
-        resetManifest();
+        if (!repeated) resetManifest();
       },
       // The feed route ran during prerendering and recorded the images it links to.
       'astro:build:done': async ({ dir, logger }) => {
-        await renderFeedImages({ dir, logger });
+        if (!repeated) await renderFeedImages({ dir, logger });
       },
     },
   };
+  return integration;
 }

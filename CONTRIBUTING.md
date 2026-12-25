@@ -16,19 +16,19 @@ and WebKit are needed by the browser tests only.
 
 Run these from the repository root.
 
-| Script                   | What it does                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`             | Compiles the package to `packages/astro-mermaid-kit/dist`.                                                                                                                                                                                                                                                                                           |
-| `pnpm typecheck`         | Type-checks the package, tests included.                                                                                                                                                                                                                                                                                                             |
-| `pnpm test`              | The package's unit tests (Vitest).                                                                                                                                                                                                                                                                                                                   |
-| `pnpm build:fixtures`    | Builds every fixture site, and satteri-shiki again with `inject: false` into `dist-inject-off/`. Run `pnpm build` first.                                                                                                                                                                                                                             |
-| `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                  |
-| `pnpm test:e2e`          | Browser tests (Playwright) on `astro preview` of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                    |
-| `pnpm test:dev`          | Packs the package, installs it into two copies of satteri-shiki and one of starlight-satteri outside the workspace, and checks in Chromium that a diagram draws in `astro dev`: with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view. A workspace link would hide dev-only failures. |
-| `pnpm test:packed`       | Packs the package, installs the tarball into copies of satteri-shiki, satteri-ec and starlight-satteri outside the workspace, each with its own install, and builds them.                                                                                                                                                                            |
-| `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                          |
-| `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                 |
-| `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                  |
+| Script                   | What it does                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`             | Compiles each package to its `dist/`.                                                                                                                                                                                                                                                                                                                                                    |
+| `pnpm typecheck`         | Type-checks the packages, tests included.                                                                                                                                                                                                                                                                                                                                                |
+| `pnpm test`              | The packages' unit tests (Vitest).                                                                                                                                                                                                                                                                                                                                                       |
+| `pnpm build:fixtures`    | Builds every fixture site, and satteri-shiki again with `inject: false` into `dist-inject-off/`. Run `pnpm build` first.                                                                                                                                                                                                                                                                 |
+| `pnpm test:build-output` | Checks each fixture's `dist/`. Some tests build fixtures again with other settings.                                                                                                                                                                                                                                                                                                      |
+| `pnpm test:e2e`          | Browser tests (Playwright) on `astro preview` of each fixture and of the docs site: every spec in Chromium, the smoke spec in Firefox and WebKit on two fixtures, and axe on the docs site. Then `pnpm test:dev`.                                                                                                                                                                        |
+| `pnpm test:dev`          | Packs the packages, installs them into two copies of satteri-shiki, one of starlight-satteri and one of starlight-plugin-satteri outside the workspace, and checks in Chromium that a diagram draws in `astro dev`: with the injected runtime, with `<MermaidAssets />`, and from `<MermaidDiagram>` with an Expressive Code source view. A workspace link would hide dev-only failures. |
+| `pnpm test:packed`       | Packs the packages, installs the tarballs into copies of satteri-shiki, satteri-ec, starlight-satteri and starlight-plugin-unified outside the workspace, each with its own install, and builds them.                                                                                                                                                                                    |
+| `pnpm format:check`      | Prettier. `pnpm format` rewrites the files.                                                                                                                                                                                                                                                                                                                                              |
+| `pnpm docs:lint`         | The docs site's Baseline check (ESLint): CSS and browser JavaScript outside its browser support target. See "Browser support" below.                                                                                                                                                                                                                                                     |
+| `pnpm lint:workflows`    | actionlint and zizmor on `.github`. Neither is on npm: `brew bundle` installs them.                                                                                                                                                                                                                                                                                                      |
 
 A full local check, in the order CI runs it (`pnpm lint:workflows` needs actionlint and zizmor,
 which `brew bundle` installs):
@@ -40,15 +40,21 @@ pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 
 ## Layout
 
-- `packages/astro-mermaid-kit/`: the published package. Unit tests sit beside the code as
+- `packages/astro-mermaid-kit/`: the kit. Unit tests sit beside the code as
   `*.test.ts`. `.astro` and `.css` files ship as source; the rest is compiled by `tsc`.
-- `fixtures/`: five sites that depend on the package as `workspace:*`.
+- `packages/starlight-mermaid/`: the Starlight plugin, a thin wrapper that depends on the kit.
+  Rendering, and the check that the kit runs once, stay in the kit.
+- `fixtures/`: seven sites that depend on the packages as `workspace:*`.
   - `satteri-shiki`: Astro's defaults. Also built with `inject: false`, where only its `/assets/`
     page uses the layout with `<MermaidAssets />`.
   - `satteri-ec`: Sätteri with Expressive Code, and an RSS feed for the feed tests.
   - `unified-shiki`: the unified processor with Shiki.
   - `starlight-satteri` and `starlight-unified`: Starlight on each processor, with validation on.
     Their `/starlight-component/` page is `<MermaidDiagram>` in a Starlight page.
+  - `starlight-plugin-satteri` and `starlight-plugin-unified`: the same two, set up by the Starlight
+    plugin. The kit is a dev dependency, for the build that lists `mermaidKit()` as well. A
+    workspace always resolves the kit, so only the packed and dev checks show what a site that
+    installed the plugin alone can import.
   - `shared/`: the Markdown pages, layout and `<MermaidDiagram>` page every fixture builds.
 - `tests/build-output/`: Vitest suites that read the fixtures' `dist/`. `fixtures.ts` lists the
   fixtures.
@@ -64,7 +70,7 @@ pnpm build:fixtures && pnpm test:build-output && pnpm test:e2e
 ## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Add changes to the
-"Unreleased" section of `CHANGELOG.md`.
+"Unreleased" section of `CHANGELOG.md`, or of `packages/starlight-mermaid/CHANGELOG.md` for the plugin.
 
 Releases are off until the repository variable `NPM_RELEASE_ENABLED` is set to `true` (Settings,
 Secrets and variables, Actions, Variables). Create the npm trusted publisher for this repository,
@@ -76,7 +82,7 @@ A new trusted publisher expires after 2 days unless a publish through it succeed
 before the version bump merges. An expired one can't be renewed: delete it on npmjs.com and create
 it again.
 
-To release, bump `version` in `packages/astro-mermaid-kit/package.json` on `main`. When the `ci`
+To release the kit, bump `version` in `packages/astro-mermaid-kit/package.json` on `main`. When the `ci`
 workflow passes on that push, the release workflow publishes the version if it is not on npm yet,
 by npm trusted publishing, then tags the tested commit `v<version>`. It runs three jobs:
 
@@ -89,9 +95,35 @@ by npm trusted publishing, then tags the tested commit `v<version>`. It runs thr
 - `tag`: tags the commit with `contents: write` and no `id-token`. If only this job fails, re-run
   the failed jobs; the version is not published again.
 
+`build-starlight`, `publish-starlight` and `tag-starlight` run the same steps for
+`packages/starlight-mermaid`, after the kit's, and tag `starlight-mermaid-v<version>`. The kit's
+jobs need nothing from them, so a plugin release that fails does not stop the kit's. A release stops
+if a `@merfolk-js` package it depends on is not on npm.
+
 If `publish` fails with E404 or ENEEDAUTH, the trusted publisher has usually expired or doesn't
 match this repository, `release.yml` and the `npm` environment. Re-run the failed jobs with debug logging on to get npm's
 verbose log.
+
+### First release of the Starlight plugin
+
+`packages/starlight-mermaid/package.json` has `"private": true`, which keeps the workflow and
+`npm publish` from publishing it. npm only lets you add a trusted publisher to a package that
+exists, so the first version is published by hand:
+
+1. Release a kit version above 0.7.0 first. The plugin needs `wrappedBy` in `mermaidKit()`, which
+   0.7.0 does not have, and `workspace:^` becomes `^<the kit's version>` when it is packed.
+2. On a branch from that `main`, remove `"private": true`, give the changelog's "Unreleased" section
+   the version, and remove the notes that it is not on npm yet from `README.md` and
+   `docs-site/src/content/docs/starlight.md`.
+3. Publish that commit from your machine, signed in to npm with 2FA as an owner of `merfolk-js`:
+   `pnpm install && pnpm build`, then in `packages/starlight-mermaid`,
+   `pnpm pack && npm publish ./merfolk-js-starlight-mermaid-0.1.0.tgz --access public`.
+4. Merge the branch. The workflow finds the version on npm and does nothing. Tag the commit
+   `starlight-mermaid-v0.1.0` by hand.
+5. Right before the next version bump merges, add the trusted publisher on npmjs.com, in the
+   package's Settings, Trusted publishing, GitHub Actions: organization `merfolk-js`, repository
+   `astro-mermaid-kit`, workflow `release.yml`, environment `npm`, and allow `npm publish`. It
+   expires after 2 days without a publish.
 
 ## Docs site
 

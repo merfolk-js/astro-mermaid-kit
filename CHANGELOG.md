@@ -5,6 +5,20 @@ release may change options or markup.
 
 ## Unreleased
 
+### Added
+
+- A Starlight plugin, `@merfolk-js/starlight-mermaid`, sets up the kit in one line. It is its own
+  package, with its own [changelog](packages/starlight-mermaid/CHANGELOG.md).
+- `mermaidKit()` takes a second argument, `{ wrappedBy: '<package>' }`, for a package that adds the
+  kit to a site itself, as that plugin does. The kit then finds its own modules when the site has not
+  installed it, where the build used to fail on `@merfolk-js/astro-mermaid-kit/styles.css`.
+
+### Fixed
+
+- `mermaidKit()` on a site twice is set up once. The first in `integrations` is used, with its
+  options, and the build logs a warning about the second. The build used to fail with "Identifier
+  `start` has already been declared".
+
 ## 0.7.0
 
 ### Added

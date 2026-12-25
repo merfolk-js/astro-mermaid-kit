@@ -2,7 +2,9 @@
 // packed tarball installed:
 // - satteri-shiki with the injected runtime, and again with inject: false and <MermaidAssets />;
 // - starlight-satteri, where <MermaidDiagram> gets Expressive Code's <Code> through Starlight.
-//   It has its own install, so `astro-expressive-code` is only where pnpm puts Starlight's copy.
+//   It has its own install, so `astro-expressive-code` is only where pnpm puts Starlight's copy;
+// - starlight-plugin-satteri, which installs the Starlight plugin and not the kit, so the kit is only
+//   where pnpm puts the plugin's copy.
 // A workspace link hides dev-only failures (Vite optimises a linked package differently from an
 // installed one), so this uses real installs. Run `pnpm build` first.
 // Set KEEP_DEV_CHECK=1 to keep the temp dir.
@@ -12,25 +14,28 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FIXTURE, cleanEnv, installCopy, pack, root } from './packed-copy.mjs';
 
-/** The folders under the temp dir that hold the two installs, and the Expressive Code site. */
+/** The folders under the temp dir that hold the installs, and the two Starlight sites. */
 const SHIKI_DIR = 'shiki-site';
 const EXPRESSIVE_CODE_DIR = 'expressive-code-site';
 const EXPRESSIVE_CODE_FIXTURE = 'starlight-satteri';
+const PLUGIN_DIR = 'starlight-plugin-site';
+const PLUGIN_FIXTURE = 'starlight-plugin-satteri';
 
 const temp = mkdtempSync(join(tmpdir(), 'astro-mermaid-kit-dev-'));
 let failed = false;
 try {
-  const tarball = pack(temp);
+  const tarballs = pack(temp);
   // Each install in its own folder, side by side: an install inside another's folder would
   // run the outer one's Astro.
-  for (const dir of [SHIKI_DIR, EXPRESSIVE_CODE_DIR]) mkdirSync(join(temp, dir));
-  installCopy(join(temp, SHIKI_DIR), tarball);
+  for (const dir of [SHIKI_DIR, EXPRESSIVE_CODE_DIR, PLUGIN_DIR]) mkdirSync(join(temp, dir));
+  installCopy(join(temp, SHIKI_DIR), tarballs);
   // A second copy for the inject-off server, so the two dev servers keep separate Vite caches.
   // It shares the install and ../shared with the first.
   cpSync(join(temp, SHIKI_DIR, FIXTURE), join(temp, SHIKI_DIR, `${FIXTURE}-inject-off`), {
     recursive: true,
   });
-  installCopy(join(temp, EXPRESSIVE_CODE_DIR), tarball, EXPRESSIVE_CODE_FIXTURE);
+  installCopy(join(temp, EXPRESSIVE_CODE_DIR), tarballs, EXPRESSIVE_CODE_FIXTURE);
+  installCopy(join(temp, PLUGIN_DIR), tarballs, PLUGIN_FIXTURE);
   execFileSync('pnpm', ['exec', 'playwright', 'test', '--config', 'playwright.dev.config.ts'], {
     cwd: root,
     stdio: 'inherit',
@@ -46,5 +51,6 @@ try {
 
 if (failed) process.exit(1);
 console.log(
-  'dev-check: diagrams draw in astro dev, injected, from <MermaidAssets /> and with Expressive Code',
+  'dev-check: diagrams draw in astro dev, injected, from <MermaidAssets />, with Expressive Code ' +
+    'and from the Starlight plugin',
 );

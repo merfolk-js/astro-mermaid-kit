@@ -1,0 +1,71 @@
+{
+  "name": "@merfolk-js/starlight-mermaid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Starlight plugin for Mermaid diagrams: figures, captions, lightbox and highlighted source, in one line.",
+  "keywords": [
+    "starlight",
+    "starlight-plugin",
+    "withastro",
+    "astro",
+    "mermaid",
+    "diagrams"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/jasonworden"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/jasonworden"
+    }
+  ],
+  "homepage": "https://merfolk-astro.jasonworden.com/starlight/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merfolk-js/astro-mermaid-kit.git",
+    "directory": "packages/starlight-mermaid"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": ">=0.43.0",
+    "astro": "^7.0.0",
+    "mermaid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "@types/node": "^26.6.6",
+    "astro": "7.5.1",
+    "mermaid": "^13.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@merfolk-js/astro-mermaid-kit": "workspace:^"
+  }
+}

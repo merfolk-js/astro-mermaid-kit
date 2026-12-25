@@ -55,6 +55,23 @@ export const FIXTURES: Fixture[] = [
     validate: true,
     motion: false,
   },
+  // The same two sites, set up by the Starlight plugin and not by mermaidKit().
+  {
+    name: 'starlight-plugin-satteri',
+    dir: 'fixtures/starlight-plugin-satteri',
+    highlighter: 'expressive-code',
+    starlight: true,
+    validate: true,
+    motion: false,
+  },
+  {
+    name: 'starlight-plugin-unified',
+    dir: 'fixtures/starlight-plugin-unified',
+    highlighter: 'expressive-code',
+    starlight: true,
+    validate: true,
+    motion: false,
+  },
 ];
 
 /**

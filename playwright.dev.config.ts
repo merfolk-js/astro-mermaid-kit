@@ -8,8 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
 const root = process.env.DEV_CHECK_ROOT;
 if (!root) throw new Error('playwright.dev.config.ts is run by scripts/dev-check.mjs');
 
-/** Runs only against the Expressive Code site, which runs nothing else. */
+/** Each runs only against its own Starlight site or sites. */
 const EXPRESSIVE_CODE_SPEC = 'expressive-code.spec.ts';
+const PLUGIN_SPEC = 'starlight-plugin.spec.ts';
 
 interface Server {
   name: string;
@@ -19,8 +20,8 @@ interface Server {
   dir: string;
   port: number;
   env: Record<string, string>;
-  /** The only spec the project runs. Without it, every spec but the Expressive Code one. */
-  spec?: string;
+  /** The only specs the project runs. Without it, every spec but the Starlight sites'. */
+  specs?: string[];
 }
 
 const SERVERS: Server[] = [
@@ -41,7 +42,16 @@ const SERVERS: Server[] = [
     dir: 'starlight-satteri',
     port: 4503,
     env: {},
-    spec: EXPRESSIVE_CODE_SPEC,
+    specs: [EXPRESSIVE_CODE_SPEC],
+  },
+  // The Starlight plugin, on a site that does not install the kit itself.
+  {
+    name: 'dev-starlight-plugin',
+    install: 'starlight-plugin-site',
+    dir: 'starlight-plugin-satteri',
+    port: 4504,
+    env: {},
+    specs: [PLUGIN_SPEC, EXPRESSIVE_CODE_SPEC],
   },
 ];
 
@@ -71,9 +81,9 @@ export default defineConfig({
     stdout: 'pipe',
     stderr: 'pipe',
   })),
-  projects: SERVERS.map(({ name, port, spec }) => ({
+  projects: SERVERS.map(({ name, port, specs }) => ({
     name,
-    ...(spec ? { testMatch: spec } : { testIgnore: EXPRESSIVE_CODE_SPEC }),
+    ...(specs ? { testMatch: specs } : { testIgnore: [EXPRESSIVE_CODE_SPEC, PLUGIN_SPEC] }),
     use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${port}` },
   })),
 });
