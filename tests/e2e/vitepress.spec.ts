@@ -66,6 +66,39 @@ test('a page reached without a reload draws its diagram, by link, sidebar and Ba
   expect(errors).toEqual([]);
 });
 
+test('going Back with the lightbox open closes it, on a page with a diagram and on one without', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+  const svg = page.locator('pre.mermaid > svg');
+  const openDialog = page.locator('dialog[open]');
+  const enlarge = async () => {
+    await page.locator('.mermaid-enlarge').click();
+    await expect(openDialog.locator('svg').first()).toBeVisible();
+  };
+
+  await page.locator('.vp-doc').getByRole('link', { name: 'Mindmap' }).click();
+  await expect(svg).toHaveAttribute('aria-roledescription', 'mindmap');
+  await page.locator('.VPSidebar').getByRole('link', { name: 'Flowchart' }).click();
+  await expect(svg).toHaveAttribute('aria-roledescription', /^flowchart/);
+
+  await enlarge();
+  await page.goBack();
+  await expect(svg).toHaveAttribute('aria-roledescription', 'mindmap');
+  await expect(openDialog).toHaveCount(0);
+
+  await enlarge();
+  await page.goBack();
+  await expect(page.locator('.vp-doc h1')).toContainText('VitePress');
+  await expect(svg).toHaveCount(0);
+  await expect(openDialog).toHaveCount(0);
+
+  expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Enlarge opens the lightbox, and the source button shows the highlighted source', async ({
   page,
 }) => {

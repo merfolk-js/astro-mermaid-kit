@@ -21,7 +21,8 @@ release may change options or markup.
   uses the site's own `highlight` function. It has no `validate`, because markdown-it renders
   synchronously. `markdown-it` is an optional peer dependency.
 - `start()` from `@merfolk-js/astro-mermaid-kit/client` returns a handle. Its `refresh()` draws the
-  diagrams added since the last render, for a site that swaps page content without a reload.
+  diagrams added since the last render, for a site that swaps page content without a reload, and
+  closes the lightbox if the diagram it shows is no longer on the page.
 
 ### Changed
 

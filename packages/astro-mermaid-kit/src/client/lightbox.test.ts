@@ -74,6 +74,30 @@ describe('createLightbox', () => {
       expect(dialog()!.open).toBe(false);
     });
 
+    it.each(['.mermaid-enlarge', 'pre.mermaid svg'])(
+      'closeIfGone closes a dialog opened from %s once its figure has left the page',
+      async (opener) => {
+        const lightbox = await enhanced();
+        click(document.querySelector(opener)!);
+        lightbox.closeIfGone();
+        expect(dialog()!.open).toBe(true);
+
+        // The dialog stays in <body>, as on a site that swaps only its content.
+        document.querySelector('.mermaid-figure')!.remove();
+        lightbox.closeIfGone();
+        expect(dialog()!.open).toBe(false);
+      },
+    );
+
+    it('closeIfGone leaves the dialog open when its diagram was redrawn in place', async () => {
+      const lightbox = await enhanced();
+      const svg = document.querySelector('pre.mermaid svg')!;
+      click(svg);
+      svg.replaceWith(svg.cloneNode(true));
+      lightbox.closeIfGone();
+      expect(dialog()!.open).toBe(true);
+    });
+
     it('does not enhance twice on the same page', async () => {
       const lightbox = await enhanced();
       await lightbox.enhance();
@@ -84,6 +108,7 @@ describe('createLightbox', () => {
 
   it('close does nothing before the first enhance', () => {
     expect(() => createLightbox(true).close()).not.toThrow();
+    expect(() => createLightbox(true).closeIfGone()).not.toThrow();
   });
 
   it('adds nothing when disabled', async () => {

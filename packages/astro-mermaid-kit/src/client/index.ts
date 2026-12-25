@@ -25,6 +25,7 @@ export interface KitRuntime {
   /**
    * Draws diagrams added since the last render, e.g. after client-side navigation. Resolves when
    * they are drawn; if a render is already running, it resolves at once and they are drawn next.
+   * Also closes the lightbox if the diagram it shows is no longer on the page.
    */
   refresh(): Promise<void>;
 }
@@ -70,6 +71,8 @@ function createRuntime(config: ClientConfig): KitRuntime {
   }
 
   const refresh = (): Promise<void> => {
+    // Here and not after a render: a page without a diagram renders nothing.
+    lightbox.closeIfGone();
     requestedMode = currentMode(config.darkSelector);
     return renderer.refresh(requestedMode);
   };

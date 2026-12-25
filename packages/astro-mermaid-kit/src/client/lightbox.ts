@@ -13,6 +13,11 @@ export interface Lightbox {
   enhance(): Promise<void>;
   /** Close the open dialog, if any: its copy of the diagram keeps the old colours. */
   close(): void;
+  /**
+   * Close the open dialog if the diagram it shows has left the page. On a site that swaps its
+   * content and keeps <body>, the dialog would stay open over the next page and block it.
+   */
+  closeIfGone(): void;
 }
 
 export function createLightbox(enabled: boolean): Lightbox {
@@ -21,6 +26,16 @@ export function createLightbox(enabled: boolean): Lightbox {
   // new body is how a new page is told apart from the one already enhanced.
   let enhancedBody: HTMLElement | undefined;
   let loading: Promise<void> | undefined;
+  // The figure the dialog was last opened from. The library does not say which one that is, but
+  // it opens the dialog only on a click in a figure. Not the clicked element: a redraw replaces
+  // the SVG.
+  let openedFrom: Element | undefined;
+  if (enabled) {
+    document.addEventListener('click', ({ target }) => {
+      const figure = target instanceof Element && target.closest('.mermaid-figure');
+      if (figure) openedFrom = figure;
+    });
+  }
 
   async function enhanceOnce() {
     if (enhancedBody === document.body) return;
@@ -40,6 +55,12 @@ export function createLightbox(enabled: boolean): Lightbox {
     },
     close() {
       handle?.close();
+    },
+    closeIfGone() {
+      if (openedFrom?.isConnected === false) {
+        handle?.close();
+        openedFrom = undefined;
+      }
     },
   };
 }

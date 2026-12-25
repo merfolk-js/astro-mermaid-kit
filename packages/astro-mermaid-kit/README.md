@@ -1035,6 +1035,8 @@ diagrams in it:
 await runtime.refresh();
 ```
 
+It also closes the lightbox if the diagram it shows is no longer on the page.
+
 A second `start()` starts nothing again and returns the same `runtime`.
 
 ### What needs Astro

@@ -304,6 +304,36 @@ describe('start', () => {
     expect(mermaidApi.initialize).toHaveBeenLastCalledWith(config.dark);
   });
 
+  describe('refresh with the lightbox open', () => {
+    const FIGURE = `<div class="mermaid-figure">${PRE}<button class="mermaid-enlarge"></button></div>`;
+
+    async function opened() {
+      document.body.innerHTML = `<main>${FIGURE}</main>`;
+      const { start } = await import('./index.js');
+      const runtime = start(config);
+      await vi.waitFor(() => expect(enhanceMermaid).toHaveBeenCalledTimes(1));
+      document.querySelector<HTMLElement>('.mermaid-enlarge')!.click();
+      return runtime;
+    }
+
+    it.each([
+      ['has a diagram', FIGURE],
+      ['has no diagram', '<p>No diagrams</p>'],
+    ])('closes it when the content was swapped and the new page %s', async (_, next) => {
+      const runtime = await opened();
+      document.querySelector('main')!.innerHTML = next;
+      await runtime.refresh();
+      expect(handle.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves it open when its diagram is still on the page', async () => {
+      const runtime = await opened();
+      document.querySelector('main')!.insertAdjacentHTML('beforeend', FIGURE);
+      await runtime.refresh();
+      expect(handle.close).not.toHaveBeenCalled();
+    });
+  });
+
   it('returns the same handle when called twice', async () => {
     const { start } = await import('./index.js');
     const runtime = start(config);
