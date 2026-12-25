@@ -1,0 +1,115 @@
+import { createMarkdownRenderer, disposeMdItInstance, mergeConfig } from 'vitepress';
+import type { MarkdownRenderer, Plugin, UserConfig } from 'vitepress';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { withMermaidKit } from './index.js';
+import type { VitePressKitOptions } from './index.js';
+
+const FLOWCHART = '```mermaid\nflowchart LR\n  A --> B\n```\n';
+
+/** VitePress's own renderer, with all of its plugins, for a site's config. */
+const renderer = (config: UserConfig): Promise<MarkdownRenderer> =>
+  createMarkdownRenderer(import.meta.dirname, config.markdown);
+
+const render = async (markdown: string, options?: VitePressKitOptions): Promise<string> =>
+  (await renderer(withMermaidKit({}, options))).render(markdown);
+
+// VitePress keeps one renderer for the process.
+afterEach(() => disposeMdItInstance());
+
+describe("withMermaidKit, in VitePress's Markdown renderer", () => {
+  it('turns a mermaid fence into the figure, with v-pre on the figure and the caption', async () => {
+    const html = await render(FLOWCHART);
+    expect(html).toMatch(/^<div class="mermaid-figure" v-pre="">/);
+    expect(html).toContain('data-diagram="flowchart LR\n  A --> B"');
+    expect(html).toContain('<p class="mermaid-caption" v-pre="">');
+    // Not in the frame VitePress puts around a code block.
+    expect(html).not.toContain('class="copy"');
+  });
+
+  it("highlights the source view with VitePress's highlighter", async () => {
+    const html = await render(FLOWCHART);
+    const view = html.slice(html.indexOf('class="mermaid-source"'));
+    expect(view).toMatch(/<pre class="shiki [^"]*vp-code"/);
+    // The keyword has a colour of its own: Shiki's own Mermaid grammar colours only a fence inside
+    // Markdown.
+    expect(view).toMatch(/<span style="--shiki-light:[^"]*">flowchart<\/span>/);
+  });
+
+  it('leaves every other fence to VitePress', async () => {
+    const html = await render('```js\nconst a = 1;\n```\n');
+    expect(html).toMatch(/^<div class="language-js vp-adaptive-theme"><button/);
+    expect(html).not.toContain('mermaid');
+  });
+
+  it('passes the figure options on', async () => {
+    const html = await render('```mmd\nflowchart LR\n```\n', {
+      langs: ['mmd'],
+      figureClass: ' wide  tall ',
+      captions: { mermaid: false },
+      sourceView: 'plain',
+    });
+    expect(html).toContain('<div class="mermaid-figure wide tall" v-pre="">');
+    expect(html).toMatch(/>A <a [^>]*><code>flowchart<\/code>/);
+    expect(html).toContain('<pre><code>flowchart LR</code></pre>');
+  });
+
+  it('leaves out the Enlarge button and the source view without the lightbox', async () => {
+    const html = await render(FLOWCHART, { lightbox: false });
+    expect(html).toContain('mermaid-figure');
+    expect(html).not.toContain('<button');
+    expect(html).not.toContain('mermaid-source');
+  });
+});
+
+describe("withMermaidKit, on the site's config", () => {
+  it('returns a new config and keeps everything in the one it is given', () => {
+    const plugin: Plugin = { name: 'own' };
+    const config = {
+      title: 'Docs',
+      markdown: { lineNumbers: true },
+      vite: { plugins: [plugin], build: { minify: false } },
+    } satisfies UserConfig;
+    const result = withMermaidKit(config);
+    expect(result).toMatchObject({
+      title: 'Docs',
+      markdown: { lineNumbers: true },
+      vite: { build: { minify: false } },
+    });
+    expect(result.vite.plugins[0]).toBe(plugin);
+    expect(result.vite.plugins).toHaveLength(2);
+    expect(config.vite.plugins).toEqual([plugin]);
+    expect(config.markdown).toEqual({ lineNumbers: true });
+  });
+
+  it("keeps the site's languages, and lets its own Mermaid grammar win", async () => {
+    const patterns = [{ match: 'LR', name: 'keyword' }];
+    const mermaid = { name: 'mermaid', scopeName: 'source.own', patterns, repository: {} };
+    const md = await renderer(withMermaidKit({ markdown: { languages: [mermaid] } }));
+    expect(md.render(FLOWCHART)).toMatch(/">flowchart <\/span><span style="[^"]*">LR<\/span>/);
+  });
+
+  it("runs the site's own markdown.config first, so its fence rule cannot replace the kit's", async () => {
+    const own = vi.fn((md: MarkdownRenderer) => {
+      md.renderer.rules.fence = () => '<p>own fence</p>\n';
+    });
+    const md = await renderer(withMermaidKit({ markdown: { config: own } }));
+    expect(own).toHaveBeenCalledTimes(1);
+    expect(md.render('```js\n```\n')).toBe('<p>own fence</p>\n');
+    expect(md.render(FLOWCHART)).toContain('mermaid-figure');
+  });
+
+  it('keeps a markdown.config the site inherits through `extends`', async () => {
+    const inherited = vi.fn();
+    const grandparent: UserConfig = { markdown: { config: inherited } };
+    const config = withMermaidKit<UserConfig>({ extends: () => ({ extends: grandparent }) });
+    // What VitePress does with `extends`: the site's own keys replace the inherited ones.
+    const base = await (config.extends as () => Promise<UserConfig>)();
+    const md = await renderer(mergeConfig(mergeConfig(grandparent, base), config));
+    expect(inherited).toHaveBeenCalledExactlyOnceWith(md);
+    expect(md.render(FLOWCHART)).toContain('mermaid-figure');
+  });
+
+  it('fails when the config loads on an option the kit cannot use', () => {
+    expect(() => withMermaidKit({}, { darkSelector: 'html .dark' })).toThrow(/darkSelector/);
+  });
+});
