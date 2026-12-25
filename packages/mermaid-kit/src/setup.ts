@@ -1,4 +1,4 @@
-// `@merfolk-js/astro-mermaid-kit/setup`: for a site without Astro, what the integration works out
+// `@merfolk-js/mermaid-kit/setup`: for a site without Astro, what the integration works out
 // and injects on an Astro site. Imports nothing from Astro or Node, so it runs in a build script or
 // in the browser; setup.test.ts checks that.
 import type { ClientConfig } from './client/index.js';

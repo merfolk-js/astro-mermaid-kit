@@ -1,4 +1,4 @@
-// `@merfolk-js/astro-mermaid-kit/mermaid-config`: the Mermaid config the kit draws with, for code that runs
+// `@merfolk-js/mermaid-kit/mermaid-config`: the Mermaid config the kit draws with, for code that runs
 // in the browser, such as a playground that calls `mermaid.render()` itself. Nothing this module
 // loads imports from Node or reaches the integration, the build state, the feed code or the
 // adapters; mermaid-config.test.ts checks that.

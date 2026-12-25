@@ -1,5 +1,5 @@
-// Never loaded by a page. `astro dev` names this module for Vite's dependency optimiser (see
-// integration.ts), so that Mermaid and its icons and ELK packages are pre-bundled as chunks this
+// Never loaded by a page. `astro dev` names this module for Vite's dependency optimiser (see the
+// Astro package's integration.ts), so that Mermaid and its icons and ELK packages are pre-bundled as chunks this
 // module imports statically, not as optimiser entries of their own.
 //
 // Why: the client imports all three on demand, and Mermaid 13 in turn imports every diagram on
