@@ -201,16 +201,18 @@ flowchart LR
   now@{ step: 1 }
 ```
 
-### A slower story
+### A slower story, with step numbers
 
 Mermaid's own settings still apply. This diagram's front matter sets `flowchart.stepDuration` to
-two seconds a step, twice the default.
+two seconds a step, twice the default, and turns on `flowchart.stepNumbers`, which shows each
+step's number on its edge, so the order can be read without watching.
 
 ```mermaid
 ---
 config:
   flowchart:
     stepDuration: 2
+    stepNumbers: true
 ---
 flowchart LR
   ask[Question] t1@--> search[Search]
