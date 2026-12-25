@@ -122,8 +122,13 @@ export function installCopy(
   };
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   // A dependency of one of our packages on another is a version range, which would come from npm.
-  // JSON is YAML too.
-  const settings = { overrides: files, peerDependencyRules: { ignoreMissing: ignorePeers } };
+  // VitePress's esbuild has an install script, and a pnpm that does not read the manifest's `pnpm`
+  // field fails the install unless the script is allowed here. JSON is YAML too.
+  const settings = {
+    overrides: files,
+    peerDependencyRules: { ignoreMissing: ignorePeers },
+    allowBuilds: { esbuild: true, sharp: true },
+  };
   writeFileSync(join(dir, 'pnpm-workspace.yaml'), `${JSON.stringify(settings)}\n`);
   // By default pnpm installs a missing peer itself, which would hide it from the strict check.
   const peers = strictPeers
