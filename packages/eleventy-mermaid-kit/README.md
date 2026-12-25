@@ -6,7 +6,7 @@ dark colours; a caption naming the diagram type; an Enlarge button that opens th
 dialog; and a button that shows the source. A filter gives the site's feed an image of each diagram.
 
 It uses the Markdown plugin, browser runtime, stylesheet and feed images of
-[`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/astro-mermaid-kit/tree/main/packages/mermaid-kit).
+[`@merfolk-js/mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/mermaid-kit).
 It does not need `astro`.
 
 Documentation: <https://merfolk-astro.jasonworden.com/eleventy/>.

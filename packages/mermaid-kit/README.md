@@ -12,7 +12,7 @@ you:
   for Astro
 - [`@merfolk-js/vitepress-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/vitepress-mermaid-kit)
   for VitePress
-- [`@merfolk-js/eleventy-mermaid-kit`](https://github.com/merfolk-js/astro-mermaid-kit/tree/main/packages/eleventy-mermaid-kit)
+- [`@merfolk-js/eleventy-mermaid-kit`](https://github.com/merfolk-js/mermaid-kit/tree/main/packages/eleventy-mermaid-kit)
   for Eleventy
 
 Documentation: <https://merfolk-astro.jasonworden.com/outside-astro/>.
