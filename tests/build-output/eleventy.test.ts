@@ -95,6 +95,20 @@ describe('the Eleventy site', () => {
     }
   });
 
+  it('leaves a mermaid fence with code a code block, on a page that then has no diagram', () => {
+    const doc = parse(page(ELEVENTY, 'posts/no-diagram'));
+    expect(sourcesOf('no-diagram')).toEqual(['flowchart LR\n  Shown --> AsCode']);
+    expect(doc.querySelector('.mermaid-figure, pre.mermaid, .mermaid-caption')).toBeNull();
+    const block = doc.querySelector('pre.language-mermaid')!;
+    expect(block.textContent).toBe('flowchart LR\n  Shown --> AsCode');
+    // Highlighted by Eleventy's Prism plugin, like any other fence.
+    expect(block.querySelector('.token')).not.toBeNull();
+    // Not a diagram in the feed either.
+    const entry = feedEntries(DIST).find((entry) => entry.body.textContent!.includes('AsCode'))!;
+    expect(entry.querySelector('img, pre.mermaid')).toBeNull();
+    expect(entry.querySelector('pre.language-mermaid')).not.toBeNull();
+  });
+
   it('has the assets, and does not load Mermaid with the page', () => {
     const css = readFileSync(join(DIST, ASSETS.styles[0]!), 'utf8');
     expect(css).toContain('.mermaid-enlarge');
@@ -211,9 +225,16 @@ describe('the Eleventy feed without Playwright', () => {
   it('has the source, and the build says how to get images', () => {
     expect(fallback.code, fallback.output).toBe(0);
     expect(fallback.output.split(MISSING)).toHaveLength(2);
-    const blocks = feedEntries(fallback.outDir).flatMap((doc) => [
-      ...doc.querySelectorAll('pre > code.language-mermaid'),
+    const all = feedEntries(fallback.outDir).flatMap((doc) => [
+      ...doc.querySelectorAll('code.language-mermaid'),
     ]);
+    // A block from the site's highlighter, a `pre.language-mermaid`, is a fence that was never a
+    // figure. The feed has one: the fence left as code in the post without a diagram. A diagram
+    // that reached the feed that way would be a second.
+    const highlighted = all.filter((code) => code.parentElement!.matches('pre.language-mermaid'));
+    expect(highlighted.map((code) => code.textContent.trimEnd())).toEqual(sourcesOf('no-diagram'));
+    // The others are the feed's own source blocks, one for each diagram.
+    const blocks = all.filter((code) => !highlighted.includes(code));
     expect(blocks.map((code) => code.textContent)).toEqual(
       Object.keys(POSTS).flatMap((post) => sourcesOf(post)),
     );

@@ -35,7 +35,8 @@ flowchart LR
 ````
 
 With validation on, that fence is shown as a plain code block and the build warns. The other
-diagrams on the page are drawn as usual. This site turns validation on; the fence above sits inside
+diagrams on the page are drawn as usual. A fence [left as code](../options/#leave-a-fence-as-code)
+is not checked. This site turns validation on; the fence above sits inside
 an `md` fence, so it is shown as text here, not checked or drawn.
 
 `validate: { onInvalid: 'error' }` fails the build instead.

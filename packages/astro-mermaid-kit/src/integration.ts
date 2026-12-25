@@ -145,6 +145,7 @@ export function mermaidKit(
             sourceView: resolved.sourceView,
             figureClasses: resolved.figureClasses,
             langs: resolved.langs,
+            fences: resolved.fences,
             validate: resolved.validate,
             onInvalid: (info) =>
               logger.warn(

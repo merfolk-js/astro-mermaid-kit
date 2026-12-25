@@ -5,7 +5,15 @@ import type { MermaidPalette, PaletteOption, PalettePair, PresetName } from './t
 export { neutral, roseTeal };
 export { themeVariables } from './theme-variables.js';
 export type { ThemeVariables } from './theme-variables.js';
-export type { MermaidPalette, Mode, PaletteOption, PalettePair, PresetName } from './types.js';
+export type {
+  FigureColours,
+  MermaidPalette,
+  Mode,
+  PaletteOption,
+  PalettePair,
+  PresetName,
+  ResolvedPalette,
+} from './types.js';
 
 export const PRESETS: Record<PresetName, PalettePair> = {
   neutral,
@@ -56,14 +64,27 @@ function validate(mode: string, palette: MermaidPalette): void {
  * Turns the `palette` option into a full light and dark pair: a preset
  * (default `neutral`) with any per-role overrides applied. Throws on a
  * non-hex colour, an unknown preset, or a `series` that is not eight distinct
- * colours.
+ * colours. Throws on `'mermaid'` too, which is Mermaid's own themes and has no pair.
  */
 export function resolvePalette(option: PaletteOption = 'neutral'): PalettePair {
+  // In the type, so that a site's own `palette` option can be passed as it is.
+  if (option === 'mermaid') {
+    fail(
+      "'mermaid' means Mermaid's own themes, which have no colours of the kit's to resolve; " +
+        'resolveMermaidConfig() gives the config drawn with',
+    );
+  }
   const {
     preset = 'neutral',
     light,
     dark,
   } = typeof option === 'string' ? { preset: option } : option;
+  if ((preset as string) === 'mermaid') {
+    fail(
+      "preset \"mermaid\" is not a preset: write palette: 'mermaid' for Mermaid's own themes. " +
+        'They take no per-role overrides; set their colours in mermaidConfig.themeVariables',
+    );
+  }
   if (!isPreset(preset)) {
     fail(`preset "${String(preset)}" is unknown; use one of ${Object.keys(PRESETS).join(', ')}`);
   }

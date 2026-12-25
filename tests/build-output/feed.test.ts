@@ -194,6 +194,16 @@ describe(`feed images on satteri-ec${NEEDS_CHROMIUM}`, () => {
     expect(readFileSync(join(dist, 'rss.xml'), 'utf8')).not.toContain('pre class="mermaid"');
   });
 
+  it.skipIf(!chromium)('leaves a fence with code a code block, with no image of it', () => {
+    const item = feedItems(dist).find((item) => item.body.textContent!.includes('AsCode'))!;
+    // The post's diagram, and nothing for the fence left as code.
+    expect(item.querySelectorAll('img')).toHaveLength(1);
+    const blocks = [...item.querySelectorAll('pre')];
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]!.getAttribute('data-language')).toBe('mermaid');
+    expect(blocks[0]!.textContent).toContain('Shown --> AsCode');
+  });
+
   it.skipIf(!chromium)('writes one PNG per distinct diagram', () => {
     const files = imageFiles(dist);
     expect(files).toHaveLength(2);

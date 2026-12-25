@@ -16,6 +16,7 @@ mermaidKit({
   sourceView: 'auto',
   figureClass: undefined,
   langs: ['mermaid'],
+  fences: 'all',
   validate: false,
   feed: { mode: 'image', format: 'png', scale: 2 },
   mermaidConfig: {},
@@ -28,10 +29,11 @@ mermaidKit({
 
 ## `palette`
 
-Type: `'neutral' | 'rose-teal'`, or `{ preset?, light?, dark? }`. Default: `'neutral'`.
+Type: `'neutral' | 'rose-teal' | 'mermaid'`, or `{ preset?, light?, dark? }`. Default: `'neutral'`.
 
 See [Palettes](../palettes/). The palette is checked when the config loads: every colour must be
-six-digit hex, and `series` must hold eight distinct colours.
+six-digit hex, and `series` must hold eight distinct colours. `'mermaid'` draws with Mermaid's own
+themes in place of a palette: see [Mermaid's own look](../palettes/#mermaids-own-look).
 
 ## `darkSelector`
 
@@ -241,6 +243,25 @@ that [validation](../validation/) leaves as a code block is still highlighted. O
 Code site, add them as aliases where you register the grammar:
 `{ ...mermaidGrammar, aliases: ['mmd', 'diagram'] }`. Shiki already knows `mmd`.
 
+## `fences`
+
+Type: `'all' | 'marked'`. Default: `'all'`.
+
+Which fences in [`langs`](#langs) become figures.
+
+- `'all'` draws every one, except a fence with the word `code` after its language.
+- `'marked'` draws only a fence with the word `diagram` after its language. The others stay
+  highlighted code blocks.
+
+```ts
+mermaidKit({ fences: 'marked' });
+```
+
+Choose `'marked'` for a site that mostly shows Mermaid source, such as documentation about Mermaid
+itself. See [Leave a fence as code](#leave-a-fence-as-code) for the two words. Any other value
+fails when the config loads. [`<MermaidDiagram>`](../components/) always draws: the option is only
+about fences.
+
 ## `validate`
 
 Type: `false | 'mermaid-lint' | { onInvalid: 'code-block' | 'error' }`. Default: `false`.
@@ -419,6 +440,38 @@ stylesheet reads both, so a site can restyle them:
 }
 ```
 
+### Leave a fence as code
+
+Two words after the language say whether a fence is drawn. Each is a bare word, with no `=`:
+
+````md
+```mermaid code
+flowchart LR
+  Shown --> AsCode
+```
+````
+
+| Word      | What it does                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `code`    | The fence stays an ordinary code block, highlighted as Mermaid. It is not drawn and has no figure.       |
+| `diagram` | The fence is drawn. Only [`fences: 'marked'`](#fences) needs it; without that option it changes nothing. |
+
+- The kit takes the word off the line before the highlighter sees the fence, and keeps the other
+  words: `mermaid code title="flow.mmd"` reaches the highlighter as `mermaid title="flow.mmd"`. On
+  a line that had the word, the space between the words that stay becomes a single space. Space
+  inside quotes, braces, square brackets or a `/pattern/` is kept.
+- Only a word on its own counts. `title="the code"`, `{code}`, `[the code]` and `/diagram/` are
+  left alone.
+- The two words have this meaning on every fence the kit reads, so a caption with one of them must
+  be quoted. `caption=Source code` without quotes is the caption "Source" and the word `code`: the
+  fence is left as code. Write `caption="Source code"`.
+- A fence left as code is not [validated](../validation/), so it can show source that does not
+  parse. A `caption`, `width` or `align` on it is not read.
+- It is a code block in a [feed](../feeds/) too, with no image.
+- A fence with both words fails the build, with an error that says to keep one.
+- All three Markdown plugins read the words the same way, so they work on Sätteri, unified and
+  markdown-it, and with Shiki, Expressive Code or another highlighter.
+
 ## Pinned Mermaid settings
 
 The kit pins these Mermaid settings, which keep the label sizing and the theme the palettes were
@@ -431,6 +484,11 @@ tuned for:
 It also pins `startOnLoad: false` and `suppressErrorRendering: true`. `mermaidConfig` can override
 any of them. `mermaidConfig.themeVariables` is merged over the palette's. The kit's stylesheet sets
 label weight to 500.
+
+With [`palette: 'mermaid'`](../palettes/#mermaids-own-look) the kit pins only `startOnLoad: false`,
+`suppressErrorRendering: true` and the `theme`: `default` in light mode, `dark` in dark. It leaves
+out the flowchart sizing, the font stack and the label weight, so a diagram is laid out and drawn
+as Mermaid does it.
 
 The kit names no `layout`: Mermaid 13 picks the layout for each diagram type. ELK, a much larger
 download, stays opt-in: see [The ELK layout](#the-elk-layout).

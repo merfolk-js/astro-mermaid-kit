@@ -1,5 +1,6 @@
 import type { Code, Parent, Root } from 'mdast';
-import { parseFenceMeta } from '../fence-meta.js';
+import { parseFenceMeta, planFence } from '../fence-meta.js';
+import type { FenceMode } from '../fence-meta.js';
 import { buildFigure } from '../figure.js';
 import {
   adapterOptions,
@@ -28,15 +29,31 @@ export type RemarkMermaidTransformer = (
 interface Fence {
   parent: Parent;
   code: Code;
+  /** The fence's meta without `diagram`. */
+  meta: string;
+  /** Whether the fence had the word, so `meta` differs from its own. */
+  changed: boolean;
 }
 
-/** Every diagram fence under `node`, with the parent that holds it, in document order. */
-function collect(node: Root | Parent, langs: readonly string[], found: Fence[] = []): Fence[] {
+/**
+ * Every fence under `node` that is to be drawn, with the parent that holds it, in document
+ * order. A fence in `langs` that is left as code loses its `code` or `diagram` word here, so the
+ * highlighter does not read it.
+ */
+function collect(
+  node: Root | Parent,
+  o: { langs: readonly string[]; fences: FenceMode },
+  found: Fence[] = [],
+): Fence[] {
   for (const child of node.children) {
     if (child.type === 'code') {
-      if (isDiagramFence(child, langs)) found.push({ parent: node, code: child });
+      if (!isDiagramFence(child, o.langs)) continue;
+      const plan = planFence(child.meta, o.fences);
+      if (plan.draw) {
+        found.push({ parent: node, code: child, meta: plan.meta, changed: plan.changed });
+      } else if (plan.changed) child.meta = plan.meta || null;
     } else if ('children' in child) {
-      collect(child as Parent, langs, found);
+      collect(child as Parent, o, found);
     }
   }
   return found;
@@ -44,7 +61,8 @@ function collect(node: Root | Parent, langs: readonly string[], found: Fence[] =
 
 /**
  * The remark plugin: turns each ```mermaid fence, or a fence in another of `langs`, into the
- * kit's figure. The transformer is
+ * kit's figure. A fence with `code` after its language stays a code block, and with
+ * `fences: 'marked'` so does every fence without `diagram`. The transformer is
  * async, to ask `isValid` about each fence when `validate` is on.
  */
 export function remarkMermaid(
@@ -56,15 +74,17 @@ export function remarkMermaid(
   const onInvalid = o.onInvalid ?? warnInvalid;
 
   return async (tree, file) => {
-    const found = collect(tree, o.langs);
+    const found = collect(tree, o);
     const keep: boolean[] = [];
     // One at a time: each check can load mermaid.js's parser for the diagram's type.
-    for (const { code } of found) {
+    for (const { code, meta, changed } of found) {
       if (validate === false || isValid === undefined || (await isValid(code.value))) {
         keep.push(true);
         continue;
       }
       keep.push(false);
+      // It stays a code block, so the highlighter reads its line: without `diagram`.
+      if (changed) code.meta = meta || null;
       const info: InvalidFenceInfo = {};
       if (file.path) info.file = file.path;
       const line = code.position?.start.line;
@@ -77,13 +97,8 @@ export function remarkMermaid(
     // Last first, so a replacement never moves a node still to be handled.
     for (let i = found.length - 1; i >= 0; i--) {
       if (!keep[i]) continue;
-      const { parent, code } = found[i]!;
-      const nodes = buildFigure(
-        code.value,
-        figure,
-        slotsFor(o.sourceView),
-        parseFenceMeta(code.meta),
-      );
+      const { parent, code, meta } = found[i]!;
+      const nodes = buildFigure(code.value, figure, slotsFor(o.sourceView), parseFenceMeta(meta));
       parent.children.splice(parent.children.indexOf(code), 1, ...(nodes as never[]));
     }
   };

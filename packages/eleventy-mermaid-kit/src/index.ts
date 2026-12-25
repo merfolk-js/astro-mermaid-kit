@@ -29,6 +29,7 @@ export type EleventyKitOptions = Pick<
   | 'lightbox'
   | 'figureClass'
   | 'langs'
+  | 'fences'
   | 'mermaidConfig'
   | 'iconPacks'
   | 'feed'
@@ -114,6 +115,7 @@ function mermaidKit(eleventyConfig: EleventyConfig, options: EleventyKitOptions 
       sourceView: resolved.lightbox ? sourceView : false,
       figureClasses: resolved.figureClasses,
       langs: resolved.langs,
+      fences: resolved.fences,
       ...(shared.captions === undefined ? {} : { captions: shared.captions }),
     }),
   );

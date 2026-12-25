@@ -1,4 +1,4 @@
-import { parseFenceMeta } from '../fence-meta.js';
+import { parseFenceMeta, planFence } from '../fence-meta.js';
 import { figureHtml } from '../figure-html.js';
 import { buildFigure } from '../figure.js';
 import type { FigureNode, FigureSlots } from '../figure.js';
@@ -7,7 +7,7 @@ import type { AdapterInput } from './shared.js';
 
 export type MarkdownItMermaidOptions = Pick<
   AdapterInput,
-  'captions' | 'lightbox' | 'figureClasses' | 'langs'
+  'captions' | 'lightbox' | 'figureClasses' | 'langs' | 'fences'
 > & {
   /**
    * The source view behind the lightbox's </> button. `'highlight'` (the default) is what the
@@ -47,8 +47,9 @@ export interface MarkdownItInstance {
 /**
  * The markdown-it plugin, for `md.use(markdownItMermaid, options)`: turns each ```mermaid fence,
  * or a fence in another of `langs`, into the kit's figure. Every other fence goes to the rule that
- * was there before. There is no `validate`: markdown-it renders synchronously, and the check is
- * async.
+ * was there before, and so does a fence with `code` after its language and, with
+ * `fences: 'marked'`, one without `diagram`. There is no `validate`: markdown-it renders
+ * synchronously, and the check is async.
  */
 export function markdownItMermaid(
   md: MarkdownItInstance,
@@ -87,12 +88,37 @@ export function markdownItMermaid(
     const [, lang, meta] = /^(\S*)\s*([^]*)$/.exec(token.info.trim())!;
     const node = { lang: md.utils.unescapeAll(lang!), meta: md.utils.unescapeAll(meta!) };
     if (!isDiagramFence(node, o.langs)) return previous(tokens, idx, ...rest);
+    const plan = planFence(node.meta, o.fences);
+    if (!plan.draw) {
+      if (!plan.changed) return previous(tokens, idx, ...rest);
+      // Left as code. The rule before, and the highlighter behind it, read the fence's line
+      // without `code` or `diagram`. Only for this call: a token rendered twice is planned twice.
+      const info = token.info;
+      // The words were read from the decoded line, as the other plugins read it. The line as
+      // written, without them, is what goes back when it says the same once decoded. It does not
+      // when a word was written with an entity or an escape (`c&#111;de`), or when decoding
+      // changed where a quoted string ends. Then the decoded line goes back, escaped for the rule
+      // before, which decodes it again.
+      let kept = plan.meta.replace(/[\\&]/g, (char) => (char === '&' ? '&amp;' : '\\\\'));
+      try {
+        const written = planFence(meta!, o.fences).meta;
+        if (md.utils.unescapeAll(written) === plan.meta) kept = written;
+      } catch {
+        // The line as written reads as having both words, and the decoded one does not.
+      }
+      token.info = kept ? `${lang} ${kept}` : lang!;
+      try {
+        return previous(tokens, idx, ...rest);
+      } finally {
+        token.info = info;
+      }
+    }
     const nodes = buildFigure(
       // The line break before the closing fence is not part of the diagram.
       token.content.replace(/\n$/, ''),
       figure,
       sourceView === 'highlight' ? highlighted : slots,
-      parseFenceMeta(node.meta),
+      parseFenceMeta(plan.meta),
     );
     // The figure and its caption are the only top-level nodes.
     return `${figureHtml(nodes.map((n) => withAttributes(n, attributes)))}\n`;

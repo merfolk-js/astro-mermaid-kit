@@ -30,8 +30,9 @@ export default defineConfig({
 On Sätteri, add `satteriMermaid(options)` from `@merfolk-js/astro-mermaid-kit/satteri` to the processor's
 `mdastPlugins`. Both take `captions` (a boolean or the wording object, as
 `mermaidKit()` takes it), `lightbox`, `sourceView` (`'shiki'`, `'expressive-code'`,
-`'plain'` or `false`), `figureClasses` (an array) and [`langs`](../options/#langs). As with the
-integration, `lightbox: false` leaves out the source view too.
+`'plain'` or `false`), `figureClasses` (an array), [`langs`](../options/#langs) and
+[`fences`](../options/#fences). As with the integration, `lightbox: false` leaves out the source
+view too.
 
 ## Validation
 

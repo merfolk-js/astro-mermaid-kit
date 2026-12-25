@@ -10,7 +10,7 @@ import { assetsModule } from './assets-module.js';
 
 /** Options for `withMermaidKit()`. */
 export type VitePressKitOptions = SetupOptions &
-  Pick<MarkdownItMermaidOptions, 'captions' | 'langs' | 'sourceView'> & {
+  Pick<MarkdownItMermaidOptions, 'captions' | 'langs' | 'fences' | 'sourceView'> & {
     /** CSS selector `<html>` matches in dark mode. Default `'html.dark'`, VitePress's own. */
     darkSelector?: string;
     /** Extra class names for the figure and the caption. */
@@ -28,7 +28,7 @@ export function withMermaidKit<T extends UserConfig>(
   config: T,
   options: VitePressKitOptions = {},
 ): T {
-  const { captions, langs, sourceView, figureClass, ...setup } = options;
+  const { captions, langs, fences, sourceView, figureClass, ...setup } = options;
   const { lightbox = true } = setup;
   const assets = resolveAssets({ ...setup, darkSelector: setup.darkSelector ?? 'html.dark' });
 
@@ -42,6 +42,7 @@ export function withMermaidKit<T extends UserConfig>(
     attributes: { 'v-pre': '' },
     ...(captions === undefined ? {} : { captions }),
     ...(langs === undefined ? {} : { langs }),
+    ...(fences === undefined ? {} : { fences }),
   };
 
   // VitePress merges an `extends` config under this one, and the `markdown.config` set below would

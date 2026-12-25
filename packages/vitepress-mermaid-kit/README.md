@@ -76,17 +76,18 @@ caption. Everywhere else on the page it works as usual.
 
 `withMermaidKit(config, options)` takes these, all optional:
 
-| Option          | Type                                                              | Default       |
-| --------------- | ----------------------------------------------------------------- | ------------- |
-| `palette`       | `'neutral' \| 'rose-teal'`, or `{ preset?, light?, dark? }`       | `'neutral'`   |
-| `darkSelector`  | CSS selector that `<html>` matches in dark mode                   | `'html.dark'` |
-| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }` | `true`        |
-| `lightbox`      | `boolean`                                                         | `true`        |
-| `sourceView`    | `'highlight' \| 'plain' \| false`                                 | `'highlight'` |
-| `figureClass`   | `string`                                                          | none          |
-| `langs`         | `string[]`                                                        | `['mermaid']` |
-| `mermaidConfig` | Mermaid config object                                             | `{}`          |
-| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                         | `[]`          |
+| Option          | Type                                                                     | Default       |
+| --------------- | ------------------------------------------------------------------------ | ------------- |
+| `palette`       | `'neutral' \| 'rose-teal' \| 'mermaid'`, or `{ preset?, light?, dark? }` | `'neutral'`   |
+| `darkSelector`  | CSS selector that `<html>` matches in dark mode                          | `'html.dark'` |
+| `captions`      | `boolean \| { mermaid?, types?, generated?, order?, separator? }`        | `true`        |
+| `lightbox`      | `boolean`                                                                | `true`        |
+| `sourceView`    | `'highlight' \| 'plain' \| false`                                        | `'highlight'` |
+| `figureClass`   | `string`                                                                 | none          |
+| `langs`         | `string[]`                                                               | `['mermaid']` |
+| `fences`        | `'all' \| 'marked'`                                                      | `'all'`       |
+| `mermaidConfig` | Mermaid config object                                                    | `{}`          |
+| `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                                | `[]`          |
 
 They mean what they do in the Astro integration: see [Options](https://merfolk-astro.jasonworden.com/options/). Two differ:
 
@@ -96,7 +97,8 @@ They mean what they do in the Astro integration: see [Options](https://merfolk-a
   themes. `'plain'` shows it without colours. `false` leaves the source button out, and so does
   `lightbox: false`.
 
-A fence can also set its own `caption`, `width` and `align`: see [Per-diagram settings](https://merfolk-astro.jasonworden.com/options/#per-diagram-settings).
+A fence can also set its own `caption`, `width` and `align`, and the word `code` after its
+language leaves it a code block: see [Per-diagram settings](https://merfolk-astro.jasonworden.com/options/#per-diagram-settings).
 
 ## With the rest of your config
 

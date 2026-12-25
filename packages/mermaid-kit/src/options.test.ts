@@ -33,6 +33,7 @@ describe('resolveOptions', () => {
       sourceView: 'plain',
       figureClasses: [],
       langs: ['mermaid'],
+      fences: 'all',
       validate: false,
       feed: { mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' },
       mermaidConfig: {},
@@ -151,6 +152,21 @@ describe('resolveOptions', () => {
     expect(() => resolveOptions({ langs: [] }, plain)).toThrow(/langs must be an array/);
   });
 
+  it('keeps fences, and throws on a bad one at config time', () => {
+    expect(resolveOptions({ fences: 'marked' }, plain).fences).toBe('marked');
+    expect(() => resolveOptions({ fences: 'none' as never }, plain)).toThrow(/fences must be/);
+  });
+
+  it("keeps palette: 'mermaid' as it is: there is no pair to resolve", () => {
+    expect(resolveOptions({ palette: 'mermaid' }, plain).palette).toBe('mermaid');
+  });
+
+  it("rejects 'mermaid' as a preset to override, saying how to write it", () => {
+    expect(() => resolveOptions({ palette: { preset: 'mermaid' as never } }, plain)).toThrow(
+      /preset "mermaid" is not a preset: write palette: 'mermaid'/,
+    );
+  });
+
   it('keeps autoRegister false', () => {
     expect(resolveOptions({ autoRegister: false }, plain).autoRegister).toBe(false);
   });
@@ -215,11 +231,13 @@ describe('mermaidInitConfig', () => {
 
   it('builds themeVariables from the palette for the mode', () => {
     const resolved = resolveOptions({}, plain);
+    const palette = resolvePalette('neutral');
+    expect(resolved.palette).toEqual(palette);
     expect(mermaidInitConfig(resolved, 'light').themeVariables).toEqual(
-      themeVariables(resolved.palette.light, 'light'),
+      themeVariables(palette.light, 'light'),
     );
     expect(mermaidInitConfig(resolved, 'dark').themeVariables).toEqual(
-      themeVariables(resolved.palette.dark, 'dark'),
+      themeVariables(palette.dark, 'dark'),
     );
   });
 
@@ -260,6 +278,77 @@ describe('mermaidInitConfig', () => {
     const snapshot = structuredClone(resolved);
     mermaidInitConfig(resolved, 'dark');
     expect(resolved).toEqual(snapshot);
+  });
+});
+
+describe("Mermaid's own look (palette: 'mermaid')", () => {
+  const stock = resolveOptions({ palette: 'mermaid' }, plain);
+
+  it("names Mermaid's default theme in light mode and its dark theme in dark mode", () => {
+    expect(mermaidInitConfig(stock, 'light').theme).toBe('default');
+    expect(mermaidInitConfig(stock, 'dark').theme).toBe('dark');
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'passes no theme variables, font or sizes of the kit in %s mode',
+    (mode) => {
+      expect(mermaidInitConfig(stock, mode)).toEqual({
+        startOnLoad: false,
+        suppressErrorRendering: true,
+        theme: mode === 'light' ? 'default' : 'dark',
+      });
+    },
+  );
+
+  it("lets the site's mermaidConfig win, theme and theme variables included", () => {
+    const own = resolveOptions(
+      {
+        palette: 'mermaid',
+        mermaidConfig: {
+          theme: 'forest',
+          themeVariables: { primaryColor: '#ffeecc' },
+          flowchart: { curve: 'step' },
+        },
+      },
+      plain,
+    );
+    for (const mode of ['light', 'dark'] as const) {
+      expect(mermaidInitConfig(own, mode)).toEqual({
+        startOnLoad: false,
+        suppressErrorRendering: true,
+        theme: 'forest',
+        themeVariables: { primaryColor: '#ffeecc' },
+        flowchart: { curve: 'step' },
+      });
+    }
+  });
+
+  it('is what resolveMermaidConfig gives', () => {
+    expect(resolveMermaidConfig({ palette: 'mermaid' }, 'dark')).toEqual(
+      mermaidInitConfig(stock, 'dark'),
+    );
+  });
+
+  it('tells the browser runtime, which marks the diagrams for the stylesheet', () => {
+    expect(clientConfig(stock)).toEqual({
+      darkSelector: "html[data-theme='dark']",
+      lightbox: true,
+      light: mermaidInitConfig(stock, 'light'),
+      dark: mermaidInitConfig(stock, 'dark'),
+      palette: 'mermaid',
+    });
+  });
+
+  it("does not reach the browser with a palette of the kit's, so such a site sends the config it sent before", () => {
+    expect(clientConfig(resolveOptions({}, plain))).not.toHaveProperty('palette');
+    expect(clientConfig(resolveOptions({ palette: 'rose-teal' }, plain))).not.toHaveProperty(
+      'palette',
+    );
+  });
+
+  it('keeps motion and icon packs working beside it', () => {
+    const both = resolveOptions({ palette: 'mermaid', motion: true }, plain);
+    expect(clientConfig(both)).toMatchObject({ palette: 'mermaid', motion: true });
   });
 });
 

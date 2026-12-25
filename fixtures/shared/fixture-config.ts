@@ -48,6 +48,8 @@ export const shared: AstroUserConfig = {
  * and these, set by environment switches:
  * `MERMAID_KIT_INJECT=false` turns injection off, so only pages whose layout includes
  * `<MermaidAssets />` and imports the stylesheet get the kit's assets.
+ * `MERMAID_KIT_PALETTE=mermaid` sets `palette: 'mermaid'`, Mermaid's own look.
+ * `MERMAID_KIT_FENCES=marked` sets `fences: 'marked'`, so only a fence with `diagram` is drawn.
  * `MERMAID_KIT_PARTS=off` turns captions, the lightbox and the source view off.
  * `MERMAID_KIT_PARTS=no-lightbox` turns only the lightbox off.
  * `MERMAID_KIT_CAPTIONS=custom` rewords the flowchart and mindmap captions, adds a `wardley`
@@ -63,6 +65,8 @@ export function kitOptions(): MermaidKitOptions {
     // /motion/ has the edges it changes; tests/e2e/motion.spec.ts checks both settings.
     motion: true,
     ...(process.env.MERMAID_KIT_INJECT === 'false' ? { inject: false } : {}),
+    ...(process.env.MERMAID_KIT_PALETTE === 'mermaid' ? { palette: 'mermaid' } : {}),
+    ...(process.env.MERMAID_KIT_FENCES === 'marked' ? { fences: 'marked' } : {}),
     ...(parts === 'off' ? { captions: false, lightbox: false, sourceView: false } : {}),
     ...(parts === 'no-lightbox' ? { lightbox: false } : {}),
     ...(process.env.MERMAID_KIT_CAPTIONS === 'custom'

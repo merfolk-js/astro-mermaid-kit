@@ -3,7 +3,8 @@
 @import '@merfolk-js/mermaid-lightbox/style.css';
 
 /* The --mermaid-* colours come from the palette the integration writes out
-   (`palette.css`), for both colour modes. */
+   (`palette.css`), for both colour modes. With `palette: 'mermaid'` it writes only the three
+   this file reads for the figure: --mermaid-page, --mermaid-text and --mermaid-line. */
 :root {
   --mermaid-lightbox-bg: var(--mermaid-page);
   --mermaid-lightbox-text: var(--mermaid-text);
@@ -69,15 +70,24 @@ pre.mermaid svg {
    <b> text or a class name, stays bold. Mermaid 13 carries no stylesheet in the SVG and measures
    labels at their own weight, so this is page CSS: the text is a few percent wider than the
    box was sized for. The lightbox copy sits outside the page content, so it needs the same
-   rules, here and below. */
-:is(pre.mermaid, .mermaid-lightbox-inner) svg {
+   rules, here and below.
+
+   This rule and the three after it style the inside of a drawing, which is the kit's look. With
+   `palette: 'mermaid'` the look is Mermaid's own, so they skip a diagram the runtime has marked
+   `data-palette="mermaid"`: on the <pre> before it draws, and on the drawing for the lightbox's
+   copy. An <svg> inside a marked drawing, such as an icon, is skipped with it. The :where() keeps
+   each rule as specific as it was. */
+:is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
+  svg:where(:not([data-palette='mermaid'], [data-palette='mermaid'] *)) {
   font-weight: 500;
 }
 /* Subgraph/cluster titles read as section headers, in the palette's
    clusterTitle colour. Mermaid 13 draws each as one <text class="cluster-label">, with its
    colour in a `fill` attribute, which any CSS rule overrides. A kanban column's title is a
    <text> inside <g class="cluster-label">. */
-:is(pre.mermaid, .mermaid-lightbox-inner) :is(text.cluster-label, .cluster-label > text) {
+:is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
+  :is(text.cluster-label, .cluster-label > text) {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -86,7 +96,9 @@ pre.mermaid svg {
 }
 /* Sequence message labels sit on lifelines. A halo in the surface colour
    breaks the line behind the text so it stays readable. */
-:is(pre.mermaid, .mermaid-lightbox-inner) .messageText {
+:is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
+  .messageText {
   paint-order: stroke fill;
   stroke: var(--diagram-surface);
   stroke-width: 6px;
@@ -98,7 +110,9 @@ pre.mermaid svg {
    Mermaid reads `background` through its own `--_bg` property, so give the badge the surface
    colour there. Nothing else is repainted: on an edge with a stroke of its own, Mermaid picks
    the number's colour to suit that stroke and doesn't read `--_bg`. */
-:is(pre.mermaid, .mermaid-lightbox-inner) .edge-step-badge {
+:is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
+  .edge-step-badge {
   --_bg: var(--diagram-surface);
 }
 /* Auto-generated caption under each diagram, in the palette's edge colour.

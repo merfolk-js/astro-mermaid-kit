@@ -125,6 +125,32 @@ describe('the figure', () => {
     expect(html.match(/<code class="language-mermaid">/g)).toHaveLength(1);
   });
 
+  it('leaves a fence with code a code block, and loads nothing for it', async () => {
+    const pages = await render({
+      templates: { 'post.md': FENCE.replace('mermaid', 'mermaid code') },
+    });
+    const html = pages['/post/']!;
+    expect(html).not.toContain('mermaid-figure');
+    expect(html).toContain('<code class="language-mermaid">flowchart LR');
+    expect(html).not.toContain('_mermaid-kit');
+  });
+
+  it("with fences: 'marked', draws only a fence with diagram", async () => {
+    const html = (
+      await render({
+        options: { fences: 'marked' },
+        templates: { 'post.md': `${FENCE}\n${FENCE.replace('mermaid', 'mermaid diagram')}` },
+      })
+    )['/post/']!;
+    expect(html.match(/<div class="mermaid-figure">/g)).toHaveLength(1);
+    // The fence left as code, and the drawn one's source view.
+    expect(html.match(/<code class="language-mermaid">/g)).toHaveLength(2);
+  });
+
+  it('throws on a fences option that is not a mode', () => {
+    expect(add({ fences: 'some' as never })).toThrow(/fences must be/);
+  });
+
   it('has no source view without the lightbox, whose button shows it', async () => {
     const html = (await render({ options: { lightbox: false } }))['/post/']!;
     expect(html).toContain('mermaid-figure');

@@ -22,8 +22,9 @@ export default defineConfig({
 
 ## Option mapping
 
-- `theme` and `autoTheme`: use `palette` and `darkSelector`. The kit always draws with Mermaid's
-  `base` theme and colours it from the palette, in both modes.
+- `theme` and `autoTheme`: use `palette` and `darkSelector`. The kit draws with Mermaid's `base`
+  theme and colours it from the palette, in both modes. For Mermaid's own themes, `default` in
+  light mode and `dark` in dark, set [`palette: 'mermaid'`](../palettes/#mermaids-own-look).
 - `mermaidConfig`: same name. It is merged over the kit's pinned defaults.
 - `iconPacks`: same name, with each pack given as data. A loader that fetches JSON,
   `{ name, loader: () => fetch(url).then((res) => res.json()) }`, becomes `{ name, url }`. A loader

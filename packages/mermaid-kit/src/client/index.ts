@@ -14,6 +14,12 @@ export interface ClientConfig {
   light: Record<string, unknown>;
   /** `mermaidInitConfig(o, 'dark')` */
   dark: Record<string, unknown>;
+  /**
+   * Set with `palette: 'mermaid'`, Mermaid's own look. The runtime then marks each diagram
+   * `data-palette="mermaid"`, and the stylesheet's rules for the inside of a drawing leave it
+   * alone. Absent with a palette of the kit's.
+   */
+  palette?: 'mermaid';
   /** Registered with Mermaid before the first render. Absent when the site has none. */
   iconPacks?: ResolvedIconPack[];
   /** The `motion` option. Absent when it is off. */
