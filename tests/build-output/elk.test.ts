@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { chromium as playwright } from '@playwright/test';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { findChromium } from '../../packages/astro-mermaid-kit/src/feed/chromium.js';
+import { findChromium } from '../../packages/mermaid-kit/src/feed/chromium.js';
 import { astroBuild } from './build.js';
 import { FIXTURES, page, pageScripts, parse } from './fixtures.js';
 

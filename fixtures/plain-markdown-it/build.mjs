@@ -1,4 +1,4 @@
-import { markdownItMermaid } from '@merfolk-js/astro-mermaid-kit/markdown-it';
+import { markdownItMermaid } from '@merfolk-js/mermaid-kit/markdown-it';
 import MarkdownIt from 'markdown-it';
 import { buildSite } from '../shared/plain/build.mjs';
 

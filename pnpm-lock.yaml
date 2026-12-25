@@ -99,9 +99,9 @@ importers:
 
   fixtures/plain-markdown-it:
     dependencies:
-      '@merfolk-js/astro-mermaid-kit':
+      '@merfolk-js/mermaid-kit':
         specifier: workspace:*
-        version: link:../../packages/astro-mermaid-kit
+        version: link:../../packages/mermaid-kit
       markdown-it:
         specifier: ^14.3.0
         version: 14.3.4
@@ -114,9 +114,9 @@ importers:
 
   fixtures/plain-satteri:
     dependencies:
-      '@merfolk-js/astro-mermaid-kit':
+      '@merfolk-js/mermaid-kit':
         specifier: workspace:*
-        version: link:../../packages/astro-mermaid-kit
+        version: link:../../packages/mermaid-kit
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -168,6 +168,9 @@ importers:
       '@merfolk-js/astro-mermaid-kit':
         specifier: workspace:*
         version: link:../../packages/astro-mermaid-kit
+      '@merfolk-js/mermaid-kit':
+        specifier: workspace:*
+        version: link:../../packages/mermaid-kit
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -461,9 +464,9 @@ importers:
 
   packages/vitepress-mermaid-kit:
     dependencies:
-      '@merfolk-js/astro-mermaid-kit':
+      '@merfolk-js/mermaid-kit':
         specifier: workspace:*
-        version: link:../astro-mermaid-kit
+        version: link:../mermaid-kit
     devDependencies:
       happy-dom:
         specifier: ^21.0.4

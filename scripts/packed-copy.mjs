@@ -1,6 +1,7 @@
 // Packs the packages and installs the tarballs into a copy of a fixture outside the workspace, as
-// a site installing from npm gets them: the kit is a real package in node_modules, not a
-// workspace link. Used by packed-install.mjs (the build and file checks) and dev-check.mjs
+// a site installing from npm gets them: each is a real package in node_modules, not a
+// workspace link. A site's own manifest names only the package it uses; the core that package
+// depends on comes from its tarball too, as it is not on npm. Used by packed-install.mjs (the build and file checks) and dev-check.mjs
 // (astro dev in a browser). Run `pnpm build` first.
 import { execFileSync } from 'node:child_process';
 import {
@@ -56,8 +57,9 @@ function copyFixture(name, to) {
   });
 }
 
-/** The published packages: each one's name on npm, and its folder in `packages/`. */
+/** Our packages: each one's name on npm, and its folder in `packages/`. */
 const PACKAGES = {
+  '@merfolk-js/mermaid-kit': 'mermaid-kit',
   '@merfolk-js/astro-mermaid-kit': 'astro-mermaid-kit',
   '@merfolk-js/starlight-mermaid': 'starlight-mermaid',
   '@merfolk-js/vitepress-mermaid-kit': 'vitepress-mermaid-kit',
@@ -71,7 +73,7 @@ export function pack(to) {
   const tarballs = {};
   for (const [name, folder] of Object.entries(PACKAGES)) {
     const dir = join(root, 'packages', folder);
-    if (!existsSync(join(dir, 'dist', 'index.js'))) {
+    if (!existsSync(join(dir, 'dist'))) {
       console.error(`packages/${folder}/dist is missing. Run pnpm build first.`);
       process.exit(1);
     }

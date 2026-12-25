@@ -7,7 +7,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@merfolk-js/astro-mermaid-kit": "workspace:*",
+    "@merfolk-js/mermaid-kit": "workspace:*",
     "mermaid": "^13.0.0",
     "satteri": "^0.11.7",
     "vite": "^8.4.2"
