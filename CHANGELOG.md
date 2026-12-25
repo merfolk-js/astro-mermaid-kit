@@ -5,6 +5,8 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.8.0
+
 ### Added
 
 - A Starlight plugin, `@merfolk-js/starlight-mermaid`, sets up the kit in one line. It is its own
