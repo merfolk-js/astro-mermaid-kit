@@ -31,6 +31,8 @@ interface Recorded {
   screenshots: { path: string; clip: PageRegion }[];
   /** For each screenshot: the hiding style in the page, and the source of the diagram kept. */
   hidden: string[];
+  /** What each browser context was opened with. */
+  contexts: object[];
   closed: boolean;
 }
 
@@ -76,7 +78,7 @@ function fakeChromium(
   sources: string[],
   options: FakeOptions = {},
 ): { chromium: ChromiumLauncher; seen: Recorded } {
-  const seen: Recorded = { visited: [], screenshots: [], hidden: [], closed: false };
+  const seen: Recorded = { visited: [], screenshots: [], hidden: [], contexts: [], closed: false };
   const root = document.documentElement;
   Object.defineProperty(root, 'scrollWidth', { value: 1280, configurable: true });
   Object.defineProperty(root, 'scrollHeight', { value: 1000, configurable: true });
@@ -148,7 +150,10 @@ function fakeChromium(
     launch: async () => {
       if (options.launch === 'reject') throw new Error('Chromium would not start');
       return {
-        newContext: async () => ({ newPage: async () => page }),
+        newContext: async (context) => {
+          seen.contexts.push(context);
+          return { newPage: async () => page };
+        },
         close: async () => {
           seen.closed = true;
           if (options.close === 'reject') throw new Error('Chromium would not close');
@@ -229,6 +234,33 @@ describe('renderFeedImages', () => {
     expect(seen.visited[0]).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/blog\/a\/$/);
     expect(seen.screenshots.map((shot) => shot.path)).toEqual([join(dist, a), join(dist, b)]);
     expect(seen.closed).toBe(true);
+  });
+
+  it('opens the page light, at the feed scale, and with motion as the reader set it', async () => {
+    const { chromium, seen } = fakeChromium([A]);
+    vi.mocked(findChromium).mockResolvedValue(chromium);
+    record('https://x.test/blog/a/', A);
+    await run();
+    expect(seen.contexts).toEqual([
+      { colorScheme: 'light', deviceScaleFactor: 2, viewport: { width: 1280, height: 800 } },
+    ]);
+  });
+
+  it('asks for reduced motion on a site with the motion option, so the image is a still', async () => {
+    resolved = resolveOptions({ motion: true }, { highlighter: 'shiki', starlight: false });
+    initState(pathToFileURL(`${root}/cache/`), resolved, { base: '/' });
+    const { chromium, seen } = fakeChromium([A]);
+    vi.mocked(findChromium).mockResolvedValue(chromium);
+    record('https://x.test/blog/a/', A);
+    expect(await run()).toEqual({ rendered: 1, reused: 0 });
+    expect(seen.contexts).toEqual([
+      {
+        colorScheme: 'light',
+        deviceScaleFactor: 2,
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: 'reduce',
+      },
+    ]);
   });
 
   it('counts an image that already exists as reused and does not screenshot it', async () => {

@@ -1,11 +1,22 @@
 import type { Locator, Page } from '@playwright/test';
 import { neutral } from '@merfolk-js/astro-mermaid-kit/palettes';
-import { collectErrors, expect, expectDiagramsRendered, rgb, setMode, test } from './helpers.js';
+import {
+  PULSE,
+  collectErrors,
+  distance,
+  expect,
+  expectDiagramsRendered,
+  freeze,
+  pulseCentres,
+  rgb,
+  setMode,
+  test,
+} from './helpers.js';
 
 // The one spec the Firefox and WebKit projects run, on a Shiki and an Expressive Code fixture;
 // the Chromium projects run it too, with everything else. It covers what a browser can get
 // wrong on its own: drawing, the redraw on a mode change, the dialog, the icons (CSS masks) and
-// where the stylesheet puts the caption.
+// where the stylesheet puts the caption, and the motion the `motion` option draws (SMIL).
 
 /** The size of a button's `::before` icon and the image that draws it, a mask or a background. */
 function icon(button: Locator) {
@@ -77,6 +88,29 @@ test('a mode change redraws the diagram in the other palette', async ({ page, fi
   await expect(node).toHaveCSS('fill', rgb(neutral.light.node));
   await setMode(page, fixture, 'dark');
   await expect(node).toHaveCSS('fill', rgb(neutral.dark.node));
+});
+
+test('with the motion option, two pulses travel an animate edge half a lap apart', async ({
+  page,
+  fixture,
+}) => {
+  test.skip(!fixture.motion, 'this fixture leaves motion off');
+  const errors = collectErrors(page);
+  await page.goto('/motion/');
+  await expectDiagramsRendered(page);
+  const svg = page.locator('pre.mermaid > svg');
+  const motion = `g.edge[data-id="e5"] > ${PULSE} > animateMotion`;
+  await expect(svg.locator(PULSE)).toHaveCount(4);
+
+  // The second pulse has no `begin` to start it late: its `keyPoints` start half way along.
+  await freeze(svg, motion, 0.25);
+  const [firstEarly, secondEarly] = await pulseCentres(svg, 'e5');
+  await freeze(svg, motion, 0.75);
+  const [firstLate, secondLate] = await pulseCentres(svg, 'e5');
+  expect(distance(firstEarly!, firstLate!)).toBeGreaterThan(10);
+  expect(distance(firstEarly!, secondLate!)).toBeLessThan(1);
+  expect(distance(secondEarly!, firstLate!)).toBeLessThan(1);
+  expect(errors).toEqual([]);
 });
 
 test('Enlarge opens the dialog, its close button closes it, and the icons are drawn', async ({

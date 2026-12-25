@@ -58,6 +58,15 @@ export interface MermaidKitOptions {
    * browser to fetch, or `icons`, the icon set's JSON itself.
    */
   iconPacks?: IconPackOption[];
+  /**
+   * Motion for flowcharts that ask for it in their Mermaid text. Default `false`: Mermaid draws
+   * `animate` and `step` edges its own way. With `true`, an edge with `animate` keeps its line
+   * and small pulses travel it; on `step` edges the travelling dot takes the palette's accent
+   * and each node lights as the story reaches it, a node with the class `fail` in the palette's
+   * critical colour. A reader who asked for reduced motion gets a still diagram, and so does a
+   * feed image.
+   */
+  motion?: boolean;
   autoRegister?: boolean;
   /**
    * What the integration adds to every page: the stylesheet (`styles`), the palette's custom
@@ -90,6 +99,7 @@ export interface ResolvedOptions {
     | { mode: FeedMode; format: 'png' | 'svg'; scale: number; onUnavailable: FeedOnUnavailable };
   mermaidConfig: Record<string, unknown>;
   iconPacks: ResolvedIconPack[];
+  motion: boolean;
   autoRegister: boolean;
   inject: { styles: boolean; palette: boolean; runtime: boolean };
 }
@@ -153,6 +163,13 @@ function resolveOnUnavailable(option: unknown): FeedOnUnavailable {
   return option;
 }
 
+function resolveMotion(option: MermaidKitOptions['motion']): boolean {
+  if (option !== undefined && typeof option !== 'boolean') {
+    throw new Error(`astro-mermaid-kit: motion must be a boolean (got ${JSON.stringify(option)})`);
+  }
+  return option ?? false;
+}
+
 export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedOptions {
   const darkSelector = user.darkSelector ?? DEFAULT_DARK_SELECTOR;
   checkDarkSelector(darkSelector);
@@ -193,6 +210,7 @@ export function resolveOptions(user: MermaidKitOptions, env: SiteEnv): ResolvedO
           },
     mermaidConfig: user.mermaidConfig ?? {},
     iconPacks: resolveIconPacks(user.iconPacks),
+    motion: resolveMotion(user.motion),
     autoRegister: user.autoRegister ?? true,
     inject: resolveInject(user.inject),
   };
@@ -262,6 +280,8 @@ export function clientConfig(o: ResolvedOptions): ClientConfig {
     dark: mermaidInitConfig(o, 'dark'),
     // Left out when there are none, so a site without packs sends the same config as before.
     ...(o.iconPacks.length ? { iconPacks: o.iconPacks } : {}),
+    // The same for motion: only a site that turned it on sends the key.
+    ...(o.motion ? { motion: true as const } : {}),
   };
 }
 

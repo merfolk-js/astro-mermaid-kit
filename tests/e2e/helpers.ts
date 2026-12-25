@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import type { Fixture } from '../build-output/fixtures.js';
 
 export { expect };
@@ -58,3 +58,35 @@ export function rgb(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
   return `rgb(${r}, ${g}, ${b})`;
 }
+
+/** A pulse the `motion` option draws on an `animate` edge. */
+export const PULSE = '.mermaid-motion-pulse';
+
+/**
+ * Stops the diagram's clock at `fraction` of the loop of the animation inside `selector`, and
+ * returns the loop's length in seconds.
+ */
+export function freeze(svg: Locator, selector: string, fraction: number) {
+  return svg.evaluate(
+    (root, [selector, fraction]) => {
+      const seconds = Number(root.querySelector(selector)!.getAttribute('dur'));
+      (root as SVGSVGElement).pauseAnimations();
+      (root as SVGSVGElement).setCurrentTime(seconds * fraction);
+      return seconds;
+    },
+    [selector, fraction] as const,
+  );
+}
+
+/** Where the centre of each pulse of `edge` is on the page. */
+export function pulseCentres(svg: Locator, edge: string) {
+  return svg.locator(`g.edge[data-id="${edge}"] > ${PULSE}`).evaluateAll((pulses) =>
+    pulses.map((pulse) => {
+      const box = pulse.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }),
+  );
+}
+
+export const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y);

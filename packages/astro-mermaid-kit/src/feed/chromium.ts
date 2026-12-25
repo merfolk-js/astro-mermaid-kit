@@ -48,6 +48,7 @@ export interface FeedBrowser {
     colorScheme: 'light';
     deviceScaleFactor: number;
     viewport: { width: number; height: number };
+    reducedMotion?: 'reduce';
   }): Promise<{ newPage(): Promise<FeedPage> }>;
   close(): Promise<void>;
 }
