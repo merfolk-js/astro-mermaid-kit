@@ -4,6 +4,7 @@
 import type { ResolvedIconPack } from '../icon-packs.js';
 import { holdHashPosition } from './hash-position.js';
 import { createLightbox } from './lightbox.js';
+import { onReducedMotionChange } from './motion.js';
 import { createRenderer, currentMode } from './render.js';
 
 export interface ClientConfig {
@@ -15,6 +16,8 @@ export interface ClientConfig {
   dark: Record<string, unknown>;
   /** Registered with Mermaid before the first render. Absent when the site has none. */
   iconPacks?: ResolvedIconPack[];
+  /** The `motion` option. Absent when it is off. */
+  motion?: true;
 }
 
 let started = false;
@@ -45,6 +48,15 @@ export function start(config: ClientConfig): void {
     lightbox.close();
     void renderer.render(mode);
   }).observe(document.documentElement, { attributes: true });
+
+  // With motion on, what a diagram shows depends on the reader's reduced-motion setting, so a
+  // change to it draws the page again, in the same mode.
+  if (config.motion) {
+    onReducedMotionChange(() => {
+      lightbox.close();
+      void renderer.redraw(requestedMode);
+    });
+  }
 
   // Astro's view transitions swap the page without reloading it.
   document.addEventListener('astro:page-load', () => {

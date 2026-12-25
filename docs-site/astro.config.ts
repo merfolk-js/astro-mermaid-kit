@@ -55,7 +55,8 @@ export default defineConfig({
     ],
   },
   integrations: [
-    mermaidKit({ validate: 'mermaid-lint', iconPacks }),
+    // `motion` is on for the live example on the Motion page.
+    mermaidKit({ validate: 'mermaid-lint', iconPacks, motion: true }),
     starlight({
       title: 'astro-mermaid-kit',
       // The merfolk-js brand: the org mark beside the project name, and the org favicon set, both
@@ -160,6 +161,7 @@ export default defineConfig({
             'starlight',
             'options',
             'palettes',
+            'motion',
             'feeds',
             'llms-txt',
             'validation',

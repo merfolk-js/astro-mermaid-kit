@@ -3,7 +3,12 @@ import { builtinModules } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { mermaidInitConfig, resolveMermaidConfig, resolveOptions } from './options.js';
+import {
+  clientConfig,
+  mermaidInitConfig,
+  resolveMermaidConfig,
+  resolveOptions,
+} from './options.js';
 import type { SiteEnv } from './options.js';
 import { BUILT_IN_TYPES } from './diagram-meta.js';
 import { resolvePalette } from './palettes/index.js';
@@ -32,6 +37,7 @@ describe('resolveOptions', () => {
       feed: { mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' },
       mermaidConfig: {},
       iconPacks: [],
+      motion: false,
       autoRegister: true,
       inject: { styles: true, palette: true, runtime: true },
     });
@@ -254,6 +260,34 @@ describe('mermaidInitConfig', () => {
     const snapshot = structuredClone(resolved);
     mermaidInitConfig(resolved, 'dark');
     expect(resolved).toEqual(snapshot);
+  });
+});
+
+describe('motion', () => {
+  it('is off by default and on with true', () => {
+    expect(resolveOptions({}, plain).motion).toBe(false);
+    expect(resolveOptions({ motion: false }, plain).motion).toBe(false);
+    expect(resolveOptions({ motion: true }, plain).motion).toBe(true);
+  });
+
+  it.each([null, 'true', 1, {}])('throws for %j', (motion) => {
+    expect(() => resolveOptions({ motion } as never, plain)).toThrow(
+      `astro-mermaid-kit: motion must be a boolean (got ${JSON.stringify(motion)})`,
+    );
+  });
+
+  it('reaches the browser only when it is on, so a site without it sends the config it sent before', () => {
+    expect(clientConfig(resolveOptions({}, plain))).not.toHaveProperty('motion');
+    expect(clientConfig(resolveOptions({ motion: false }, plain))).not.toHaveProperty('motion');
+    expect(clientConfig(resolveOptions({ motion: true }, plain)).motion).toBe(true);
+  });
+
+  it('does not change what Mermaid is initialised with', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(mermaidInitConfig(resolveOptions({ motion: true }, plain), mode)).toEqual(
+        mermaidInitConfig(resolveOptions({}, plain), mode),
+      );
+    }
   });
 });
 

@@ -63,6 +63,7 @@ mermaidKit({
   feed: { mode: 'image', format: 'png', scale: 2 },
   mermaidConfig: {},
   iconPacks: [],
+  motion: false,
   autoRegister: true,
   inject: true,
 });
@@ -81,6 +82,7 @@ mermaidKit({
 | `feed`          | `false \| { mode?, format?, scale?, onUnavailable? }`               | `{ mode: 'image', format: 'png', scale: 2, onUnavailable: 'source' }` | See [Feeds](#feeds). `scale` is the device pixel ratio PNGs are drawn at. `onUnavailable` is `'source'` or `'error'`: what image modes do without Playwright's Chromium.                                                                                                                                                                  |
 | `mermaidConfig` | Mermaid config object                                               | `{}`                                                                  | Deep-merged over the kit's pinned defaults (below). Objects merge; arrays and other values replace.                                                                                                                                                                                                                                       |
 | `iconPacks`     | `Array<{ name, url } \| { name, icons }>`                           | `[]`                                                                  | Iconify icon sets for architecture diagrams and flowchart icon shapes, sent to the browser as data. See [Icon packs](#icon-packs).                                                                                                                                                                                                        |
+| `motion`        | `boolean`                                                           | `false`                                                               | `true` draws flowchart edges that have Mermaid's `animate` or `step` with the kit's motion: pulses on the edge, and nodes that light in step order. A still diagram for a reader who asked for reduced motion. See [Motion](#motion).                                                                                                     |
 | `autoRegister`  | `boolean`                                                           | `true`                                                                | `false` leaves the Markdown plugin for you to add. See [Manual setup](#manual-setup).                                                                                                                                                                                                                                                     |
 | `inject`        | `boolean \| { styles?, palette?, runtime? }`                        | `true`                                                                | What the integration adds to every page: `styles` (the stylesheet), `palette` (the palette's custom properties) and `runtime` (the browser script). See [Where the assets go](#where-the-assets-go).                                                                                                                                      |
 
@@ -486,6 +488,52 @@ Monochrome sets such as `simple-icons` draw with `currentColor`, which inside a 
 colour of the text around the diagram, so they follow the mode. The [Gallery](https://merfolk-astro.jasonworden.com/gallery/#architecture-with-icons) mixes the
 two: full-colour `logos` icons, and Astro's mark from `simple-icons`, because `logos:astro-icon` is
 a dark rocket that vanishes on a dark page.
+
+## Motion
+
+Type: `boolean`. Default: `false`.
+
+`motion: true` adds a small layer of motion to flowcharts, from the Mermaid text you already have:
+you mark edges with Mermaid's own `animate` and `step`, and the kit changes how they are drawn.
+
+````md
+```mermaid
+flowchart LR
+  client[Client] e1@--> gateway{Gateway}
+  gateway e2@--> api[API]
+  gateway e3@--> rejected[Rejected]:::fail
+  api e4@-.-> queue([Queue])
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 2 }
+  e4@{ animate: true }
+```
+````
+
+- **Edges with `animate: true` or `animation: fast | slow`.** Mermaid draws them as marching
+  dashes. With `motion`, the edge keeps its own line, solid or dotted, and two small pulses travel
+  it, half a lap apart. A `slow` edge's pulses take two and a half times as long.
+- **Edges with `step: n`.** Mermaid plays the steps in order: a dot travels each step's edges
+  while a highlight shows them. With `motion`, the dot and the highlight take the palette's
+  `accent`, the highlight is a solid line with its arrowhead in the same colour, and each node
+  lights as the story reaches it: an edge's source for the whole of its step, its target for the
+  second half. A lit node gets a solid outline over a light tint, inside a wider ring, with hard
+  edges and no blur. The loop is Mermaid's own, so `flowchart.stepDuration` still sets its pace.
+- **A node with the class `fail`** (`:::fail` after the node) lights in the palette's
+  `criticalBorder` in place of the accent.
+
+The colours come from the palette of the mode the page is in, the diagram is drawn again when the
+mode changes, and the enlarged copy in the lightbox has the same motion. Only flowcharts with such
+an edge change: every other diagram is drawn exactly as without the option.
+
+For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the kit adds
+no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes and Mermaid's
+step dot and highlight away, so the diagram is a still picture. Feed images are stills the same
+way, in SVG too, and turning the option on gives a diagram's feed image a new file name.
+
+It adds no syntax and no controls. An edge coloured with `linkStyle` keeps that colour on its step
+dot, highlight and arrowhead, and a theme colour that is not hex (set through `mermaidConfig.themeVariables`)
+is not used for the motion.
 
 ## Starlight
 

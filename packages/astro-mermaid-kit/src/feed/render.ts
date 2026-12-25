@@ -290,6 +290,9 @@ export async function renderFeedImages(args: {
         colorScheme: 'light',
         deviceScaleFactor: scale,
         viewport: { width: 1280, height: 800 },
+        // An image is a still: with the `motion` option the page draws the diagram as it
+        // does for a reader who asked for reduced motion, and not a moment of its motion.
+        ...(state.options.motion ? { reducedMotion: 'reduce' as const } : {}),
       });
       const page = await context.newPage();
       const errors: string[] = [];

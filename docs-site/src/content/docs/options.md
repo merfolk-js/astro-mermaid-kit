@@ -20,6 +20,7 @@ mermaidKit({
   feed: { mode: 'image', format: 'png', scale: 2 },
   mermaidConfig: {},
   iconPacks: [],
+  motion: false,
   autoRegister: true,
   inject: true,
 });
@@ -344,6 +345,16 @@ Monochrome sets such as `simple-icons` draw with `currentColor`, which inside a 
 colour of the text around the diagram, so they follow the mode. The [Gallery](../gallery/#architecture-with-icons) mixes the
 two: full-colour `logos` icons, and Astro's mark from `simple-icons`, because `logos:astro-icon` is
 a dark rocket that vanishes on a dark page.
+
+## `motion`
+
+Type: `boolean`. Default: `false`.
+
+`true` changes how flowchart edges with Mermaid's `animate` and `step` are drawn: pulses travel an
+`animate` edge in place of marching dashes, and on `step` edges the travelling dot takes the
+palette's accent and each node lights as the story reaches it. A reader who asked for reduced
+motion gets a still diagram. Other diagrams are untouched. Any value that is not a boolean throws.
+See [Motion](../motion/) for a live example.
 
 ## `autoRegister`
 

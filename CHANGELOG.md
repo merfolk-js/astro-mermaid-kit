@@ -12,6 +12,13 @@ release may change options or markup.
 - `mermaidKit()` takes a second argument, `{ wrappedBy: '<package>' }`, for a package that adds the
   kit to a site itself, as that plugin does. The kit then finds its own modules when the site has not
   installed it, where the build used to fail on `@merfolk-js/astro-mermaid-kit/styles.css`.
+- The `motion` option, off by default. With `motion: true`, a flowchart edge with Mermaid's
+  `animate` keeps its own line and two small pulses travel it, in place of marching dashes. On edges
+  with `step`, Mermaid's travelling dot and highlight take the palette's accent, the highlight is a
+  solid line with its arrowhead in the same colour, and each node lights as the story reaches it,
+  with a solid outline and no blur; a node with the class `fail` lights in the palette's critical
+  colour. A reader who asked for reduced motion gets a still diagram, and so does a feed image.
+  Diagrams without such edges are drawn as before.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 
