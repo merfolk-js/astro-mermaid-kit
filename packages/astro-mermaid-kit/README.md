@@ -938,6 +938,10 @@ The Markdown plugins, the browser runtime and the stylesheet import nothing from
 is an optional peer dependency. A site built another way sets up by hand what the integration does
 on an Astro site. It needs a bundler, such as [Vite](https://vite.dev/), for the browser code.
 
+For a VitePress site, use
+[`@merfolk-js/vitepress-mermaid-kit`](https://merfolk-astro.jasonworden.com/vitepress/) instead: it
+does all of this for you.
+
 ```bash
 pnpm add @merfolk-js/astro-mermaid-kit mermaid satteri
 ```
@@ -1030,6 +1034,8 @@ diagrams in it:
 ```js
 await runtime.refresh();
 ```
+
+It also closes the lightbox if the diagram it shows is no longer on the page.
 
 A second `start()` starts nothing again and returns the same `runtime`.
 

@@ -1,0 +1,56 @@
+import type { KitAssets } from '@merfolk-js/astro-mermaid-kit/setup';
+import type { Plugin } from 'vitepress';
+
+const THIS = '@merfolk-js/vitepress-mermaid-kit';
+const KIT = '@merfolk-js/astro-mermaid-kit';
+
+/**
+ * VitePress sets a code block's background on the frame around it, which the source view does not
+ * have.
+ */
+const SOURCE_VIEW_CSS =
+  '.mermaid-figure > .mermaid-source > pre.vp-code{background-color:var(--vp-code-block-bg)}';
+
+/**
+ * The Vite plugin that hands the theme entry (src/theme.ts) what the config worked out: the
+ * runtime's config and the CSS with the palette, as two virtual modules.
+ */
+export function assetsModule({ clientConfig, paletteCss }: KitAssets): Plugin {
+  const modules: Record<string, string> = {
+    'virtual:vitepress-mermaid-kit': `export const clientConfig = ${JSON.stringify(clientConfig)};`,
+    'virtual:vitepress-mermaid-kit/styles.css': `${paletteCss}\n${SOURCE_VIEW_CSS}\n`,
+  };
+  return {
+    name: 'vitepress-mermaid-kit',
+    // The `\0` keeps other plugins from looking for a file.
+    resolveId: (id) => (Object.hasOwn(modules, id) ? `\0${id}` : undefined),
+    load: (id) => (id.startsWith('\0') ? modules[id.slice(1)] : undefined),
+    // Mermaid has a comment Rollup reads as a misplaced annotation. It is harmless, and the site
+    // cannot do anything about it, so VitePress does not have to print it on every build.
+    onLog: (_level, log) =>
+      log.code === 'INVALID_ANNOTATION' && log.id?.includes('/@mermaid-js/') ? false : undefined,
+    config: () => ({
+      // vitepress dev: the theme entry imports virtual modules, which Vite's dependency optimiser
+      // cannot bundle, so this package is left out. Then nothing names what it loads, and the
+      // CommonJS code Mermaid's ELK package loads (elkjs) reaches the browser unbundled and fails.
+      // Named here, so they are bundled at startup:
+      // - the browser runtime;
+      // - the kit's dev-deps module, which imports Mermaid and its icons and ELK packages: see the
+      //   comment in that module for why they are not named themselves;
+      // - mermaid-lightbox, which the runtime imports on demand.
+      // Each is named through the package that depends on it: under pnpm the site cannot resolve
+      // them.
+      optimizeDeps: {
+        include: [
+          `${THIS} > ${KIT}/client`,
+          `${THIS} > ${KIT}/client/dev-deps`,
+          `${THIS} > ${KIT} > @merfolk-js/mermaid-lightbox`,
+        ],
+        exclude: [THIS],
+      },
+      // vitepress build: Vite leaves dependencies to Node in the server build, and Node cannot
+      // import the stylesheet or the virtual modules.
+      ssr: { noExternal: [THIS, KIT] },
+    }),
+  };
+}

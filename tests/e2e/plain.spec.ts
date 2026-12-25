@@ -55,3 +55,19 @@ test('a diagram swapped in draws after refresh(), and gets the lightbox', async 
   await expect(page.getByRole('dialog').locator('svg').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('refresh() closes the lightbox when its diagram was swapped out', async ({ page }) => {
+  await page.goto('/flowchart/');
+  await expectDiagramsRendered(page);
+  await page.locator('.mermaid-enlarge').click();
+  const openDialog = page.locator('dialog[open]');
+  await expect(openDialog.locator('svg').first()).toBeVisible();
+
+  // From script: the open dialog keeps the page's own button out of reach.
+  await page.locator('#swap').evaluate((button: HTMLElement) => button.click());
+  await expect(page.locator('pre.mermaid > svg')).toHaveAttribute(
+    'aria-roledescription',
+    'sequence',
+  );
+  await expect(openDialog).toHaveCount(0);
+});

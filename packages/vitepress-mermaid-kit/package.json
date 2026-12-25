@@ -1,0 +1,61 @@
+{
+  "name": "@merfolk-js/vitepress-mermaid-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mermaid diagrams for VitePress sites: figures, captions, lightbox, source view and palettes.",
+  "keywords": [
+    "vitepress",
+    "vitepress-plugin",
+    "mermaid"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://merfolk-astro.jasonworden.com/vitepress/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merfolk-js/mermaid-kit.git",
+    "directory": "packages/vitepress-mermaid-kit"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "mermaid": "^13.0.0",
+    "vitepress": "^1.6.0"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "mermaid": "^13.0.0",
+    "typescript": "^6.0.3",
+    "vitepress": "^1.6.4",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.13"
+  },
+  "dependencies": {
+    "@merfolk-js/astro-mermaid-kit": "workspace:*"
+  }
+}

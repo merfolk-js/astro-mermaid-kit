@@ -47,3 +47,6 @@ CLAUDE.local.md
 !.vscode/*.code-snippets
 .history/
 *.vsix
+
+# VitePress's dev cache
+**/.vitepress/cache/
