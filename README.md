@@ -22,12 +22,17 @@ starlight({
 
 See [Starlight](https://merfolk-astro.jasonworden.com/starlight/) for its setup.
 
+## VitePress
+
+For VitePress sites there is
+[`packages/vitepress-mermaid-kit`](packages/vitepress-mermaid-kit/README.md), which is not on npm yet.
+
 ## In this repository
 
 - `docs-site/`: the documentation site, a Starlight site built with the kit.
 
-- `fixtures/`: nine sites the tests build: seven Astro sites, for each Markdown processor,
-  highlighter and setup, and two without Astro.
+- `fixtures/`: ten sites the tests build: seven Astro sites, for each Markdown processor,
+  highlighter and setup, a VitePress site, and two with neither.
 - `tests/`: build-output tests (Vitest) and browser tests (Playwright) that run on the fixtures.
 - `docs/`: the design and the implementation plan.
 

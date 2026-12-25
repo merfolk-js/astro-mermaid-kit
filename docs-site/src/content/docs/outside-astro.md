@@ -7,6 +7,8 @@ The Markdown plugins, the browser runtime and the stylesheet import nothing from
 is an optional peer dependency. A site built another way sets up by hand what the integration does
 on an Astro site. It needs a bundler, such as [Vite](https://vite.dev/), for the browser code.
 
+For a VitePress site, use the [VitePress package](../vitepress/) instead: it does all of this for you.
+
 ```bash
 pnpm add @merfolk-js/astro-mermaid-kit mermaid satteri
 ```
