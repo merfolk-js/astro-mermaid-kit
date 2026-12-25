@@ -26,6 +26,11 @@ release may change options or markup.
 
 ### Fixed
 
+- A flowchart with `flowchart.stepNumbers` on shows the number in each step badge. Mermaid paints
+  the number in its `background` colour, which the kit sets to transparent, so each badge was a
+  plain dot in both colour modes. The stylesheet now gives the badge the colour behind the diagram:
+  `--mermaid-page`, or the lightbox's background in the enlarged diagram. A badge on an edge with
+  its own `linkStyle` stroke keeps the number colour Mermaid picks for it.
 - The docs site's header boxes and sidebar rows show their tint under the pointer. It was the same
   colour as the header and the dark sidebar, and hardly showed on the light one. The home page's
   main buttons and links in running text respond to the pointer too, and the theme switch's sun turns

@@ -92,6 +92,15 @@ pre.mermaid svg {
   stroke-width: 6px;
   stroke-linejoin: round;
 }
+/* A flowchart with `flowchart.stepNumbers` on shows each step's number in a badge on its edge.
+   Mermaid fills the badge with the line colour and paints the number in its `background`, which
+   the kit sets to transparent so that a diagram shows the page. The number is then invisible.
+   Mermaid reads `background` through its own `--_bg` property, so give the badge the surface
+   colour there. Nothing else is repainted: on an edge with a stroke of its own, Mermaid picks
+   the number's colour to suit that stroke and doesn't read `--_bg`. */
+:is(pre.mermaid, .mermaid-lightbox-inner) .edge-step-badge {
+  --_bg: var(--diagram-surface);
+}
 /* Auto-generated caption under each diagram, in the palette's edge colour.
    `p.mermaid-caption` is one element more specific than a typography plugin's
    `.prose p`, so the caption looks the same with or without `not-prose`. */
