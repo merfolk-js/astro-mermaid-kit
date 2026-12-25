@@ -75,9 +75,10 @@ pre.mermaid svg {
    This rule and the three after it style the inside of a drawing, which is the kit's look. With
    `palette: 'mermaid'` the look is Mermaid's own, so they skip a diagram the runtime has marked
    `data-palette="mermaid"`: on the <pre> before it draws, and on the drawing for the lightbox's
-   copy. The :where() keeps each rule as specific as it was. */
+   copy. An <svg> inside a marked drawing, such as an icon, is skipped with it. The :where() keeps
+   each rule as specific as it was. */
 :is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
-  svg:where(:not([data-palette='mermaid'])) {
+  svg:where(:not([data-palette='mermaid'], [data-palette='mermaid'] *)) {
   font-weight: 500;
 }
 /* Subgraph/cluster titles read as section headers, in the palette's
@@ -85,7 +86,7 @@ pre.mermaid svg {
    colour in a `fill` attribute, which any CSS rule overrides. A kanban column's title is a
    <text> inside <g class="cluster-label">. */
 :is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
-  :where(svg:not([data-palette='mermaid']))
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
   :is(text.cluster-label, .cluster-label > text) {
   font-weight: 700;
   text-transform: uppercase;
@@ -96,7 +97,7 @@ pre.mermaid svg {
 /* Sequence message labels sit on lifelines. A halo in the surface colour
    breaks the line behind the text so it stays readable. */
 :is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
-  :where(svg:not([data-palette='mermaid']))
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
   .messageText {
   paint-order: stroke fill;
   stroke: var(--diagram-surface);
@@ -110,7 +111,7 @@ pre.mermaid svg {
    colour there. Nothing else is repainted: on an edge with a stroke of its own, Mermaid picks
    the number's colour to suit that stroke and doesn't read `--_bg`. */
 :is(pre.mermaid:where(:not([data-palette='mermaid'])), .mermaid-lightbox-inner)
-  :where(svg:not([data-palette='mermaid']))
+  :where(svg:not([data-palette='mermaid'], [data-palette='mermaid'] *))
   .edge-step-badge {
   --_bg: var(--diagram-surface);
 }

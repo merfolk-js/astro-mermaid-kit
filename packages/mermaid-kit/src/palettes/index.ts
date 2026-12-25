@@ -66,9 +66,9 @@ function validate(mode: string, palette: MermaidPalette): void {
  * non-hex colour, an unknown preset, or a `series` that is not eight distinct
  * colours. Throws on `'mermaid'` too, which is Mermaid's own themes and has no pair.
  */
-export function resolvePalette(option: Exclude<PaletteOption, 'mermaid'> = 'neutral'): PalettePair {
-  // Not in the type, but a config in plain JavaScript can pass it.
-  if ((option as PaletteOption) === 'mermaid') {
+export function resolvePalette(option: PaletteOption = 'neutral'): PalettePair {
+  // In the type, so that a site's own `palette` option can be passed as it is.
+  if (option === 'mermaid') {
     fail(
       "'mermaid' means Mermaid's own themes, which have no colours of the kit's to resolve; " +
         'resolveMermaidConfig() gives the config drawn with',

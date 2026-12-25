@@ -137,7 +137,19 @@ export function createRenderer(
         );
         // `suppressErrors` keeps one bad diagram from stopping the ones after it. A
         // diagram that fails keeps its source text, and the next render retries it.
-        await mermaid.run({ querySelector: 'pre.mermaid', suppressErrors: true });
+        await mermaid.run({
+          querySelector: 'pre.mermaid',
+          suppressErrors: true,
+          // With Mermaid's own look, mark each drawing as soon as it is on the page: the lightbox
+          // can copy one while Mermaid is still drawing the others. Mermaid calls this straight
+          // after it puts the <svg> in, with the <svg>'s id.
+          ...(config.palette
+            ? {
+                postRenderCallback: (id: string) =>
+                  document.getElementById(id)?.setAttribute(PALETTE_ATTRIBUTE, config.palette!),
+              }
+            : {}),
+        });
         // `suppressErrors` also hides which diagrams failed; a drawn one has an <svg>.
         const failed = nodes.filter((el) => !el.querySelector('svg')).length;
         if (failed) {
@@ -158,7 +170,8 @@ export function createRenderer(
           return;
         }
         nameDiagram(el);
-        // On the drawing too: the lightbox shows a copy of it outside this element.
+        // On the drawing too: the lightbox shows a copy of it outside this element. Each was
+        // marked as it was drawn; this covers one whose id the callback did not find.
         if (config.palette) svg.setAttribute(PALETTE_ATTRIBUTE, config.palette);
       });
       try {

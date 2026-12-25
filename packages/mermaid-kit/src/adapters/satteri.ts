@@ -9,6 +9,7 @@ import type {
   PluginFactoryContext,
 } from 'satteri';
 import { parseFenceMeta, planFence } from '../fence-meta.js';
+import type { FencePlan } from '../fence-meta.js';
 import { buildFigure } from '../figure.js';
 import {
   adapterOptions,
@@ -43,14 +44,14 @@ export function satteriMermaid(
   const onInvalid = o.onInvalid ?? warnInvalid;
 
   /**
-   * The meta to draw the fence with, without `code` and `diagram`, or undefined for a fence that
-   * is not drawn. One in `langs` that is left as code loses those words here, so the highlighter
-   * does not read them.
+   * The plan for a fence that is to be drawn, whose `meta` is the fence's without `diagram`, or
+   * undefined for a fence that is not drawn. One in `langs` that is left as code loses `code` or
+   * `diagram` here, so the highlighter does not read it.
    */
-  const metaToDraw = (node: Readonly<Code>, ctx: MdastVisitorContext): string | undefined => {
+  const planToDraw = (node: Readonly<Code>, ctx: MdastVisitorContext): FencePlan | undefined => {
     if (!isDiagramFence(node, o.langs)) return undefined;
     const plan = planFence(node.meta, o.fences);
-    if (plan.draw) return plan.meta;
+    if (plan.draw) return plan;
     if (plan.changed) ctx.setField(node, 'meta', plan.meta);
     return undefined;
   };
@@ -65,8 +66,8 @@ export function satteriMermaid(
       return {
         name: 'astro-mermaid-kit',
         code(node, ctx) {
-          const meta = metaToDraw(node, ctx);
-          if (meta !== undefined) replace(node, meta, ctx);
+          const plan = planToDraw(node, ctx);
+          if (plan) replace(node, plan.meta, ctx);
         },
       };
     }
@@ -75,12 +76,14 @@ export function satteriMermaid(
       name: 'astro-mermaid-kit',
       options: { position: true },
       async code(node, ctx) {
-        const meta = metaToDraw(node, ctx);
-        if (meta === undefined) return;
+        const plan = planToDraw(node, ctx);
+        if (!plan) return;
         if (await isValid(node.value)) {
-          replace(node, meta, ctx);
+          replace(node, plan.meta, ctx);
           return;
         }
+        // It stays a code block, so the highlighter reads its line: without `diagram`.
+        if (plan.changed) ctx.setField(node, 'meta', plan.meta);
         const info: InvalidFenceInfo = {};
         if (file !== undefined) info.file = file;
         const line = node.position?.start.line;

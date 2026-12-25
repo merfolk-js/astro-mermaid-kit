@@ -68,9 +68,10 @@ const FLAGS: ReadonlySet<string> = new Set(['code', 'diagram']);
 
 /**
  * Where the word that starts at `start` ends. A word runs to the next whitespace, but a quoted
- * string, a `{...}` group and a `/.../` pattern each stay whole, spaces included: highlighters
- * read `title="Source code"`, `{1,3}`, `ins={2-4}` and `/a diagram/` from the same line, and a
- * `code` inside one of those is not the kit's.
+ * string, a `{...}` group, a `[...]` group and a `/.../` pattern each stay whole, spaces
+ * included: highlighters read `title="Source code"`, `{1,3}`, `ins={2-4}`, `/a diagram/` and
+ * VitePress's `[a code sample]` from the same line, and a `code` inside one of those is not the
+ * kit's.
  */
 function wordEnd(meta: string, start: number): number {
   let i = start;
@@ -81,9 +82,11 @@ function wordEnd(meta: string, start: number): number {
         ? closing(meta, i, char)
         : char === '{'
           ? closing(meta, i, '}')
-          : char === '/' && (i === start || meta[i - 1] === '=')
-            ? closing(meta, i, '/')
-            : -1;
+          : char === '['
+            ? closing(meta, i, ']')
+            : char === '/' && (i === start || meta[i - 1] === '=')
+              ? closing(meta, i, '/')
+              : -1;
     // Without its closing character, it is an ordinary one.
     i = close === -1 ? i + 1 : close + 1;
   }
@@ -104,8 +107,10 @@ function closing(meta: string, open: number, end: string): number {
  * `fences` option. `code` (```` ```mermaid code ````) leaves the fence a code block. `diagram`
  * (```` ```mermaid diagram ````) draws it, which matters with `fences: 'marked'`, where a fence
  * without it stays a code block; with `'all'` it changes nothing. Both words are taken off the
- * line either way, so a highlighter never reads them. A word counts only on its own: not as part
- * of `code=1`, and not inside quotes, braces or a `/pattern/`. Throws on a fence with both.
+ * line either way, so a highlighter never reads them, and the words that stay are joined by one
+ * space each. A word counts only on its own: not as part of `code=1`, and not inside quotes,
+ * braces, square brackets or a `/pattern/`. So an unquoted `caption=Source code` has the word, and
+ * the fence is left as code: quote such a caption. Throws on a fence with both.
  */
 export function planFence(meta: string | null | undefined, fences: FenceMode): FencePlan {
   const text = meta ?? '';

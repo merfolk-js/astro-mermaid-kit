@@ -94,7 +94,18 @@ export function markdownItMermaid(
       // Left as code. The rule before, and the highlighter behind it, read the fence's line
       // without `code` or `diagram`. Only for this call: a token rendered twice is planned twice.
       const info = token.info;
-      const kept = planFence(meta, o.fences).meta;
+      // The words were read from the decoded line, as the other plugins read it. The line as
+      // written, without them, is what goes back when it says the same once decoded. It does not
+      // when a word was written with an entity or an escape (`c&#111;de`), or when decoding
+      // changed where a quoted string ends. Then the decoded line goes back, escaped for the rule
+      // before, which decodes it again.
+      let kept = plan.meta.replace(/[\\&]/g, (char) => (char === '&' ? '&amp;' : '\\\\'));
+      try {
+        const written = planFence(meta!, o.fences).meta;
+        if (md.utils.unescapeAll(written) === plan.meta) kept = written;
+      } catch {
+        // The line as written reads as having both words, and the decoded one does not.
+      }
       token.info = kept ? `${lang} ${kept}` : lang!;
       try {
         return previous(tokens, idx, ...rest);

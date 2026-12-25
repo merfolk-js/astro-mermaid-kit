@@ -397,6 +397,26 @@ describe('remarkMermaid', () => {
       expect(onInvalid).not.toHaveBeenCalled();
     });
 
+    it('takes diagram off a fence that fails validation and stays a code block', async () => {
+      const onInvalid = vi.fn();
+      const tree = await mdast(
+        [
+          fence('mermaid diagram', 'not a diagram'),
+          fence('mermaid diagram title="flow.mmd" {1,2}', 'nor this'),
+          fence('mermaid title="kept  as written"', 'nor this'),
+        ].join('\n\n'),
+        { validate: { onInvalid: 'code-block' }, isValid: async () => false, onInvalid },
+      );
+      expect(onInvalid).toHaveBeenCalledTimes(3);
+      const codes = all(tree, (n) => n.type === 'code');
+      expect(codes.map((code) => code.lang)).toEqual(['mermaid', 'mermaid', 'mermaid']);
+      expect(codes.map((code) => code.meta ?? '')).toEqual([
+        '',
+        'title="flow.mmd" {1,2}',
+        'title="kept  as written"',
+      ]);
+    });
+
     it('fails the page on a fence with both words', async () => {
       await expect(hast(fence('mermaid code diagram', source))).rejects.toThrow(
         /a fence has both code and diagram/,

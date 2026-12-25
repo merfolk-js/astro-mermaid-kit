@@ -329,6 +329,27 @@ describe("Mermaid's own look", () => {
     expect(mermaidApi.initialize).toHaveBeenLastCalledWith({ theme: 'default' });
   });
 
+  it('marks each drawing as Mermaid draws it, while the others are still to come', async () => {
+    document.body.innerHTML = PRE + PRE;
+    const firstWhileSecondIsDrawn: (string | null)[] = [];
+    mermaidApi.run.mockImplementation(
+      async (options: { postRenderCallback?: (id: string) => unknown }) => {
+        const [first, second] = [...document.querySelectorAll('pre.mermaid')];
+        // As Mermaid does: the <svg> goes in, then the callback is called with its id.
+        first!.innerHTML = '<svg id="mermaid-0"><svg class="icon"></svg></svg>';
+        await options.postRenderCallback?.('mermaid-0');
+        firstWhileSecondIsDrawn.push(first!.querySelector('svg')!.getAttribute('data-palette'));
+        second!.innerHTML = '<svg id="mermaid-1"></svg>';
+        await options.postRenderCallback?.('mermaid-1');
+      },
+    );
+    await createRenderer(stock).render('light');
+    expect(firstWhileSecondIsDrawn).toEqual(['mermaid']);
+    expect(document.querySelectorAll('pre.mermaid > svg[data-palette="mermaid"]')).toHaveLength(2);
+    // Only the drawing is marked, not an <svg> inside it.
+    expect(document.querySelector('svg.icon')!.hasAttribute('data-palette')).toBe(false);
+  });
+
   it('marks the new drawing after a change of mode', async () => {
     const renderer = createRenderer(stock);
     await renderer.render('light');
@@ -339,9 +360,13 @@ describe("Mermaid's own look", () => {
     );
   });
 
-  it("marks nothing with a palette of the kit's", async () => {
+  it("marks nothing with a palette of the kit's, and gives Mermaid no callback", async () => {
     await createRenderer(config).render('light');
     expect(document.querySelector('[data-palette]')).toBeNull();
+    expect(mermaidApi.run).toHaveBeenLastCalledWith({
+      querySelector: 'pre.mermaid',
+      suppressErrors: true,
+    });
   });
 });
 

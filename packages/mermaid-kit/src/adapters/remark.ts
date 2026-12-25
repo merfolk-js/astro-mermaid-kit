@@ -29,8 +29,10 @@ export type RemarkMermaidTransformer = (
 interface Fence {
   parent: Parent;
   code: Code;
-  /** The fence's meta without `code` and `diagram`. */
+  /** The fence's meta without `diagram`. */
   meta: string;
+  /** Whether the fence had the word, so `meta` differs from its own. */
+  changed: boolean;
 }
 
 /**
@@ -47,8 +49,9 @@ function collect(
     if (child.type === 'code') {
       if (!isDiagramFence(child, o.langs)) continue;
       const plan = planFence(child.meta, o.fences);
-      if (plan.draw) found.push({ parent: node, code: child, meta: plan.meta });
-      else if (plan.changed) child.meta = plan.meta || null;
+      if (plan.draw) {
+        found.push({ parent: node, code: child, meta: plan.meta, changed: plan.changed });
+      } else if (plan.changed) child.meta = plan.meta || null;
     } else if ('children' in child) {
       collect(child as Parent, o, found);
     }
@@ -74,12 +77,14 @@ export function remarkMermaid(
     const found = collect(tree, o);
     const keep: boolean[] = [];
     // One at a time: each check can load mermaid.js's parser for the diagram's type.
-    for (const { code } of found) {
+    for (const { code, meta, changed } of found) {
       if (validate === false || isValid === undefined || (await isValid(code.value))) {
         keep.push(true);
         continue;
       }
       keep.push(false);
+      // It stays a code block, so the highlighter reads its line: without `diagram`.
+      if (changed) code.meta = meta || null;
       const info: InvalidFenceInfo = {};
       if (file.path) info.file = file.path;
       const line = code.position?.start.line;

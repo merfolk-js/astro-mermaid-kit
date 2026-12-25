@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import * as palettes from './index.js';
 import { PRESETS, checkPalette, contrast, neutral, resolvePalette, roseTeal } from './index.js';
 import { themeVariables } from './theme-variables.js';
+import type { MermaidKitOptions } from '../options.js';
+import type { PaletteOption } from './types.js';
 
 describe.each(Object.entries(PRESETS))('%s', (_name, pair) => {
   it.each(['light', 'dark'] as const)('%s uses six-digit hex colours throughout', (mode) => {
@@ -74,6 +76,19 @@ it("has no pair for 'mermaid', which is Mermaid's own themes and not a preset", 
   expect(() =>
     resolvePalette({ preset: 'mermaid' as never, light: { accent: '#123456' } }),
   ).toThrow(/take no per-role overrides/);
+});
+
+it("takes every palette option in its type, so a site's own option can be passed as it is", () => {
+  // `resolvePalette(options.palette)` with a `MermaidKitOptions`, or with what `definePalette()`
+  // returns: both are a `PaletteOption`, and neither compiled while the parameter left 'mermaid'
+  // out of its type.
+  expectTypeOf(resolvePalette).parameter(0).toEqualTypeOf<PaletteOption | undefined>();
+  const defined: PaletteOption = palettes.definePalette({ preset: 'rose-teal' });
+  expect(resolvePalette(defined)).toEqual(roseTeal);
+  const site: MermaidKitOptions = { palette: 'neutral' };
+  expect(resolvePalette(site.palette)).toEqual(neutral);
+  const stock: PaletteOption = 'mermaid';
+  expect(() => resolvePalette(stock)).toThrow(/'mermaid' means Mermaid's own themes/);
 });
 
 it("types 'mermaid' as a palette option", () => {

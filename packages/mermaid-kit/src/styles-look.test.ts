@@ -73,6 +73,9 @@ describe('the rules for the inside of a drawing', () => {
     },
   );
 
+  // The rules also skip an <svg> inside a marked drawing, such as an icon. happy-dom cannot match
+  // the `:not()` that says so, so tests/e2e/own-look.spec.ts checks it in a browser.
+
   it('skip a diagram marked before it is drawn, so its drawing never shows with them', () => {
     const doc = page(true);
     for (const svg of doc.querySelectorAll('pre.mermaid svg'))
