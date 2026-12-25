@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { FIXTURES, INJECT_OFF, PLAIN_SITES, VITEPRESS } from './tests/build-output/fixtures.js';
 import type { FixtureOptions } from './tests/e2e/helpers.js';
+import { portBase } from './tests/port-base.js';
 
 const CI = !!process.env.CI;
 
@@ -10,7 +11,7 @@ const CI = !!process.env.CI;
  * where another checkout's servers run: outside CI a server already on a port is reused, whichever
  * build it serves.
  */
-const PORT_BASE = Number(process.env.E2E_PORT_BASE || 4401);
+const PORT_BASE = portBase();
 const port = (index: number) => PORT_BASE + index;
 const INJECT_OFF_PORT = port(FIXTURES.length);
 /** Runs only against the inject-off build, which no other project serves. */
@@ -48,9 +49,10 @@ const VITEPRESS_SPEC = 'vitepress.spec.ts';
 
 // Browser tests for the kit's runtime on every fixture site: rendering, colour modes, the
 // lightbox and view transitions. Every spec runs in Chromium; Firefox and WebKit run the smoke
-// spec on two fixtures. The `docs-site` project runs axe on the built docs site, and
-// the plain and VitePress projects run one spec each on the sites without Astro. They run against
-// `astro preview` (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and `pnpm build:fixtures` first.
+// spec on two fixtures. The `docs-site` project runs axe on the built docs site, and the plain and
+// VitePress projects run one spec each on the sites without Astro. They run against `astro preview`
+// (`vite preview` and `vitepress preview` for the others), so run `pnpm build` and
+// `pnpm build:fixtures` first.
 export default defineConfig<FixtureOptions>({
   testDir: 'tests/e2e',
   fullyParallel: true,

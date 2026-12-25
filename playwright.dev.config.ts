@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { portBase } from './tests/port-base.js';
 
 // Browser checks against `astro dev` and `vitepress dev`, run by scripts/dev-check.mjs. The
 // fixtures are copies with the packed tarballs installed, not the workspace links: Vite's
-// dependency optimiser treats a linked package differently, which hides dev-only failures. The script sets DEV_CHECK_ROOT to
-// the folder holding the copies.
+// dependency optimiser treats a linked package differently, which hides dev-only failures. The
+// script sets DEV_CHECK_ROOT to the folder holding the copies.
 const root = process.env.DEV_CHECK_ROOT;
 if (!root) throw new Error('playwright.dev.config.ts is run by scripts/dev-check.mjs');
 
@@ -14,7 +15,7 @@ const PLUGIN_SPEC = 'starlight-plugin.spec.ts';
 const VITEPRESS_SPEC = 'vitepress.spec.ts';
 
 /** 4501 for the first server: 100 above playwright.config.ts's, so `E2E_PORT_BASE` moves both. */
-const PORT_BASE = Number(process.env.E2E_PORT_BASE || 4401) + 100;
+const PORT_BASE = portBase() + 100;
 
 interface Server {
   name: string;
