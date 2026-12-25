@@ -28,7 +28,7 @@ const FIGURE = ['class="mermaid-figure', 'class="mermaid-source"'];
 /**
  * The sites to build. `checks` are pages and what each must contain (`needs`) or must not
  * (`lacks`). `expressiveCode` says whether `astro-expressive-code` resolves from the site's root,
- * and `kit` whether the kit does (it does unless `false`).
+ * and `kit` whether the Astro package does (on an Astro site it does unless `false`).
  * `astro: false` is a site without Astro: a strict install that must not bring it, and a build by
  * the site's `build.mjs`, or by `vitepress` when that is set. `ignorePeers` are peers that a
  * package which is not ours leaves missing.
@@ -147,7 +147,7 @@ function buildSite(site, dir, tarballs) {
   // without `astro-expressive-code` in the site's own dependencies.
   const expected = {
     'astro-expressive-code': site.expressiveCode,
-    '@merfolk-js/astro-mermaid-kit': site.kit ?? true,
+    '@merfolk-js/astro-mermaid-kit': site.kit ?? astro,
   };
   for (const [name, visible] of Object.entries(expected)) {
     if (resolves(name, dir) !== visible) {

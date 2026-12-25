@@ -11,9 +11,9 @@ bundler, such as [Vite](https://vite.dev/), for the browser code.
 :::note
 The package is not on npm yet. The install command below works from its first release.
 
-The same subpaths exist on `@merfolk-js/astro-mermaid-kit`. Its released version, 0.6.1, has
+The same subpaths exist on `@merfolk-js/astro-mermaid-kit`. Its released version, 0.8.0, has
 `/satteri`, `/remark`, `/client` and `/styles.css`. It does not have `/setup` or `/markdown-it`, so
-`resolveAssets()` and `markdownItMermaid` below need its next release. 0.6.1 also has `astro` as a
+`resolveAssets()` and `markdownItMermaid` below need its next release. 0.8.0 also has `astro` as a
 required peer dependency.
 :::
 

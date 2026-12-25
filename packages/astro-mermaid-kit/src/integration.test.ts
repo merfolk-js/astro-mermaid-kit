@@ -617,13 +617,14 @@ describe('mermaidKit() on a site twice', () => {
     expect(second!.logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('remove mermaidKit() from integrations'),
     );
-    const { readState } = await import('./state.js');
+    const { readState } = await import('@merfolk-js/mermaid-kit/internal');
     expect(readState().options.langs).toEqual(['one']);
   });
 
   it("leaves the first one's feed manifest alone", async () => {
     const { kits, calls } = await setupTwo({}, {});
-    const { recordFeedImage, readManifest } = await import('./state.js');
+    const { recordFeedImage, readManifest } =
+      await import('@merfolk-js/mermaid-kit/internal/build');
     await kits[0]!.hooks['astro:build:start']!({} as never);
     recordFeedImage({ page: '/a/', source: 's', path: '/x.png' });
     await kits[1]!.hooks['astro:build:start']!({} as never);
@@ -669,7 +670,7 @@ describe('a kit that another package adds', () => {
     expect(vite.optimizeDeps.include).toEqual([
       '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit/client',
       '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit/client/dev-deps',
-      '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-lightbox',
+      '@merfolk-js/starlight-mermaid > @merfolk-js/astro-mermaid-kit > @merfolk-js/mermaid-kit > @merfolk-js/mermaid-lightbox',
     ]);
   });
 });

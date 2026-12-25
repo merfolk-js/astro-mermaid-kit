@@ -946,7 +946,7 @@ hand what the integration does on an Astro site. It needs a bundler, such as
 This package's own subpaths still work, with the same exports: `/remark`, `/satteri`,
 `/markdown-it`, `/client`, `/setup`, `/palettes`, `/mermaid-config`, `/grammar`, `/feed` and
 `/styles.css`. Nothing that imports them has to change, on an Astro site or on another, and `astro`
-is still an optional peer dependency. Not all of this is released: 0.6.1 does not have `/setup` or
+is still an optional peer dependency. Not all of this is released: 0.8.0 does not have `/setup` or
 `/markdown-it`, and `astro` is a required peer dependency there.
 
 For a VitePress site, use
