@@ -9,10 +9,11 @@ release may change options or markup.
 
 - The `motion` option, off by default. With `motion: true`, a flowchart edge with Mermaid's
   `animate` keeps its own line and two small pulses travel it, in place of marching dashes. On edges
-  with `step`, Mermaid's travelling dot and highlight take the palette's accent, and each node lights
-  as the story reaches it; a node with the class `fail` lights in the palette's critical colour. A
-  reader who asked for reduced motion gets a still diagram, and so does a feed image. Diagrams
-  without such edges are drawn as before.
+  with `step`, Mermaid's travelling dot and highlight take the palette's accent, the highlight is a
+  solid line with its arrowhead in the same colour, and each node lights as the story reaches it,
+  with a solid outline and no blur; a node with the class `fail` lights in the palette's critical
+  colour. A reader who asked for reduced motion gets a still diagram, and so does a feed image.
+  Diagrams without such edges are drawn as before.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 

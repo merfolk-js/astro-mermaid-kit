@@ -17,14 +17,17 @@ import {
 // (fixtures/shared/content/motion.md). The fixtures that use `kitOptions()` set the option; the
 // others leave it off, and there the page must show Mermaid's own motion, untouched.
 
-const GLOW = '.mermaid-motion-glow';
+/** The light on a node of the story: a group that holds a ring, then the outline over a tint. */
+const LIT = '.mermaid-motion-lit';
+/** A step edge's arrowhead in the colour of its highlight. */
+const HEAD = '.mermaid-motion-head';
 /** Mermaid's own marching dashes on an `animate` edge. */
 const DASHES = 'animate[attributeName="stroke-dashoffset"]';
 /** The nodes the step edges join, in the order the story reaches them. */
 const STORY_NODES = ['client', 'gateway', 'api', 'rejected', 'db'];
 
 const diagram = (page: Page) => page.locator('pre.mermaid > svg');
-const glowOf = (svg: Locator, node: string) => svg.locator(`g.node[data-id="${node}"] > ${GLOW}`);
+const litOf = (svg: Locator, node: string) => svg.locator(`g.node[data-id="${node}"] > ${LIT}`);
 
 async function open(page: Page) {
   await page.goto('/motion/');
@@ -49,19 +52,31 @@ async function expectMotion(svg: Locator, mode: 'light' | 'dark') {
   }
   await expect(svg.locator('circle.edge-step-dot')).toHaveCount(4);
   // One light per node of the story; the node with the class `fail` in the critical colour.
-  await expect(svg.locator(GLOW)).toHaveCount(STORY_NODES.length);
+  await expect(svg.locator(LIT)).toHaveCount(STORY_NODES.length);
   for (const node of STORY_NODES) {
-    await expect(glowOf(svg, node)).toHaveAttribute(
-      'stroke',
-      node === 'rejected' ? criticalBorder : accent,
-    );
+    const colour = node === 'rejected' ? criticalBorder : accent;
+    // The ring, then the outline over its tint.
+    await expect(litOf(svg, node).locator('> :nth-child(1)')).toHaveAttribute('stroke', colour);
+    await expect(litOf(svg, node).locator('> :nth-child(2)')).toHaveAttribute('stroke', colour);
+    await expect(litOf(svg, node).locator('> :nth-child(2)')).toHaveAttribute('fill', colour);
   }
+  // Each step edge's arrowhead, in the colour of its highlight.
+  await expect(svg.locator(HEAD)).toHaveCount(4);
+  for (const head of await svg.locator(HEAD).all()) {
+    await expect(head).toHaveAttribute('fill', accent);
+  }
+  // Hard edges: nothing the kit draws is blurred or has a shadow.
+  const filters = await svg
+    .locator(`${PULSE}, ${LIT}, ${LIT} > *, ${HEAD}, path.edge-step-highlight`)
+    .evaluateAll((drawn) => drawn.map((el) => getComputedStyle(el).filter));
+  expect(filters.length).toBeGreaterThan(STORY_NODES.length * 3);
+  expect(new Set(filters)).toEqual(new Set(['none']));
 }
 
 /** Checks `svg` has none of the kit's motion and still has Mermaid's own. */
 async function expectMermaidsOwnMotion(svg: Locator) {
   await expect(svg.locator(PULSE)).toHaveCount(0);
-  await expect(svg.locator(GLOW)).toHaveCount(0);
+  await expect(svg.locator(`${LIT}, ${HEAD}`)).toHaveCount(0);
   await expect(svg.locator(DASHES)).toHaveCount(2);
   await expect(svg.locator('circle.edge-step-dot')).toHaveCount(4);
   await expect(svg.locator('circle.edge-step-dot').first()).toHaveAttribute('fill', /^var\(/);
@@ -116,12 +131,12 @@ test.describe('with the motion option', () => {
   test('each node lights when the story reaches it', async ({ page }) => {
     await open(page);
     const svg = diagram(page);
-    const loop = `g.node[data-id="client"] > ${GLOW} > animate`;
+    const loop = `g.node[data-id="client"] > ${LIT} > animate`;
     const lit = async (fraction: number) => {
       await freeze(svg, loop, fraction);
       const on: string[] = [];
       for (const node of STORY_NODES) {
-        const opacity = await glowOf(svg, node).evaluate((glow) => getComputedStyle(glow).opacity);
+        const opacity = await litOf(svg, node).evaluate((light) => getComputedStyle(light).opacity);
         if (opacity === '1') on.push(node);
       }
       return on;
@@ -169,7 +184,7 @@ test.describe('with the motion option', () => {
         rgb(neutral[mode].accent),
       );
       await expect(svg.locator(PULSE)).toHaveCount(0);
-      await expect(svg.locator(GLOW)).toHaveCount(0);
+      await expect(svg.locator(`${LIT}, ${HEAD}`)).toHaveCount(0);
       await expect(svg.locator(DASHES)).toHaveCount(0);
       // Mermaid's own step dot and highlight are in the SVG, and its style sheet hides them.
       for (const moving of await svg
@@ -206,7 +221,7 @@ test.describe('with the motion option', () => {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(svg.locator(PULSE)).toHaveCount(0);
-    await expect(svg.locator(GLOW)).toHaveCount(0);
+    await expect(svg.locator(`${LIT}, ${HEAD}`)).toHaveCount(0);
 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expectMotion(svg, 'light');
@@ -216,7 +231,7 @@ test.describe('with the motion option', () => {
     const errors = collectErrors(page);
     await page.goto('/flowchart/');
     await expectDiagramsRendered(page);
-    await expect(diagram(page).locator(`${PULSE}, ${GLOW}`)).toHaveCount(0);
+    await expect(diagram(page).locator(`${PULSE}, ${LIT}, ${HEAD}`)).toHaveCount(0);
     await expect(diagram(page).locator('animate, animateMotion')).toHaveCount(0);
     expect(errors).toEqual([]);
   });

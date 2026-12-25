@@ -515,9 +515,10 @@ flowchart LR
   it, half a lap apart. A `slow` edge's pulses take two and a half times as long.
 - **Edges with `step: n`.** Mermaid plays the steps in order: a dot travels each step's edges
   while a highlight shows them. With `motion`, the dot and the highlight take the palette's
-  `accent`, and each node lights as the story reaches it: an edge's source for the whole of its
-  step, its target for the second half. The loop is Mermaid's own, so `flowchart.stepDuration` in
-  `mermaidConfig` still sets its pace.
+  `accent`, the highlight is a solid line with its arrowhead in the same colour, and each node
+  lights as the story reaches it: an edge's source for the whole of its step, its target for the
+  second half. A lit node gets a solid outline over a light tint, inside a wider ring, with hard
+  edges and no blur. The loop is Mermaid's own, so `flowchart.stepDuration` still sets its pace.
 - **A node with the class `fail`** (`:::fail` after the node) lights in the palette's
   `criticalBorder` in place of the accent.
 
@@ -526,12 +527,12 @@ mode changes, and the enlarged copy in the lightbox has the same motion. Only fl
 an edge change: every other diagram is drawn exactly as without the option.
 
 For a reader whose system asks for reduced motion (`prefers-reduced-motion: reduce`), the kit adds
-no pulses and no lit nodes and takes the marching dashes away, so the diagram is a still picture;
-Mermaid hides its own step dot and highlight for them too. Feed images are stills the same way,
-and turning the option on gives a diagram's feed image a new file name.
+no pulses, no lit nodes and no coloured arrowheads, and takes the marching dashes away, so the
+diagram is a still picture; Mermaid hides its own step dot and highlight for them too. Feed images
+are stills the same way, and turning the option on gives a diagram's feed image a new file name.
 
 It adds no syntax and no controls. An edge coloured with `linkStyle` keeps that colour on its step
-dot and highlight, and a theme colour that is not hex (set through `mermaidConfig.themeVariables`)
+dot, highlight and arrowhead, and a theme colour that is not hex (set through `mermaidConfig.themeVariables`)
 is not used for the motion.
 
 ## Expressive Code

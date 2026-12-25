@@ -6,12 +6,15 @@
 // - `e1@{ animate: true }` (or `animation: fast | slow`) draws marching dashes. Here the edge
 //   keeps its own line and two small pulses travel it, half a lap apart.
 // - `e1@{ step: 1 }` plays edges in order: a dot travels each step's edge while a highlight shows
-//   it. Here the dot and the highlight take the palette's accent, and each node lights as the
-//   story reaches it: an edge's source for the whole of its step, its target for the second half.
-//   A node with the class `fail` lights in the palette's critical colour.
+//   it. Here the dot and the highlight take the palette's accent, the highlight is a solid line
+//   with its arrowhead in the same colour, and each node lights as the story reaches it: an
+//   edge's source for the whole of its step, its target for the second half. A node with the
+//   class `fail` lights in the palette's critical colour.
 //
-// A reader who asked for reduced motion gets a still: no pulses, no lit nodes, and no marching
-// dashes. Mermaid's own style sheet already hides the step dot and highlight for them.
+// Everything drawn here has hard edges: solid strokes and flat tints, and no blur or shadow.
+//
+// A reader who asked for reduced motion gets a still: no pulses, no lit nodes or arrowheads, and
+// no marching dashes. Mermaid's own style sheet already hides the step dot and highlight for them.
 //
 // Mermaid checks what a hook wrote against its allow-list and fails the diagram on anything else,
 // so every value written here is a number, a list of numbers, a keyword, a `#hex` colour, or a
@@ -24,7 +27,10 @@ type Attrs = NonNullable<Parameters<SvgTree['append']>[2]>;
 type AttrName = Parameters<SvgTree['getAttr']>[1];
 
 export const PULSE_CLASS = 'mermaid-motion-pulse';
-export const GLOW_CLASS = 'mermaid-motion-glow';
+/** The light on a node or subgraph of a step story: a group holding a ring and a tinted outline. */
+export const LIT_CLASS = 'mermaid-motion-lit';
+/** The arrowhead of a step edge, in the colour of its highlight, shown with it. */
+export const HEAD_CLASS = 'mermaid-motion-head';
 
 export interface MotionOptions {
   /** Whether the reader asked for reduced motion. Read each time a diagram is drawn. */
@@ -41,7 +47,10 @@ const PULSE_SECONDS = { min: 1.4, max: 4 };
 const FAST_DASH_SECONDS = 20;
 /** Mermaid's dash pattern for a dotted edge (`-.->`), which its marching dashes replaced. */
 const DOTTED_DASH = '2';
-const GLOW_WIDTH = 2;
+/** Mermaid draws the step highlight 4px wide at 60%: a soft band. Here it is a solid line. */
+const HIGHLIGHT_WIDTH = 2.5;
+/** A lit node: a solid outline over a flat tint, inside a wider, fainter ring. No blur. */
+const LIT = { outline: 2, tint: 0.14, ring: 7, ringOpacity: 0.28 };
 /** What draws a node's or a subgraph's outline, and the attributes that place it. */
 const OUTLINE_TAGS = new Set(['rect', 'polygon', 'path', 'circle', 'ellipse']);
 const GEOMETRY: AttrName[] = [
@@ -145,7 +154,7 @@ export type Span = readonly [number, number];
  * The `values` and `keyTimes` of a discrete opacity `<animate>` that shows its element during
  * `spans` and hides it otherwise.
  */
-export function glowTimeline(spans: readonly Span[]): { values: number[]; keyTimes: number[] } {
+export function litTimeline(spans: readonly Span[]): { values: number[]; keyTimes: number[] } {
   const cuts = [...new Set([0, ...spans.flat()])].filter((cut) => cut < 1).sort((a, b) => a - b);
   const values: number[] = [];
   const keyTimes: number[] = [];
@@ -236,16 +245,101 @@ function drawPulses(tree: SvgTree, accent: string | undefined, still: boolean): 
   }
 }
 
-/** Mermaid's step dot and highlight in the accent, where they have the theme's own line colour. */
-function colourSteps(tree: SvgTree, accent: string | undefined): void {
-  if (!accent) return;
-  for (const [name, paint] of [
-    ['edge-step-dot', 'fill'],
-    ['edge-step-highlight', 'stroke'],
-  ] as const) {
-    for (const node of tree.find({ class: name })) {
-      // An edge the author coloured (`linkStyle`) keeps its colour.
-      if (tree.getAttr(node, paint)?.startsWith('var(')) tree.setAttr(node, paint, accent as never);
+/** The `values`, `keyTimes` and `dur` of an element's opacity `<animate>`, to give to another. */
+function timingOf(tree: SvgTree, node: SvgNode) {
+  const animate = tree
+    .children(node)
+    .find(
+      (child) =>
+        tree.tag(child) === 'animate' && tree.getAttr(child, 'attributeName') === 'opacity',
+    );
+  if (animate === undefined) return undefined;
+  const dur = Number(tree.getAttr(animate, 'dur'));
+  const values = numbers(tree.getAttr(animate, 'values'));
+  const keyTimes = numbers(tree.getAttr(animate, 'keyTimes'));
+  const sound =
+    dur > 0 &&
+    values.length > 0 &&
+    values.length === keyTimes.length &&
+    [...values, ...keyTimes].every((value) => value >= 0 && value <= 1);
+  return sound ? { values, keyTimes, dur } : undefined;
+}
+
+/** Shows `node` on a loop: a discrete opacity `<animate>`. The node starts hidden. */
+function blink(
+  tree: SvgTree,
+  node: SvgNode,
+  timing: { values: readonly number[]; keyTimes: readonly number[]; dur: number },
+): void {
+  tree.append(
+    node,
+    'animate',
+    attrs({
+      attributeName: 'opacity',
+      values: timing.values,
+      keyTimes: timing.keyTimes,
+      calcMode: 'discrete',
+      dur: timing.dur,
+      repeatCount: 'indefinite',
+    }),
+  );
+}
+
+/**
+ * Mermaid's step dot and highlight in the accent, the highlight as a solid line, and, unless
+ * `still`, the edge's arrowhead in the highlight's colour while the highlight shows.
+ */
+function drawSteps(tree: SvgTree, accent: string | undefined, still: boolean): void {
+  const { child, positive } = reader(tree);
+  // An edge the author coloured (`linkStyle`) keeps its colour.
+  const themed = (node: SvgNode, paint: 'fill' | 'stroke') =>
+    accent !== undefined && tree.getAttr(node, paint)?.startsWith('var(');
+  for (const dot of tree.find({ class: 'edge-step-dot' })) {
+    if (themed(dot, 'fill')) tree.setAttr(dot, 'fill', accent as never);
+  }
+  for (const highlight of tree.find({ class: 'edge-step-highlight' })) {
+    if (themed(highlight, 'stroke')) tree.setAttr(highlight, 'stroke', accent as never);
+    const group = tree.parent(highlight);
+    if (group === undefined) continue;
+    // At least as wide as the edge's own line, which a thick edge (`==>`) draws at 3.5px.
+    const line = child(
+      group,
+      (node) => tree.tag(node) === 'path' && tree.getAttr(node, 'class') === undefined,
+    );
+    const width = Math.max(HIGHLIGHT_WIDTH, positive(line, 'stroke-width') ?? 0);
+    tree.setAttr(highlight, 'stroke-width', width as never);
+    tree.setAttr(highlight, 'stroke-opacity', undefined as never);
+    if (still) continue;
+
+    const colour = tree.getAttr(highlight, 'stroke');
+    const timing = timingOf(tree, highlight);
+    // Without a timeline the highlight is always on (a story of one step), and so is the head.
+    const hidden = tree.getAttr(highlight, 'opacity') === '0';
+    if (colour === undefined || (hidden && timing === undefined)) continue;
+    const markers = tree.children(group).filter((node) => tree.getAttr(node, 'class') === 'marker');
+    for (const marker of markers) {
+      const tag = tree.tag(marker);
+      if (tag !== 'path' && tag !== 'circle') continue;
+      // An arrow or a circle is filled; a cross (`--x`) is two strokes.
+      const paints = (name: 'fill' | 'stroke') => {
+        const value = tree.getAttr(marker, name);
+        return value !== undefined && value !== 'none';
+      };
+      const head = tree.append(
+        group,
+        tag,
+        attrs({
+          ...Object.fromEntries(GEOMETRY.map((name) => [name, tree.getAttr(marker, name)])),
+          class: HEAD_CLASS,
+          'aria-hidden': 'true',
+          fill: paints('fill') ? colour : 'none',
+          stroke: paints('stroke') ? colour : 'none',
+          'stroke-width': tree.getAttr(marker, 'stroke-width'),
+          opacity: timing ? 0 : undefined,
+          'pointer-events': 'none',
+        }),
+      );
+      if (timing) blink(tree, head, timing);
     }
   }
 }
@@ -278,8 +372,8 @@ function stepSpans(tree: SvgTree): Map<string, Span[]> {
   return byEdge;
 }
 
-/** The lit outlines on the nodes the step edges join, in step with Mermaid's own loop. */
-function drawGlows(
+/** The lights on the nodes the step edges join, in step with Mermaid's own loop. */
+function drawLights(
   tree: SvgTree,
   ends: ReadonlyMap<string, readonly [string, string]>,
   colours: { accent: string | undefined; critical: string | undefined },
@@ -321,40 +415,51 @@ function drawGlows(
     const tag = tree.tag(outline)!;
     const failed = classes(group).includes('fail');
     const colour = (failed ? colours.critical : undefined) ?? colours.accent;
+    // Without a colour of the palette's, the outline's own, and no tint.
     const stroke = colour ?? tree.getAttr(outline, 'stroke');
     if (stroke === undefined) continue;
-    const { values, keyTimes } = glowTimeline(spans);
+    const { values, keyTimes } = litTimeline(spans);
     if (!values.includes(1)) continue;
     const always = values.length === 1;
-    const glow = tree.append(
+    const lightGroup = tree.append(
       group,
-      tag,
+      'g',
       attrs({
-        ...Object.fromEntries(GEOMETRY.map((name) => [name, tree.getAttr(outline, name)])),
-        class: GLOW_CLASS,
+        class: LIT_CLASS,
         'aria-hidden': 'true',
-        fill: 'none',
-        stroke,
-        'stroke-width': GLOW_WIDTH,
-        'stroke-linejoin': 'round',
         opacity: always ? undefined : 0,
         'pointer-events': 'none',
-        filter: colour ? `drop-shadow(0 0 3px ${colour})` : undefined,
       }),
     );
-    if (always) continue;
+    const geometry = Object.fromEntries(
+      GEOMETRY.map((name) => [name, tree.getAttr(outline, name)]),
+    );
+    // The ring: a wide stroke, half of it outside the node, at a flat opacity.
     tree.append(
-      glow,
-      'animate',
+      lightGroup,
+      tag,
       attrs({
-        attributeName: 'opacity',
-        values,
-        keyTimes,
-        calcMode: 'discrete',
-        dur,
-        repeatCount: 'indefinite',
+        ...geometry,
+        fill: 'none',
+        stroke,
+        'stroke-width': LIT.ring,
+        'stroke-opacity': LIT.ringOpacity,
+        'stroke-linejoin': 'round',
       }),
     );
+    // The outline, solid, over a tint of the node.
+    tree.append(
+      lightGroup,
+      tag,
+      attrs({
+        ...geometry,
+        fill: colour ?? 'none',
+        'fill-opacity': colour ? LIT.tint : undefined,
+        stroke,
+        'stroke-width': LIT.outline,
+      }),
+    );
+    if (!always) blink(tree, lightGroup, { values, keyTimes, dur });
   }
 }
 
@@ -397,11 +502,11 @@ export function motionHooks(options: MotionOptions): ExtensionPlugin {
         unknown
       >;
       const accent = hex(vars.nodeBorder) ?? hex(vars.primaryBorderColor);
-      colourSteps(tree, accent);
+      drawSteps(tree, accent, still);
       drawPulses(tree, accent, still);
       const ends = ctx.state[ENDS];
       if (!still && ends instanceof Map) {
-        drawGlows(tree, ends as Map<string, readonly [string, string]>, {
+        drawLights(tree, ends as Map<string, readonly [string, string]>, {
           accent,
           critical: hex(vars.critBorderColor),
         });

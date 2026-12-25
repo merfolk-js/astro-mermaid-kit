@@ -3,9 +3,10 @@
 import { createMermaid } from 'mermaid';
 import { describe, expect, it } from 'vitest';
 import {
-  GLOW_CLASS,
-  glowTimeline,
   hasMotion,
+  HEAD_CLASS,
+  LIT_CLASS,
+  litTimeline,
   motionExtension,
   motionHooks,
   parseRoute,
@@ -56,11 +57,16 @@ const parse = (svg: string) =>
 const all = (root: Element, selector: string) => [...root.querySelectorAll(selector)];
 const edge = (root: Element, id: string) => root.querySelector(`g.edge[data-id="${id}"]`)!;
 const node = (root: Element, id: string) => root.querySelector(`g.node[data-id="${id}"]`)!;
-const glow = (root: Element, id: string) => node(root, id).querySelector(`.${GLOW_CLASS}`);
+/** The light on a node: a group that holds a ring, then the outline over a tint. */
+const lit = (root: Element, id: string) => node(root, id).querySelector(`.${LIT_CLASS}`);
+const shapes = (light: Element) => [...light.children].filter((el) => el.tagName !== 'animate');
+const ring = (root: Element, id: string) => shapes(lit(root, id)!)[0]!;
+const outlineOf = (root: Element, id: string) => shapes(lit(root, id)!)[1]!;
+const heads = (root: Element, id: string) => all(edge(root, id), `.${HEAD_CLASS}`);
 const numbers = (list: string | null) => (list ?? '').split(';').map(Number);
-/** The glow's opacity timeline as `[keyTime, value]` pairs, the times rounded to thousandths. */
+/** An element's opacity timeline as `[keyTime, value]` pairs, the times rounded to thousandths. */
 const timeline = (shape: Element | null) => {
-  const animate = shape!.querySelector('animate')!;
+  const animate = shape!.querySelector(':scope > animate')!;
   const values = numbers(animate.getAttribute('values'));
   return numbers(animate.getAttribute('keyTimes')).map((time, i) => [
     Math.round(time * 1000) / 1000,
@@ -111,16 +117,16 @@ describe('parseRoute', () => {
   });
 });
 
-describe('glowTimeline', () => {
+describe('litTimeline', () => {
   it('turns lit spans into the values and keyTimes of a discrete animation', () => {
-    expect(glowTimeline([[0, 0.25]])).toEqual({ values: [1, 0], keyTimes: [0, 0.25] });
-    expect(glowTimeline([[0.5, 0.75]])).toEqual({ values: [0, 1, 0], keyTimes: [0, 0.5, 0.75] });
-    expect(glowTimeline([[0.5, 1]])).toEqual({ values: [0, 1], keyTimes: [0, 0.5] });
+    expect(litTimeline([[0, 0.25]])).toEqual({ values: [1, 0], keyTimes: [0, 0.25] });
+    expect(litTimeline([[0.5, 0.75]])).toEqual({ values: [0, 1, 0], keyTimes: [0, 0.5, 0.75] });
+    expect(litTimeline([[0.5, 1]])).toEqual({ values: [0, 1], keyTimes: [0, 0.5] });
   });
 
   it('joins spans that touch or overlap', () => {
     expect(
-      glowTimeline([
+      litTimeline([
         [0.125, 0.25],
         [0.25, 0.5],
         [0.25, 0.5],
@@ -129,8 +135,8 @@ describe('glowTimeline', () => {
   });
 
   it('is one value for a shape that is always or never lit', () => {
-    expect(glowTimeline([[0, 1]])).toEqual({ values: [1], keyTimes: [0] });
-    expect(glowTimeline([])).toEqual({ values: [0], keyTimes: [0] });
+    expect(litTimeline([[0, 1]])).toEqual({ values: [1], keyTimes: [0] });
+    expect(litTimeline([])).toEqual({ values: [0], keyTimes: [0] });
   });
 });
 
@@ -207,41 +213,96 @@ describe('edges with step', () => {
     for (const path of highlights) expect(path.getAttribute('stroke')).toBe(LIGHT.nodeBorder);
   });
 
+  it('draws the highlight as a solid line, as wide as a thick edge needs', async () => {
+    const stock = parse(await draw(STORY, { stock: true }));
+    expect(stock.querySelector('.edge-step-highlight')!.getAttribute('stroke-opacity')).toBe('0.6');
+    const root = parse(
+      await draw('flowchart LR\n  A e1@--> B\n  B e2@==> C\n  e1@{ step: 1 }\n  e2@{ step: 2 }\n'),
+    );
+    const highlight = (id: string) => edge(root, id).querySelector('.edge-step-highlight')!;
+    expect(highlight('e1').hasAttribute('stroke-opacity')).toBe(false);
+    expect(highlight('e1').getAttribute('stroke-width')).toBe('2.5');
+    expect(highlight('e2').getAttribute('stroke-width')).toBe('3.5');
+  });
+
+  it("shows each step edge's arrowhead in the highlight's colour, with the highlight", async () => {
+    const root = parse(await draw(STORY));
+    for (const id of ['e1', 'e2', 'e3', 'e4']) {
+      const [head, ...rest] = heads(root, id);
+      const marker = edge(root, id).querySelector('.marker')!;
+      const highlight = edge(root, id).querySelector('.edge-step-highlight')!;
+      expect(rest).toHaveLength(0);
+      expect(head!.tagName).toBe('path');
+      expect(head!.getAttribute('d')).toBe(marker.getAttribute('d'));
+      expect(head!.getAttribute('fill')).toBe(LIGHT.nodeBorder);
+      expect(head!.getAttribute('opacity')).toBe('0');
+      expect(head!.getAttribute('aria-hidden')).toBe('true');
+      expect(timeline(head!)).toEqual(timeline(highlight));
+      // The edge's own head is left as Mermaid drew it.
+      expect(marker.getAttribute('fill')).toMatch(/^var\(/);
+    }
+    // An `animate` edge has no step, so no coloured head.
+    expect(heads(root, 'e5')).toHaveLength(0);
+  });
+
+  it('colours a circle, a cross and both heads of a two-way edge, and adds none to an open edge', async () => {
+    const root = parse(
+      await draw(
+        'flowchart LR\n  A e1@--o B\n  B e2@--x C\n  C e3@<--> D\n  D e4@--- E\n' +
+          '  e1@{ step: 1 }\n  e2@{ step: 2 }\n  e3@{ step: 3 }\n  e4@{ step: 4 }\n',
+      ),
+    );
+    const [circle] = heads(root, 'e1');
+    expect(circle!.tagName).toBe('circle');
+    expect(circle!.getAttribute('fill')).toBe(LIGHT.nodeBorder);
+    expect(circle!.getAttribute('r')).toBe(
+      edge(root, 'e1').querySelector('.marker')!.getAttribute('r'),
+    );
+    // A cross is two strokes, not a filled shape.
+    const [cross] = heads(root, 'e2');
+    expect(cross!.getAttribute('fill')).toBe('none');
+    expect(cross!.getAttribute('stroke')).toBe(LIGHT.nodeBorder);
+    expect(cross!.getAttribute('stroke-width')).toBe('2');
+    expect(heads(root, 'e3')).toHaveLength(2);
+    expect(heads(root, 'e4')).toHaveLength(0);
+  });
+
   it("lights each node as the story reaches it, on Mermaid's own loop", async () => {
     const root = parse(await draw(STORY));
     const loop = root.querySelector('.edge-step-dot animateMotion')!.getAttribute('dur');
     // Three steps: a source is lit for its step's third, a target for the second half of it.
-    expect(timeline(glow(root, 'client'))).toEqual([
+    expect(timeline(lit(root, 'client'))).toEqual([
       [0, 1],
       [0.333, 0],
     ]);
-    expect(timeline(glow(root, 'gateway'))).toEqual([
+    expect(timeline(lit(root, 'gateway'))).toEqual([
       [0, 0],
       [0.167, 1],
       [0.667, 0],
     ]);
-    expect(timeline(glow(root, 'api'))).toEqual([
+    expect(timeline(lit(root, 'api'))).toEqual([
       [0, 0],
       [0.5, 1],
     ]);
-    expect(timeline(glow(root, 'db'))).toEqual([
+    expect(timeline(lit(root, 'db'))).toEqual([
       [0, 0],
       [0.833, 1],
     ]);
-    for (const shape of all(root, `.${GLOW_CLASS}`)) {
-      const animate = shape.querySelector('animate')!;
+    for (const shape of all(root, `.${LIT_CLASS}`)) {
+      const animate = shape.querySelector(':scope > animate')!;
       expect(animate.getAttribute('attributeName')).toBe('opacity');
       expect(animate.getAttribute('calcMode')).toBe('discrete');
       expect(animate.getAttribute('dur')).toBe(loop);
       expect(animate.getAttribute('repeatCount')).toBe('indefinite');
       // Dark until its time comes, and where SMIL does not run.
+      expect(shape.tagName).toBe('g');
       expect(shape.getAttribute('opacity')).toBe('0');
-      expect(shape.getAttribute('fill')).toBe('none');
       expect(shape.getAttribute('aria-hidden')).toBe('true');
+      expect(shape.getAttribute('pointer-events')).toBe('none');
     }
     // Nodes that only `animate` edges join are not part of the story.
-    expect(glow(root, 'queue')).toBeNull();
-    expect(glow(root, 'worker')).toBeNull();
+    expect(lit(root, 'queue')).toBeNull();
+    expect(lit(root, 'worker')).toBeNull();
   });
 
   it("draws the light as a copy of the node's own outline, whatever its shape", async () => {
@@ -252,25 +313,50 @@ describe('edges with step', () => {
       ['db', 'path', ['d']],
     ] as const) {
       const outline = node(root, id).firstElementChild!;
-      const light = glow(root, id)!;
       expect(outline.tagName).toBe(tag);
-      expect(light.tagName).toBe(tag);
-      for (const name of geometry) {
-        expect(light.getAttribute(name), `${id} ${name}`).toBe(outline.getAttribute(name));
+      expect(shapes(lit(root, id)!)).toHaveLength(2);
+      for (const light of [ring(root, id), outlineOf(root, id)]) {
+        expect(light.tagName).toBe(tag);
+        for (const name of geometry) {
+          expect(light.getAttribute(name), `${id} ${name}`).toBe(outline.getAttribute(name));
+        }
       }
     }
   });
 
+  it('draws the light with hard edges: a solid outline over a tint, inside a fainter ring', async () => {
+    const root = parse(await draw(STORY));
+    for (const id of ['client', 'gateway', 'api', 'db', 'down']) {
+      const outer = ring(root, id);
+      const inner = outlineOf(root, id);
+      const colour = inner.getAttribute('stroke');
+      expect(outer.getAttribute('fill')).toBe('none');
+      expect(outer.getAttribute('stroke')).toBe(colour);
+      expect(Number(outer.getAttribute('stroke-width'))).toBeGreaterThan(
+        Number(inner.getAttribute('stroke-width')),
+      );
+      expect(Number(outer.getAttribute('stroke-opacity'))).toBeLessThan(0.5);
+      expect(inner.getAttribute('stroke-width')).toBe('2');
+      expect(inner.hasAttribute('stroke-opacity')).toBe(false);
+      expect(inner.getAttribute('fill')).toBe(colour);
+      expect(Number(inner.getAttribute('fill-opacity'))).toBeLessThan(0.25);
+    }
+    // Nothing the extension draws is blurred or shadowed.
+    expect(root.querySelector('[filter]')).toBeNull();
+    expect(root.querySelector('filter')).toBeNull();
+  });
+
   it("lights a node with the class fail in the palette's critical colour, the others in the accent", async () => {
     const root = parse(await draw(STORY));
-    expect(glow(root, 'down')!.getAttribute('stroke')).toBe(LIGHT.critBorderColor);
-    expect(timeline(glow(root, 'down'))).toEqual([
+    expect(outlineOf(root, 'down').getAttribute('stroke')).toBe(LIGHT.critBorderColor);
+    expect(ring(root, 'down').getAttribute('stroke')).toBe(LIGHT.critBorderColor);
+    expect(timeline(lit(root, 'down'))).toEqual([
       [0, 0],
       [0.5, 1],
       [0.667, 0],
     ]);
     for (const id of ['client', 'gateway', 'api', 'db']) {
-      expect(glow(root, id)!.getAttribute('stroke')).toBe(LIGHT.nodeBorder);
+      expect(outlineOf(root, id).getAttribute('stroke')).toBe(LIGHT.nodeBorder);
     }
   });
 
@@ -281,17 +367,23 @@ describe('edges with step', () => {
       ),
     );
     const cluster = root.querySelector('g.cluster[data-id="group"]')!;
-    const light = cluster.querySelector(`.${GLOW_CLASS}`)!;
-    expect(light.tagName).toBe('rect');
-    expect(light.getAttribute('width')).toBe(cluster.firstElementChild!.getAttribute('width'));
+    const [outer, inner] = shapes(cluster.querySelector(`.${LIT_CLASS}`)!);
+    for (const light of [outer!, inner!]) {
+      expect(light.tagName).toBe('rect');
+      expect(light.getAttribute('width')).toBe(cluster.firstElementChild!.getAttribute('width'));
+    }
   });
 
   it('keeps the source of a story with one step lit all the time', async () => {
     const root = parse(await draw('flowchart LR\n  A e1@--> B\n  e1@{ step: 1 }\n'));
-    const source = glow(root, 'A')!;
+    const source = lit(root, 'A')!;
     expect(source.querySelector('animate')).toBeNull();
     expect(source.hasAttribute('opacity')).toBe(false);
-    expect(timeline(glow(root, 'B'))).toEqual([
+    // The edge's highlight is always on, and so is its coloured head.
+    const [head] = heads(root, 'e1');
+    expect(head!.querySelector('animate')).toBeNull();
+    expect(head!.hasAttribute('opacity')).toBe(false);
+    expect(timeline(lit(root, 'B'))).toEqual([
       [0, 0],
       [0.5, 1],
     ]);
@@ -306,8 +398,10 @@ describe('colours', () => {
     expect(root.querySelector('.edge-step-highlight')!.getAttribute('stroke')).toBe(
       DARK.nodeBorder,
     );
-    expect(glow(root, 'client')!.getAttribute('stroke')).toBe(DARK.nodeBorder);
-    expect(glow(root, 'down')!.getAttribute('stroke')).toBe(DARK.critBorderColor);
+    expect(outlineOf(root, 'client').getAttribute('stroke')).toBe(DARK.nodeBorder);
+    expect(outlineOf(root, 'client').getAttribute('fill')).toBe(DARK.nodeBorder);
+    expect(outlineOf(root, 'down').getAttribute('stroke')).toBe(DARK.critBorderColor);
+    expect(heads(root, 'e1')[0]!.getAttribute('fill')).toBe(DARK.nodeBorder);
   });
 
   it('still draws when a theme colour is not a plain hex colour', async () => {
@@ -318,7 +412,10 @@ describe('colours', () => {
       }),
     );
     expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(4);
-    expect(all(root, `.${GLOW_CLASS}`)).toHaveLength(5);
+    expect(all(root, `.${LIT_CLASS}`)).toHaveLength(5);
+    expect(all(root, `.${HEAD_CLASS}`)).toHaveLength(4);
+    // Without a palette colour a light has no tint, and takes the colours the diagram has.
+    expect(outlineOf(root, 'client').getAttribute('fill')).toBe('none');
     expect(root.querySelector('.edge-step-dot')!.getAttribute('fill')).toMatch(/^var\(/);
   });
 });
@@ -327,7 +424,8 @@ describe('reduced motion', () => {
   it('adds nothing that moves or blinks, and stops the marching dashes', async () => {
     const root = parse(await draw(STORY, { reduced: true }));
     expect(all(root, `.${PULSE_CLASS}`)).toHaveLength(0);
-    expect(all(root, `.${GLOW_CLASS}`)).toHaveLength(0);
+    expect(all(root, `.${LIT_CLASS}`)).toHaveLength(0);
+    expect(all(root, `.${HEAD_CLASS}`)).toHaveLength(0);
     expect(root.querySelector('animate[attributeName="stroke-dashoffset"]')).toBeNull();
     // What is left that moves is Mermaid's own step dot and highlight, which its own style
     // sheet hides for this reader.
@@ -385,5 +483,8 @@ describe('what it leaves alone', () => {
     expect(fill(root, 'e1')).toBe(fill(stock, 'e1'));
     expect(fill(stock, 'e1')).not.toMatch(/^var\(/);
     expect(fill(root, 'e2')).toBe(LIGHT.nodeBorder);
+    // The coloured head follows the highlight, so it is the author's colour too.
+    expect(heads(root, 'e1')[0]!.getAttribute('fill')).toBe(fill(stock, 'e1'));
+    expect(heads(root, 'e2')[0]!.getAttribute('fill')).toBe(LIGHT.nodeBorder);
   });
 });
