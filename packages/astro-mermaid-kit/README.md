@@ -981,7 +981,7 @@ labels and math extensions.
 
 The kit is part of [merfolk-js](https://github.com/merfolk-js), created and maintained by
 [Jason Worden](https://github.com/jasonworden). Contributions are welcome: to work on it, see
-[CONTRIBUTING.md](https://github.com/merfolk-js/astro-mermaid-kit/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/merfolk-js/mermaid-kit/blob/main/CONTRIBUTING.md).
 
 If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
 
