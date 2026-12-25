@@ -5,15 +5,20 @@ release may change options or markup.
 
 ## Unreleased
 
+## 0.7.0
+
 ### Added
 
-- The `motion` option, off by default. With `motion: true`, a flowchart edge with Mermaid's
-  `animate` keeps its own line and two small pulses travel it, in place of marching dashes. On edges
-  with `step`, Mermaid's travelling dot and highlight take the palette's accent, the highlight is a
-  solid line with its arrowhead in the same colour, and each node lights as the story reaches it,
-  with a solid outline and no blur; a node with the class `fail` lights in the palette's critical
-  colour. A reader who asked for reduced motion gets a still diagram, and so does a feed image.
-  Diagrams without such edges are drawn as before.
+- The `motion` option. **It is opt-in and off by default:** a site that does not set `motion: true`
+  is drawn as before, and its pages load no code for it. With `motion: true`, a flowchart edge with
+  Mermaid's `animate` keeps its own line and two small pulses travel it, in place of marching
+  dashes. On edges with `step`, Mermaid's travelling dot and highlight take the palette's accent,
+  the highlight is a solid line with its arrowhead in the same colour, and each node lights as the
+  story reaches it, with a solid outline and no blur; a node with the class `fail` lights in the
+  palette's critical colour. A reader who asked for reduced motion gets a still diagram, and so does
+  a feed image. Diagrams without such edges are drawn as before. On a site that turns it on, a page
+  with a diagram loads one more script of about 3 kB gzipped, and a page without one loads nothing
+  more; "What it costs" in the README has the details.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the docs site's theme
   switch. The npm package contains neither icon.
 

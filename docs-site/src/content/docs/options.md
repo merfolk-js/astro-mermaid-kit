@@ -350,6 +350,10 @@ a dark rocket that vanishes on a dark page.
 
 Type: `boolean`. Default: `false`.
 
+Opt-in: with the default, every diagram is drawn as before and no page loads any code for motion.
+With `true`, a page that has a diagram loads one more script of about 3 kB gzipped; see
+[What it costs](../motion/#what-it-costs).
+
 `true` changes how flowchart edges with Mermaid's `animate` and `step` are drawn: pulses travel an
 `animate` edge in place of marching dashes, and on `step` edges the travelling dot takes the
 palette's accent and each node lights as the story reaches it. A reader who asked for reduced
