@@ -101,6 +101,18 @@ export const PLAIN_SITES = [
  */
 export const VITEPRESS = { name: 'vitepress', dir: 'fixtures/vitepress' } as const;
 
+/**
+ * The Eleventy blog, built with `@merfolk-js/eleventy-mermaid-kit`. It has posts of its own and,
+ * like `VITEPRESS`, its own test file and Playwright project. `pnpm build:fixtures` builds it again
+ * with `inject: false` into `dist-inject-off/`, where the layout has the `mermaidKitAssets`
+ * shortcode instead.
+ */
+export const ELEVENTY = {
+  name: 'eleventy',
+  dir: 'fixtures/eleventy',
+  injectOffDir: 'dist-inject-off',
+} as const;
+
 const CONTENT = 'fixtures/shared/content';
 
 /** Every page built from the shared content, by route: `flowchart`, `nested`, `plain`, ... */
