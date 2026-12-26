@@ -81,7 +81,7 @@ describe('registering the Markdown plugin', () => {
     const processor = { name: 'satteri', options: { mdastPlugins: [other] } };
     await setup({}, { processor });
     expect(processor.options.mdastPlugins).toHaveLength(2);
-    expect(satteriDefinition(processor.options.mdastPlugins[0]).name).toBe('astro-mermaid-kit');
+    expect(satteriDefinition(processor.options.mdastPlugins[0]).name).toBe('mermaid-kit');
     expect(processor.options.mdastPlugins[1]).toBe(other);
   });
 
@@ -265,7 +265,7 @@ describe('injecting the runtime and the stylesheet', () => {
     expect(call).toBeDefined();
     const script = String(call![1]);
     expect(script).toContain("import '@merfolk-js/astro-mermaid-kit/styles.css';");
-    const palette = join(cacheRoot, 'astro-mermaid-kit', 'palette.css');
+    const palette = join(cacheRoot, 'mermaid-kit', 'palette.css');
     expect(script).toContain(`import ${JSON.stringify(palette)};`);
   });
 });

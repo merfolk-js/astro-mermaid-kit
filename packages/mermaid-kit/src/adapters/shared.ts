@@ -75,7 +75,7 @@ export function adapterOptions(
   if ('captionWording' in options) {
     if (!isResolvedWording(options.captionWording) || typeof captions !== 'boolean') {
       throw new Error(
-        `astro-mermaid-kit: ${pluginName} takes caption wording as the captions option; ` +
+        `mermaid-kit: ${pluginName} takes caption wording as the captions option; ` +
           'captionWording is internal',
       );
     }
@@ -87,7 +87,7 @@ export function adapterOptions(
   o.langs = resolveLangs(rest.langs);
   o.fences = resolveFences(rest.fences);
   if (o.validate !== false && o.isValid === undefined) {
-    throw new Error(`astro-mermaid-kit: ${pluginName} needs isValid when validate is on`);
+    throw new Error(`mermaid-kit: ${pluginName} needs isValid when validate is on`);
   }
   return o;
 }
@@ -185,12 +185,12 @@ export function describeFence(info: InvalidFenceInfo): string {
 
 /** The thrown error for an invalid fence with `onInvalid: 'error'`. */
 export function invalidFenceError(info: InvalidFenceInfo): Error {
-  return new Error(`astro-mermaid-kit: invalid mermaid diagram in ${describeFence(info)}`);
+  return new Error(`mermaid-kit: invalid mermaid diagram in ${describeFence(info)}`);
 }
 
 /** The default `onInvalid`: a console warning. */
 export function warnInvalid(info: InvalidFenceInfo): void {
   console.warn(
-    `[astro-mermaid-kit] invalid mermaid diagram in ${describeFence(info)}; left as a code block`,
+    `[mermaid-kit] invalid mermaid diagram in ${describeFence(info)}; left as a code block`,
   );
 }

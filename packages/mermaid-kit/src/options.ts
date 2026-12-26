@@ -135,7 +135,7 @@ function checkDarkSelector(selector: string): void {
     .trim();
   if (structure === '' || /[\s>+~,]/.test(structure)) {
     throw new Error(
-      `astro-mermaid-kit: darkSelector "${selector}" must match the root element itself, ` +
+      `mermaid-kit: darkSelector "${selector}" must match the root element itself, ` +
         `like "html.dark" or "html[data-theme='dark']", with no descendant or list parts`,
     );
   }
@@ -156,14 +156,14 @@ function resolveInject(option: unknown): ResolvedOptions['inject'] {
     return { styles: on, palette: on, runtime: on };
   }
   if (typeof option !== 'object' || option === null || Array.isArray(option)) {
-    throw new Error('astro-mermaid-kit: inject must be a boolean or an object');
+    throw new Error('mermaid-kit: inject must be a boolean or an object');
   }
   const values = option as Record<string, unknown>;
   const key = (name: 'styles' | 'palette' | 'runtime'): boolean => {
     const value = values[name];
     if (value === undefined) return true;
     if (typeof value !== 'boolean') {
-      throw new Error(`astro-mermaid-kit: inject.${name} must be a boolean`);
+      throw new Error(`mermaid-kit: inject.${name} must be a boolean`);
     }
     return value;
   };
@@ -174,7 +174,7 @@ function resolveOnUnavailable(option: unknown): FeedOnUnavailable {
   if (option === undefined) return 'source';
   if (option !== 'source' && option !== 'error') {
     throw new Error(
-      `astro-mermaid-kit: feed.onUnavailable must be 'source' or 'error' (got ${JSON.stringify(option)})`,
+      `mermaid-kit: feed.onUnavailable must be 'source' or 'error' (got ${JSON.stringify(option)})`,
     );
   }
   return option;
@@ -182,7 +182,7 @@ function resolveOnUnavailable(option: unknown): FeedOnUnavailable {
 
 function resolveMotion(option: MermaidKitOptions['motion']): boolean {
   if (option !== undefined && typeof option !== 'boolean') {
-    throw new Error(`astro-mermaid-kit: motion must be a boolean (got ${JSON.stringify(option)})`);
+    throw new Error(`mermaid-kit: motion must be a boolean (got ${JSON.stringify(option)})`);
   }
   return option ?? false;
 }

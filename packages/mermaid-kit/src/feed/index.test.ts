@@ -33,7 +33,7 @@ function init(user: MermaidKitOptions = {}, base = '/docs/', command = 'build') 
 }
 
 const manifestLines = () => {
-  const file = join(cacheRoot, 'astro-mermaid-kit', 'feed-manifest.jsonl');
+  const file = join(cacheRoot, 'mermaid-kit', 'feed-manifest.jsonl');
   try {
     return readFileSync(file, 'utf8')
       .split('\n')
@@ -245,7 +245,7 @@ describe('feedHtml', () => {
     expect(first).toBe(`${sourcePre}${PLAIN_CAPTION}`);
     expect(second).toBe(`${sourcePre}${PLAIN_CAPTION}`);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0]?.[0])).toMatch(/^\n\[astro-mermaid-kit\] /);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/^\n\[mermaid-kit\] /);
     expect(String(warn.mock.calls[0]?.[0])).toContain('playwright install chromium');
     expect(manifestLines()).toEqual([]);
   });
@@ -253,7 +253,7 @@ describe('feedHtml', () => {
 
 describe("feed.onUnavailable: 'error'", () => {
   const MESSAGE =
-    "astro-mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
+    "mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
     "'error'. Install it: pnpm exec playwright install chromium";
 
   beforeEach(() => {
@@ -393,7 +393,7 @@ describe('feedImagePath', () => {
   it('throws with feed: false, as no feed image is ever drawn', () => {
     init({ feed: false });
     expect(() => feedImagePath(SOURCE)).toThrow(
-      'astro-mermaid-kit: feedImagePath needs feed images on (feed is false)',
+      'mermaid-kit: feedImagePath needs feed images on (feed is false)',
     );
   });
 
@@ -415,11 +415,11 @@ describe('the post url', () => {
     ['a missing url', undefined],
   ])('rejects %s with a message naming it', async (_name, url) => {
     await expect(feedHtml(figureHtml(), { url } as never)).rejects.toThrow(
-      `astro-mermaid-kit: feed helpers need an absolute "url" for the post (got "${url}")`,
+      `mermaid-kit: feed helpers need an absolute "url" for the post (got "${url}")`,
     );
     const figure = fromHtml(figureHtml(), { fragment: true }).children[0] as Element;
     await expect(feedFigure(figure, { url } as never)).rejects.toThrow(
-      'astro-mermaid-kit: feed helpers need an absolute "url"',
+      'mermaid-kit: feed helpers need an absolute "url"',
     );
   });
 });

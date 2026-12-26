@@ -127,94 +127,94 @@ describe('resolveCaptions', () => {
   });
 
   it.each([
-    ['null', null, 'astro-mermaid-kit: captions must be a boolean or an object'],
-    ['a string', 'yes', 'astro-mermaid-kit: captions must be a boolean or an object'],
-    ['mermaid 1', { mermaid: 1 }, 'astro-mermaid-kit: captions.mermaid must be a boolean'],
+    ['null', null, 'mermaid-kit: captions must be a boolean or an object'],
+    ['a string', 'yes', 'mermaid-kit: captions must be a boolean or an object'],
+    ['mermaid 1', { mermaid: 1 }, 'mermaid-kit: captions.mermaid must be a boolean'],
     [
       'mermaidLink, removed',
       { mermaidLink: false },
-      'astro-mermaid-kit: captions.mermaidLink was removed',
+      'mermaid-kit: captions.mermaidLink was removed',
     ],
-    ['types an array', { types: [] }, 'astro-mermaid-kit: captions.types must be an object'],
+    ['types an array', { types: [] }, 'mermaid-kit: captions.types must be an object'],
     [
       'an entry not an object',
       { types: { kanban: 'x' } },
-      'astro-mermaid-kit: captions.types.kanban must be an object',
+      'mermaid-kit: captions.types.kanban must be an object',
     ],
     [
       'a new type with no label',
       { types: { roadmap: { after: ' chart' } } },
-      'astro-mermaid-kit: captions.types.roadmap.label is required: "roadmap" is not a built-in diagram type, so it is a new one',
+      'mermaid-kit: captions.types.roadmap.label is required: "roadmap" is not a built-in diagram type, so it is a new one',
     ],
     [
       'an empty label',
       { types: { kanban: { label: '' } } },
-      'astro-mermaid-kit: captions.types.kanban.label must be a non-empty string',
+      'mermaid-kit: captions.types.kanban.label must be a non-empty string',
     ],
     [
       'before not a string',
       { types: { kanban: { before: 1 } } },
-      'astro-mermaid-kit: captions.types.kanban.before must be a string',
+      'mermaid-kit: captions.types.kanban.before must be a string',
     ],
     [
       'a bad article',
       { types: { kanban: { article: 'The' } } },
-      "astro-mermaid-kit: captions.types.kanban.article must be 'A' or 'An'",
+      "mermaid-kit: captions.types.kanban.article must be 'A' or 'An'",
     ],
     [
       'a relative docUrl',
       { types: { kanban: { docUrl: '/docs/kanban' } } },
-      'astro-mermaid-kit: captions.types.kanban.docUrl must be an absolute http(s) URL',
+      'mermaid-kit: captions.types.kanban.docUrl must be an absolute http(s) URL',
     ],
     [
       'a javascript: docUrl',
       { types: { kanban: { docUrl: 'javascript:alert(1)' } } },
-      'astro-mermaid-kit: captions.types.kanban.docUrl must be an absolute http(s) URL',
+      'mermaid-kit: captions.types.kanban.docUrl must be an absolute http(s) URL',
     ],
     [
       'an empty key',
       { types: { '': { label: 'x' } } },
-      'astro-mermaid-kit: captions.types key "" cannot be a diagram keyword',
+      'mermaid-kit: captions.types key "" cannot be a diagram keyword',
     ],
     [
       'a key with a space',
       { types: { 'my chart': { label: 'x' } } },
-      'astro-mermaid-kit: captions.types key "my chart" cannot be a diagram keyword',
+      'mermaid-kit: captions.types key "my chart" cannot be a diagram keyword',
     ],
     [
       'a key with a colon',
       { types: { 'a:b': { label: 'x' } } },
-      'astro-mermaid-kit: captions.types key "a:b" cannot be a diagram keyword',
+      'mermaid-kit: captions.types key "a:b" cannot be a diagram keyword',
     ],
     [
       'a key that starts with -',
       { types: { '-beta': { label: 'x' } } },
-      'astro-mermaid-kit: captions.types key "-beta" has nothing before its first "-"',
+      'mermaid-kit: captions.types key "-beta" has nothing before its first "-"',
     ],
     [
       'an unknown field',
       { types: { kanban: { lable: 'x' } } },
-      'astro-mermaid-kit: captions.types.kanban.lable is not an option',
+      'mermaid-kit: captions.types.kanban.lable is not an option',
     ],
     [
       'an internal field',
       { types: { kanban: { spokenArticle: 'An' } } },
-      'astro-mermaid-kit: captions.types.kanban.spokenArticle is not an option',
+      'mermaid-kit: captions.types.kanban.spokenArticle is not an option',
     ],
     [
       'a bad labelArticle',
       { types: { kanban: { labelArticle: 'an' } } },
-      "astro-mermaid-kit: captions.types.kanban.labelArticle must be 'A' or 'An'",
+      "mermaid-kit: captions.types.kanban.labelArticle must be 'A' or 'An'",
     ],
     [
       'two keys for one type',
       { types: { Kanban: { label: 'a' }, kanban: { label: 'b' } } },
-      'astro-mermaid-kit: captions.types has both "Kanban" and "kanban", which name the same type',
+      'mermaid-kit: captions.types has both "Kanban" and "kanban", which name the same type',
     ],
     [
       'a key and its -beta form',
       { types: { xychart: { label: 'a' }, 'xychart-beta': { label: 'b' } } },
-      'astro-mermaid-kit: captions.types has both "xychart" and "xychart-beta", which name the same type',
+      'mermaid-kit: captions.types has both "xychart" and "xychart-beta", which name the same type',
     ],
   ])('throws for %s', (_name, option, message) => {
     expect(() => resolveCaptions(option)).toThrow(message);

@@ -7,7 +7,7 @@ import { KIT_ICON_COLOUR, KITREMOTE_ICON_COLOUR } from '../../fixtures/shared/ic
 test('a diagram draws on the first load in astro dev and Enlarge opens it', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error' && message.text().includes('[astro-mermaid-kit]')) {
+    if (message.type() === 'error' && message.text().includes('[mermaid-kit]')) {
       errors.push(message.text());
     }
   });

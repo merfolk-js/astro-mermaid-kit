@@ -100,7 +100,7 @@ describe('mermaidAssets without the build state', () => {
       expect(mermaidAssets()).toEqual({});
       expect(warn).toHaveBeenCalledTimes(1);
       const message = String(warn.mock.calls[0]![0]);
-      expect(message).toMatch(/^\n\[astro-mermaid-kit\] <MermaidAssets>/);
+      expect(message).toMatch(/^\n\[mermaid-kit\] <MermaidAssets>/);
       expect(message).toContain('prerendered');
     } finally {
       warn.mockRestore();

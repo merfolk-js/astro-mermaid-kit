@@ -37,6 +37,6 @@ export async function registerMotion(mermaid: MotionRegistry, enabled = false): 
     await mermaid.registerPlugins([motionExtension({ reducedMotion: prefersReducedMotion })]);
   } catch (error) {
     // Every diagram still draws, with Mermaid's own motion.
-    console.error('[astro-mermaid-kit] The motion extension could not be registered.', error);
+    console.error('[mermaid-kit] The motion extension could not be registered.', error);
   }
 }

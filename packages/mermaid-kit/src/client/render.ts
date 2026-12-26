@@ -154,12 +154,12 @@ export function createRenderer(
         const failed = nodes.filter((el) => !el.querySelector('svg')).length;
         if (failed) {
           console.error(
-            `[astro-mermaid-kit] ${failed} of ${nodes.length} diagrams failed to render and show their source instead.`,
+            `[mermaid-kit] ${failed} of ${nodes.length} diagrams failed to render and show their source instead.`,
           );
         }
       } catch (error) {
         // A failed load or render leaves the source in place; the next render retries.
-        console.error('[astro-mermaid-kit] Mermaid failed to load or render.', error);
+        console.error('[mermaid-kit] Mermaid failed to load or render.', error);
       }
       // Mermaid empties a diagram before drawing it and leaves it empty when the drawing
       // fails, so put back the source of every diagram that has no drawing.
@@ -178,7 +178,7 @@ export function createRenderer(
         await afterRender?.();
       } catch (error) {
         // The diagrams are drawn; a failed enhancement must not stop later renders.
-        console.error('[astro-mermaid-kit] The lightbox failed to set up.', error);
+        console.error('[mermaid-kit] The lightbox failed to set up.', error);
       }
     }
     rendering = null;

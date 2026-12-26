@@ -25,7 +25,7 @@ export function layoutAttributes(layout: {
     const match = LENGTH.exec(String(width).trim());
     if (!match || Number(match[1]) === 0) {
       throw new Error(
-        `astro-mermaid-kit: width=${JSON.stringify(width)} on a diagram must be a number of ` +
+        `mermaid-kit: width=${JSON.stringify(width)} on a diagram must be a number of ` +
           'pixels or a CSS length, like 400, 30rem or 60%',
       );
     }
@@ -33,7 +33,7 @@ export function layoutAttributes(layout: {
   }
   if (align !== undefined && !ALIGN.includes(align)) {
     throw new Error(
-      `astro-mermaid-kit: align=${JSON.stringify(align)} on a diagram must be left, center or right`,
+      `mermaid-kit: align=${JSON.stringify(align)} on a diagram must be left, center or right`,
     );
   }
   attributes['data-align'] = align ?? 'center';

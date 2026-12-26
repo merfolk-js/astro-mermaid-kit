@@ -41,13 +41,13 @@ export type ResolvedIconPack =
  * The start of the error the browser runtime logs for a pack that fails to load or register. The
  * feed renderer fails the build on it, so a feed image never ships with placeholder icons.
  */
-export const ICON_PACK_ERROR = '[astro-mermaid-kit] Icon pack';
+export const ICON_PACK_ERROR = '[mermaid-kit] Icon pack';
 
 // Iconify's rule for a prefix, which Mermaid applies when it reads `prefix:name` from a diagram.
 const PREFIX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function fail(message: string): never {
-  throw new Error(`astro-mermaid-kit: ${message}`);
+  throw new Error(`mermaid-kit: ${message}`);
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

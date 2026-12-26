@@ -39,7 +39,7 @@ const REQUIRED_WITHOUT_PLAYWRIGHT = {
   MERMAID_KIT_FEED_UNAVAILABLE: 'error',
 };
 const UNAVAILABLE =
-  "astro-mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
+  "mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
   "'error'. Install it: pnpm exec playwright install chromium";
 
 /**
@@ -313,7 +313,7 @@ describe(`feed images on satteri-ec${NEEDS_CHROMIUM}`, () => {
       );
       expect(failure).toBeDefined();
       expect(failure).toMatch(
-        /errors on \/blog\/third-post\/ while drawing feed images:\n\[astro-mermaid-kit\] Icon pack "kitremote" failed to load from \/icons\/missing\.json/,
+        /errors on \/blog\/third-post\/ while drawing feed images:\n\[mermaid-kit\] Icon pack "kitremote" failed to load from \/icons\/missing\.json/,
       );
     },
     120_000,
@@ -347,7 +347,7 @@ describe('feeds without images on satteri-ec', () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('pnpm exec playwright install chromium');
     // On a line of its own, not on the end of Astro's line for the route being rendered.
-    expect(warnings[0]).toMatch(/^\[astro-mermaid-kit\] /);
+    expect(warnings[0]).toMatch(/^\[mermaid-kit\] /);
     for (const item of feedItems(dist)) {
       expect(item.querySelector('pre > code.language-mermaid')).not.toBeNull();
       expect(item.querySelector('img')).toBeNull();

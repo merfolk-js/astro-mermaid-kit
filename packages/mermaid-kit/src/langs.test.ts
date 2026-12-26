@@ -13,10 +13,10 @@ describe('resolveLangs', () => {
   });
 
   it.each([[[]], ['mermaid'], [null], [{ 0: 'mermaid' }]])('rejects %j as the list', (option) => {
-    expect(() => resolveLangs(option)).toThrow(/astro-mermaid-kit: langs must be an array/);
+    expect(() => resolveLangs(option)).toThrow(/mermaid-kit: langs must be an array/);
   });
 
   it.each([[''], ['two words'], ['tab\tbed'], [1], [null]])('rejects %j as a name', (lang) => {
-    expect(() => resolveLangs(['mermaid', lang])).toThrow(/astro-mermaid-kit: langs holds/);
+    expect(() => resolveLangs(['mermaid', lang])).toThrow(/mermaid-kit: langs holds/);
   });
 });

@@ -33,7 +33,7 @@ describe('registerMotion', () => {
     await registerMotion(mermaid, true);
     expect(registerPlugins).toHaveBeenCalledTimes(1);
     expect(registerPlugins.mock.calls[0]![0]).toEqual([
-      expect.objectContaining({ id: 'astro-mermaid-kit-motion' }),
+      expect.objectContaining({ id: 'mermaid-kit-motion' }),
     ]);
 
     const other = fakeMermaid();
@@ -52,7 +52,7 @@ describe('registerMotion', () => {
     expect(extension!.needs(animated, svg('sequence'))).toBe(false);
     await expect(extension!.load()).resolves.toMatchObject({
       kind: 'extension',
-      id: 'astro-mermaid-kit-motion',
+      id: 'mermaid-kit-motion',
     });
   });
 
@@ -75,7 +75,7 @@ describe('registerMotion', () => {
     registerPlugins.mockRejectedValueOnce(refused);
     await expect(registerMotion(mermaid, true)).resolves.toBeUndefined();
     expect(error).toHaveBeenCalledWith(
-      '[astro-mermaid-kit] The motion extension could not be registered.',
+      '[mermaid-kit] The motion extension could not be registered.',
       refused,
     );
   });

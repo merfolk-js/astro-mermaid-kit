@@ -67,7 +67,7 @@ it('rejects bad palettes', () => {
 it("has no pair for 'mermaid', which is Mermaid's own themes and not a preset", () => {
   expect(Object.keys(PRESETS)).toEqual(['neutral', 'rose-teal']);
   expect(() => resolvePalette('mermaid' as never)).toThrow(
-    /^astro-mermaid-kit: palette 'mermaid' means Mermaid's own themes/,
+    /^mermaid-kit: palette 'mermaid' means Mermaid's own themes/,
   );
   expect(() => resolvePalette({ preset: 'mermaid' as never })).toThrow(
     /preset "mermaid" is not a preset: write palette: 'mermaid'/,
@@ -96,7 +96,7 @@ it("types 'mermaid' as a palette option", () => {
 });
 
 it('prefixes errors with the package name', () => {
-  expect(() => resolvePalette({ dark: { line: 'red' } })).toThrow(/^astro-mermaid-kit: palette/);
+  expect(() => resolvePalette({ dark: { line: 'red' } })).toThrow(/^mermaid-kit: palette/);
 });
 
 it('exports themeVariables, the theme variables the kit gives Mermaid', () => {

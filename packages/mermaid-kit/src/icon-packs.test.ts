@@ -113,7 +113,7 @@ describe('icon packs in the client config', () => {
 
   it('throws from resolveOptions, at config time', () => {
     expect(() => resolveOptions({ iconPacks: [{ name: 'Bad', url: '/a.json' }] }, plain)).toThrow(
-      /^astro-mermaid-kit: iconPacks\[0\]\.name/,
+      /^mermaid-kit: iconPacks\[0\]\.name/,
     );
   });
 });

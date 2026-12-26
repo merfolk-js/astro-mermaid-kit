@@ -59,7 +59,7 @@ the order of `integrations` does not matter. Fences in `.mdx` files are covered 
 A page without a diagram does not download Mermaid or the lightbox.
 
 If a diagram fails to draw in the browser, its source stays visible and the console logs an error
-starting with `[astro-mermaid-kit]`. The other diagrams on the page still draw.
+starting with `[mermaid-kit]`. The other diagrams on the page still draw.
 
 ## Expressive Code and Starlight
 

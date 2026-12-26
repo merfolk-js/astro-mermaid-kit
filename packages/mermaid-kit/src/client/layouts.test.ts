@@ -32,6 +32,6 @@ describe('registerLayouts', () => {
       },
     } as unknown as LayoutRegistry;
     await expect(registerLayouts(mermaid)).resolves.toBeUndefined();
-    expect(String(error.mock.calls[0]![0])).toMatch(/^\[astro-mermaid-kit\] The ELK layouts could/);
+    expect(String(error.mock.calls[0]![0])).toMatch(/^\[mermaid-kit\] The ELK layouts could/);
   });
 });

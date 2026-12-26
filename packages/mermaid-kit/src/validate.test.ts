@@ -22,7 +22,7 @@ describe('createValidator', () => {
     });
     const { createValidator } = await import('./validate.js');
     await expect(createValidator()).rejects.toThrow(
-      'astro-mermaid-kit: validate needs @mermaid-lint/core. Install it: pnpm add -D @mermaid-lint/core',
+      'mermaid-kit: validate needs @mermaid-lint/core. Install it: pnpm add -D @mermaid-lint/core',
     );
     vi.doUnmock('@mermaid-lint/core');
   });

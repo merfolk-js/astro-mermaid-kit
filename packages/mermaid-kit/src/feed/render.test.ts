@@ -382,20 +382,18 @@ describe('renderFeedImages', () => {
       () => new Error('resolved'),
       (e: unknown) => e,
     )) as Error;
-    expect(error.message).toMatch(/^astro-mermaid-kit: Timeout 15000ms exceeded/);
+    expect(error.message).toMatch(/^mermaid-kit: Timeout 15000ms exceeded/);
     expect(error.message).toMatch(/Errors on \/blog\/a\/ while drawing:\nmermaid is not defined/);
   });
 
   it('fails when an icon pack fails to load, so no image shows placeholder icons', async () => {
     const { chromium } = fakeChromium([A], {
-      console: [
-        ['error', '[astro-mermaid-kit] Icon pack "logos" failed to load from /logos.json.'],
-      ],
+      console: [['error', '[mermaid-kit] Icon pack "logos" failed to load from /logos.json.']],
     });
     vi.mocked(findChromium).mockResolvedValue(chromium);
     record('https://x.test/blog/a/', A);
     await expect(run()).rejects.toThrow(
-      /errors on \/blog\/a\/ while drawing feed images:\n\[astro-mermaid-kit\] Icon pack "logos"/,
+      /errors on \/blog\/a\/ while drawing feed images:\n\[mermaid-kit\] Icon pack "logos"/,
     );
   });
 
@@ -403,7 +401,7 @@ describe('renderFeedImages', () => {
     const { chromium } = fakeChromium([A], {
       console: [
         ['error', 'something unrelated'],
-        ['warning', '[astro-mermaid-kit] Icon pack "x" is a warning, not an error'],
+        ['warning', '[mermaid-kit] Icon pack "x" is a warning, not an error'],
       ],
     });
     vi.mocked(findChromium).mockResolvedValue(chromium);

@@ -40,7 +40,7 @@ test('the broken diagram fails on its own page only', async ({ page, fixture }) 
 
   // The kit names the failure, and the diagram keeps its source text in place of a drawing.
   await expect
-    .poll(() => errors.filter((error) => error.startsWith('[astro-mermaid-kit]')))
+    .poll(() => errors.filter((error) => error.startsWith('[mermaid-kit]')))
     .toHaveLength(1);
   const diagram = page.locator('pre.mermaid');
   await expect(diagram).toBeVisible();

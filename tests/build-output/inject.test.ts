@@ -22,7 +22,7 @@ function pageCss(outDir: string, doc: Doc): string {
 }
 
 /** Only the kit's browser runtime logs with this prefix. */
-const isKitRuntime = (code: string) => code.includes('[astro-mermaid-kit]');
+const isKitRuntime = (code: string) => code.includes('[mermaid-kit]');
 const KIT_RULE = 'pre.mermaid';
 const PALETTE = '--mermaid-accent';
 

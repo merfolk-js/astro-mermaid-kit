@@ -137,7 +137,7 @@ async function renderPage(
   const response = await page.goto(url);
   if (response && !response.ok()) {
     throw new Error(
-      `astro-mermaid-kit: the feed links ${pathname} to diagram images, but the build output ` +
+      `mermaid-kit: the feed links ${pathname} to diagram images, but the build output ` +
         `answered ${response.status()} for it. Is the feed's url under the site's base?`,
     );
   }
@@ -147,7 +147,7 @@ async function renderPage(
   );
   if (dark) {
     throw new Error(
-      `astro-mermaid-kit: ${pathname} opened in dark mode (it matches "${darkSelector}"), ` +
+      `mermaid-kit: ${pathname} opened in dark mode (it matches "${darkSelector}"), ` +
         'so its feed images would not be light',
     );
   }
@@ -177,7 +177,7 @@ async function renderPage(
     });
     if (fit.overflows || fit.outside) {
       throw new Error(
-        `astro-mermaid-kit: diagram ${i + 1} on ${pathname} doesn't fit its box, so its feed ` +
+        `mermaid-kit: diagram ${i + 1} on ${pathname} doesn't fit its box, so its feed ` +
           'image would be cut off',
       );
     }
@@ -236,14 +236,14 @@ async function renderPage(
   const missing = wanted.filter((entry) => !done.has(entry.path));
   if (missing.length) {
     throw new Error(
-      `astro-mermaid-kit: ${missing.length} diagram(s) the feed links to were not found on ` +
+      `mermaid-kit: ${missing.length} diagram(s) the feed links to were not found on ` +
         `${pathname}: ${missing.map((entry) => entry.path).join(', ')}`,
     );
   }
   return done.size;
 }
 
-const PREFIX = 'astro-mermaid-kit: ';
+const PREFIX = 'mermaid-kit: ';
 
 /**
  * An error thrown while drawing a page, with the kit's prefix and the page's own errors added:
@@ -278,7 +278,7 @@ export async function renderFeedImages(args: {
     const chromium = await findChromium();
     if (!chromium) {
       throw new Error(
-        'astro-mermaid-kit: the feed links to diagram images, but Playwright Chromium was not ' +
+        'mermaid-kit: the feed links to diagram images, but Playwright Chromium was not ' +
           'found to draw them. Run: pnpm exec playwright install chromium',
       );
     }
@@ -324,8 +324,7 @@ export async function renderFeedImages(args: {
         }
         if (errors.length) {
           throw new Error(
-            `astro-mermaid-kit: errors on ${pathname} while drawing feed images:\n` +
-              errors.join('\n'),
+            `mermaid-kit: errors on ${pathname} while drawing feed images:\n` + errors.join('\n'),
           );
         }
       }

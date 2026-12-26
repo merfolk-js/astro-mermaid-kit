@@ -569,7 +569,7 @@ describe('remarkMermaid', () => {
         path,
       );
       expect(warn).toHaveBeenCalledWith(expect.stringContaining(`${path}:3`));
-      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[astro-mermaid-kit\] invalid /));
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[mermaid-kit\] invalid /));
       warn.mockRestore();
     });
 

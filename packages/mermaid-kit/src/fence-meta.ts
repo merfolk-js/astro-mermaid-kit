@@ -44,7 +44,7 @@ export function resolveFences(option: unknown): FenceMode {
   if (option === undefined) return 'all';
   if (option !== 'all' && option !== 'marked') {
     throw new Error(
-      `astro-mermaid-kit: fences must be 'all' or 'marked' (got ${JSON.stringify(option)})`,
+      `mermaid-kit: fences must be 'all' or 'marked' (got ${JSON.stringify(option)})`,
     );
   }
   return option;
@@ -129,7 +129,7 @@ export function planFence(meta: string | null | undefined, fences: FenceMode): F
   }
   if (found.size === 2) {
     throw new Error(
-      'astro-mermaid-kit: a fence has both code and diagram after its language. Keep one: ' +
+      'mermaid-kit: a fence has both code and diagram after its language. Keep one: ' +
         'code leaves the fence a code block, diagram draws it',
     );
   }

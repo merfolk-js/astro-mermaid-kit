@@ -12,13 +12,13 @@ export function resolveLangs(option: unknown): string[] {
   if (option === undefined) return [...DEFAULT_LANGS];
   if (!Array.isArray(option) || option.length === 0) {
     throw new Error(
-      "astro-mermaid-kit: langs must be an array with at least one fence language, like ['mermaid', 'mmd']",
+      "mermaid-kit: langs must be an array with at least one fence language, like ['mermaid', 'mmd']",
     );
   }
   for (const lang of option) {
     if (typeof lang !== 'string' || lang === '' || /\s/.test(lang)) {
       throw new Error(
-        `astro-mermaid-kit: langs holds ${JSON.stringify(lang)}; each fence language must be a ` +
+        `mermaid-kit: langs holds ${JSON.stringify(lang)}; each fence language must be a ` +
           'non-empty string without whitespace',
       );
     }

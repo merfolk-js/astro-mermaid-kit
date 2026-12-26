@@ -7,11 +7,10 @@ import { mermaidGrammar } from '@merfolk-js/astro-mermaid-kit/grammar';
 import { placeKit, shared } from '../shared/fixture-config';
 import { fixtureIconPacks } from '../shared/icon-packs';
 
-// The feed tests build this fixture with these switches.
+// The feed tests build this fixture with these switches. They also set the kit's own
+// MERMAID_KIT_NO_PLAYWRIGHT, to behave as if Playwright were not installed: it is, at the
+// workspace root.
 const env = process.env;
-// Behave as if Playwright were not installed. It is, at the workspace root, so the kit's own
-// switch stands in for a failed import.
-if (env.MERMAID_KIT_NO_PLAYWRIGHT === '1') env.ASTRO_MERMAID_KIT_NO_PLAYWRIGHT = '1';
 
 // Sätteri with Expressive Code. The site registers the kit's grammar with Expressive Code.
 export default defineConfig({

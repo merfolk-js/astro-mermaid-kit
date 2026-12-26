@@ -19,10 +19,7 @@ describe('warnOnce', () => {
     warnOnce('b', 'second');
     // The warnings come while Astro is rendering a page, after it has written the route's
     // name without ending the line.
-    expect(warn.mock.calls).toEqual([
-      ['\n[astro-mermaid-kit] first'],
-      ['\n[astro-mermaid-kit] second'],
-    ]);
+    expect(warn.mock.calls).toEqual([['\n[mermaid-kit] first'], ['\n[mermaid-kit] second']]);
   });
 
   it('warns again after resetWarnings', () => {

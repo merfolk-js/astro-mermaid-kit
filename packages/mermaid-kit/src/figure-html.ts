@@ -43,7 +43,7 @@ function toHast(node: FigureNode): ElementContent {
       // hast has no type for HTML that is ready to write out; `raw` is hast-util-to-html's own.
       return { type: 'raw', value } as unknown as ElementContent;
     default:
-      throw new Error(`astro-mermaid-kit: cannot write a "${node.type}" node as HTML`);
+      throw new Error(`mermaid-kit: cannot write a "${node.type}" node as HTML`);
   }
 }
 
