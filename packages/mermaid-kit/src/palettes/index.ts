@@ -28,7 +28,7 @@ export function definePalette(option: PaletteOption): PaletteOption {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function fail(message: string): never {
-  throw new Error(`astro-mermaid-kit: palette ${message}`);
+  throw new Error(`mermaid-kit: palette ${message}`);
 }
 
 function isPreset(name: unknown): name is PresetName {

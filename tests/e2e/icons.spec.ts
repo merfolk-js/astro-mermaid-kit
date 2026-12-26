@@ -54,8 +54,6 @@ test('a pack that fails to load logs one error and stops no diagram', async ({ p
   await expect(page.locator(inlineIcon).first()).toBeVisible();
   await expect(page.locator(placeholder)).toHaveCount(1);
   await expect
-    .poll(() => errors.filter((error) => error.startsWith('[astro-mermaid-kit]')))
-    .toEqual([
-      expect.stringMatching(/^\[astro-mermaid-kit\] Icon pack "kitremote" failed to load/),
-    ]);
+    .poll(() => errors.filter((error) => error.startsWith('[mermaid-kit]')))
+    .toEqual([expect.stringMatching(/^\[mermaid-kit\] Icon pack "kitremote" failed to load/)]);
 });

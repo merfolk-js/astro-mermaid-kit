@@ -20,6 +20,6 @@ export async function registerLayouts(mermaid: LayoutRegistry): Promise<void> {
     mermaid.registerLayoutLoaders(elkLayouts as LayoutLoaders);
   } catch (error) {
     // Every diagram still draws; one that asks for ELK is laid out by the built-in engine.
-    console.error('[astro-mermaid-kit] The ELK layouts could not be registered.', error);
+    console.error('[mermaid-kit] The ELK layouts could not be registered.', error);
   }
 }

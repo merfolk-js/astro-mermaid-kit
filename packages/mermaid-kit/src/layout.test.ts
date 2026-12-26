@@ -36,13 +36,13 @@ describe('layoutAttributes', () => {
   it.each(['wide', '', '0', '-10', '10 px', '400px;color:red', 'calc(1px)', '1e3', '40pt', NaN])(
     'throws on width %j',
     (width) => {
-      expect(() => layoutAttributes({ width })).toThrow(/astro-mermaid-kit: width=.* on a diagram/);
+      expect(() => layoutAttributes({ width })).toThrow(/mermaid-kit: width=.* on a diagram/);
     },
   );
 
   it.each(['centre', 'Left', 'justify', ''])('throws on align %j', (align) => {
     expect(() => layoutAttributes({ align })).toThrow(
-      /astro-mermaid-kit: align=.* must be left, center or right/,
+      /mermaid-kit: align=.* must be left, center or right/,
     );
   });
 });

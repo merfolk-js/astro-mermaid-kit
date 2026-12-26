@@ -64,7 +64,7 @@ export function satteriMermaid(
   return ({ fileURL, source }: PluginFactoryContext): MdastPluginDefinition => {
     if (validate === false || isValid === undefined) {
       return {
-        name: 'astro-mermaid-kit',
+        name: 'mermaid-kit',
         code(node, ctx) {
           const plan = planToDraw(node, ctx);
           if (plan) replace(node, plan.meta, ctx);
@@ -73,7 +73,7 @@ export function satteriMermaid(
     }
     const file = fileURL ? fileURLToPath(fileURL) : undefined;
     return {
-      name: 'astro-mermaid-kit',
+      name: 'mermaid-kit',
       options: { position: true },
       async code(node, ctx) {
         const plan = planToDraw(node, ctx);

@@ -84,7 +84,7 @@ describe('registerIconPacks', () => {
       expect(fetch).toHaveBeenCalledTimes(1);
       expect(error).toHaveBeenCalledTimes(1);
       expect(String(error.mock.calls[0]![0])).toBe(
-        '[astro-mermaid-kit] Icon pack "remote" failed to load from /icons/remote.json.',
+        '[mermaid-kit] Icon pack "remote" failed to load from /icons/remote.json.',
       );
     },
   );
@@ -100,6 +100,6 @@ describe('registerIconPacks', () => {
     await expect(
       registerIconPacks(mermaid, [{ name: 'kit', icons: ICONS }]),
     ).resolves.toBeUndefined();
-    expect(String(error.mock.calls[0]![0])).toMatch(/^\[astro-mermaid-kit\] Icon packs could not/);
+    expect(String(error.mock.calls[0]![0])).toMatch(/^\[mermaid-kit\] Icon packs could not/);
   });
 });

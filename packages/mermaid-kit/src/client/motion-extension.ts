@@ -538,7 +538,7 @@ const ENDS = 'ends';
 export function motionHooks(options: MotionOptions): ExtensionPlugin {
   return {
     kind: 'extension',
-    id: 'astro-mermaid-kit-motion',
+    id: 'mermaid-kit-motion',
     postLayout(laidOut, ctx) {
       if (ctx.diagram === FLOWCHART) ctx.state[ENDS] = edgeEnds(laidOut.layout);
       return laidOut;

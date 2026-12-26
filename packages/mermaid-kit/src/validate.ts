@@ -8,7 +8,7 @@ export async function createValidator(): Promise<(source: string) => Promise<boo
     core = await import('@mermaid-lint/core');
   } catch (cause) {
     throw new Error(
-      'astro-mermaid-kit: validate needs @mermaid-lint/core. Install it: pnpm add -D @mermaid-lint/core',
+      'mermaid-kit: validate needs @mermaid-lint/core. Install it: pnpm add -D @mermaid-lint/core',
       { cause },
     );
   }

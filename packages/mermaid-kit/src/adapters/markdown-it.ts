@@ -58,7 +58,7 @@ export function markdownItMermaid(
   const { sourceView = 'highlight', attributes, ...shared } = options;
   if ('validate' in shared && shared.validate !== undefined) {
     throw new Error(
-      'astro-mermaid-kit: markdownItMermaid does not support validate: markdown-it rendering is ' +
+      'mermaid-kit: markdownItMermaid does not support validate: markdown-it rendering is ' +
         'synchronous, and checking a diagram is not',
     );
   }

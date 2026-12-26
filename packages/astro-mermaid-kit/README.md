@@ -216,7 +216,7 @@ flowchart LR
   modes.
 
 A diagram that fails to draw in the browser keeps its source visible, and the console logs an error
-starting with `[astro-mermaid-kit]`. The other diagrams on the page still draw.
+starting with `[mermaid-kit]`. The other diagrams on the page still draw.
 
 ## Caption wording
 
@@ -265,7 +265,7 @@ mermaidKit({
   "Enlarge <label>", with no article. `docUrl`, an absolute http(s) URL, defaults to the kit's
   link for a built-in type and to Mermaid's syntax reference for a new one.
 - Any other field, and any malformed value, fails when the config loads, with an
-  `astro-mermaid-kit: captions…` error.
+  `mermaid-kit: captions…` error.
 - The wording is per diagram type, for the whole site. A caption for one diagram is written on
   its fence: see [Captions written per diagram](#captions-written-per-diagram).
 
@@ -564,7 +564,7 @@ every set and icon name.
 
 ### When an icon does not draw
 
-A pack that fails to load logs one error starting with `[astro-mermaid-kit] Icon pack`, and its
+A pack that fails to load logs one error starting with `[mermaid-kit] Icon pack`, and its
 icons draw as Mermaid's blue "?" placeholder. Other icons and diagrams still draw. While drawing
 feed images, the same error fails the build, so a feed never shows placeholders. An icon name that
 is not in its pack also draws as the placeholder, without a kit error, so check names against the

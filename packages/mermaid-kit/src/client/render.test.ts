@@ -205,7 +205,7 @@ describe('createRenderer', () => {
     mermaidApi.run.mockRejectedValueOnce(failure);
     await createRenderer(config).render('light');
     expect(error).toHaveBeenCalledTimes(1);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('[astro-mermaid-kit]'), failure);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('[mermaid-kit]'), failure);
   });
 
   it('logs when afterRender fails, and goes on rendering', async () => {
@@ -429,7 +429,7 @@ describe('motion', () => {
     await renderer.render('dark');
     expect(order).toEqual(['extension', 'initialize', 'initialize']);
     expect(mermaidApi.registerPlugins).toHaveBeenCalledWith([
-      expect.objectContaining({ id: 'astro-mermaid-kit-motion' }),
+      expect.objectContaining({ id: 'mermaid-kit-motion' }),
     ]);
   });
 });

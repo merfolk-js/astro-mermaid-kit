@@ -97,7 +97,7 @@ export function isResolvedWording(value: unknown): value is CaptionWording {
 }
 
 function fail(message: string): never {
-  throw new Error(`astro-mermaid-kit: captions${message}`);
+  throw new Error(`mermaid-kit: captions${message}`);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>

@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 
 /** Set to `1` to behave as if Playwright were not installed. The fixtures use it. */
-export const NO_PLAYWRIGHT_ENV = 'ASTRO_MERMAID_KIT_NO_PLAYWRIGHT';
+export const NO_PLAYWRIGHT_ENV = 'MERMAID_KIT_NO_PLAYWRIGHT';
 
 // The parts of Playwright's API the kit uses, written out here so the published types do not
 // name a package the site may not have.

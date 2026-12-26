@@ -41,7 +41,7 @@ const init = () => initState(pathToFileURL(`${cacheRoot}/`), options, { base: '/
 describe('state directory', () => {
   it('creates the directory, sets the env var and round-trips the options', () => {
     const dir = init();
-    expect(dir).toBe(join(cacheRoot, 'astro-mermaid-kit'));
+    expect(dir).toBe(join(cacheRoot, 'mermaid-kit'));
     expect(process.env[STATE_ENV]).toBe(dir);
     expect(readState()).toEqual({ options, base: '/blog/' });
   });
@@ -68,7 +68,7 @@ describe('state directory', () => {
 
   it('throws a message naming both causes when the state is not found', () => {
     const message =
-      "astro-mermaid-kit: the kit's build-time state was not found. Either mermaidKit() is " +
+      "mermaid-kit: the kit's build-time state was not found. Either mermaidKit() is " +
       'missing from integrations in astro.config, or this page is rendered on demand: ' +
       '<MermaidDiagram> and the feed helpers need prerendered pages, and <MermaidAssets> ' +
       'emits nothing without them.';

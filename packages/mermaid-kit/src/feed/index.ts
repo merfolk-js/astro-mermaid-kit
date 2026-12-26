@@ -27,7 +27,7 @@ const WARNING =
   'To render images, run: pnpm exec playwright install chromium';
 
 const UNAVAILABLE =
-  "astro-mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
+  "mermaid-kit: feed images need Playwright's Chromium, and feed.onUnavailable is " +
   "'error'. Install it: pnpm exec playwright install chromium";
 
 /** What one `feedHtml` or `feedFigure` call needs to swap its figures. */
@@ -52,7 +52,7 @@ interface Context {
 async function createContext(options: FeedOptions): Promise<Context> {
   if (typeof options.url !== 'string' || !URL.canParse(options.url)) {
     throw new Error(
-      `astro-mermaid-kit: feed helpers need an absolute "url" for the post (got "${String(options.url)}")`,
+      `mermaid-kit: feed helpers need an absolute "url" for the post (got "${String(options.url)}")`,
     );
   }
   const state = readState();
@@ -159,7 +159,7 @@ export async function feedHtml(html: string, options: FeedOptions): Promise<stri
 export function feedImagePath(source: string, options: { format?: 'png' | 'svg' } = {}): string {
   const { options: resolved, base } = readState();
   if (!resolved.feed) {
-    throw new Error('astro-mermaid-kit: feedImagePath needs feed images on (feed is false)');
+    throw new Error('mermaid-kit: feedImagePath needs feed images on (feed is false)');
   }
   const format = options.format ?? resolved.feed.format;
   return normaliseBase(base) + diagramImagePath(source, resolved, format);

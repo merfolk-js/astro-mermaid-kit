@@ -11,7 +11,7 @@ const given = new Set<string>();
 export function warnOnce(key: string, message: string): void {
   if (given.has(key)) return;
   given.add(key);
-  console.warn(`\n[astro-mermaid-kit] ${message}`);
+  console.warn(`\n[mermaid-kit] ${message}`);
 }
 
 /** For tests: lets every warning be given again. */

@@ -13,7 +13,7 @@ const buildEnv = Object.fromEntries(
     ([key]) =>
       !['BASE_URL', 'MODE', 'DEV', 'PROD', 'SSR', 'NODE_ENV', 'TEST'].includes(key) &&
       // Not the state of a build this process ran earlier: the kit-less build must find none.
-      key !== 'ASTRO_MERMAID_KIT_STATE_DIR' &&
+      key !== 'MERMAID_KIT_STATE_DIR' &&
       !key.startsWith('VITEST'),
   ),
 );

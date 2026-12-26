@@ -52,6 +52,15 @@ release may change options or markup.
   quoted: `mermaid caption=Source code`, which was drawn with the caption "Source", is now left as
   a code block. Write `caption="Source code"`. A word inside quotes, braces, square brackets or a
   `/pattern/` is not read, and nor is one with more on it, such as `code=1`.
+- The kit's errors and console messages now start with `mermaid-kit:` and `[mermaid-kit]`, where
+  they started with `astro-mermaid-kit:` and `[astro-mermaid-kit]`: the VitePress and Eleventy
+  packages give the same messages. The Astro integration's own Expressive Code error keeps its
+  name. The
+  Sätteri plugin is named `mermaid-kit`, the motion extension `mermaid-kit-motion`, and the build
+  state is in `<cacheDir>/mermaid-kit/`. Change anything that matches on the old text, such as a
+  test that looks for `[astro-mermaid-kit]` in the browser console.
+- The environment variable that makes the feed code behave as if Playwright were not installed is
+  now `MERMAID_KIT_NO_PLAYWRIGHT` (was `ASTRO_MERMAID_KIT_NO_PLAYWRIGHT`).
 - The repository is now [merfolk-js/mermaid-kit](https://github.com/merfolk-js/mermaid-kit). GitHub
   redirects the old address. The packages' names on npm are unchanged.
 

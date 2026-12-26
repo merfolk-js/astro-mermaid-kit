@@ -145,11 +145,11 @@ jobs:
       # --only-shell: the specs run headless, so Chromium's headless shell is enough. The install
       # is mostly downloads and apt, the builds mostly CPU, so the browsers install in the
       # background while the package and fixtures build. No spec here checks feed images, so the
-      # fixture build skips them (ASTRO_MERMAID_KIT_NO_PLAYWRIGHT) rather than draw them only if
+      # fixture build skips them (MERMAID_KIT_NO_PLAYWRIGHT) rather than draw them only if
       # Chromium happens to be installed by then.
       - name: Build, and install browsers
         env:
-          ASTRO_MERMAID_KIT_NO_PLAYWRIGHT: '1'
+          MERMAID_KIT_NO_PLAYWRIGHT: '1'
         run: |
           pnpm exec playwright install --with-deps --only-shell chromium firefox webkit \
             > "$RUNNER_TEMP/browsers.log" 2>&1 &

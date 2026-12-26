@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import type { ResolvedOptions } from './options.js';
 import { paletteCss } from './palettes/css.js';
 
-export const STATE_ENV = 'ASTRO_MERMAID_KIT_STATE_DIR';
+export const STATE_ENV = 'MERMAID_KIT_STATE_DIR';
 
 const CONFIG_FILE = 'config.json';
 const PALETTE_FILE = 'palette.css';
@@ -47,11 +47,11 @@ export interface FeedImageEntry {
 }
 
 /**
- * Creates `<cacheDir>/astro-mermaid-kit/`, writes `config.json` and `palette.css` into it
+ * Creates `<cacheDir>/mermaid-kit/`, writes `config.json` and `palette.css` into it
  * and points `process.env[STATE_ENV]` at it. Returns the directory.
  */
 export function initState(cacheDir: URL, resolved: ResolvedOptions, site: SiteState): string {
-  const dir = join(fileURLToPath(cacheDir), 'astro-mermaid-kit');
+  const dir = join(fileURLToPath(cacheDir), 'mermaid-kit');
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, CONFIG_FILE),
@@ -75,7 +75,7 @@ function stateDir(): string {
     // Set only in the build (or dev) process that ran the integration. A page rendered on
     // demand runs in the server, where it is not set.
     throw new Error(
-      "astro-mermaid-kit: the kit's build-time state was not found. Either mermaidKit() is " +
+      "mermaid-kit: the kit's build-time state was not found. Either mermaidKit() is " +
         'missing from integrations in astro.config, or this page is rendered on demand: ' +
         '<MermaidDiagram> and the feed helpers need prerendered pages, and <MermaidAssets> ' +
         'emits nothing without them.',

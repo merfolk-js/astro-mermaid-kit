@@ -200,18 +200,16 @@ describe(`an output folder kept between Eleventy builds${NEEDS_CHROMIUM}`, () =>
 
 describe('an Eleventy config in CommonJS', () => {
   it('gets the plugin from require()', async () => {
-    const { outDir, code, output } = await build(
-      'commonjs',
-      { ASTRO_MERMAID_KIT_NO_PLAYWRIGHT: '1' },
-      ['--config=commonjs.config.cjs'],
-    );
+    const { outDir, code, output } = await build('commonjs', { MERMAID_KIT_NO_PLAYWRIGHT: '1' }, [
+      '--config=commonjs.config.cjs',
+    ]);
     expect(code, output).toBe(0);
     expect(assetUrls(parse(page(ELEVENTY, 'posts/login', outDir)))).toEqual(ASSETS);
   }, 60_000);
 });
 
 describe('the Eleventy feed without Playwright', () => {
-  const NO_PLAYWRIGHT = { ASTRO_MERMAID_KIT_NO_PLAYWRIGHT: '1' };
+  const NO_PLAYWRIGHT = { MERMAID_KIT_NO_PLAYWRIGHT: '1' };
   const MISSING = 'pnpm exec playwright install chromium';
   let fallback: Awaited<ReturnType<typeof build>>;
   let required: Awaited<ReturnType<typeof build>>;

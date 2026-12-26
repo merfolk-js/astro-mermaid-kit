@@ -142,7 +142,7 @@ describe('resolveOptions', () => {
     'throws for feed.onUnavailable: %j',
     (onUnavailable) => {
       expect(() => resolveOptions({ feed: { onUnavailable } } as never, plain)).toThrow(
-        `astro-mermaid-kit: feed.onUnavailable must be 'source' or 'error' (got ${JSON.stringify(onUnavailable)})`,
+        `mermaid-kit: feed.onUnavailable must be 'source' or 'error' (got ${JSON.stringify(onUnavailable)})`,
       );
     },
   );
@@ -361,7 +361,7 @@ describe('motion', () => {
 
   it.each([null, 'true', 1, {}])('throws for %j', (motion) => {
     expect(() => resolveOptions({ motion } as never, plain)).toThrow(
-      `astro-mermaid-kit: motion must be a boolean (got ${JSON.stringify(motion)})`,
+      `mermaid-kit: motion must be a boolean (got ${JSON.stringify(motion)})`,
     );
   });
 
@@ -383,7 +383,7 @@ describe('motion', () => {
 describe('inject that is neither a boolean nor an object', () => {
   it.each([null, 'false', 0, ['styles']])('throws for %j', (inject) => {
     expect(() => resolveOptions({ inject } as never, plain)).toThrow(
-      'astro-mermaid-kit: inject must be a boolean or an object',
+      'mermaid-kit: inject must be a boolean or an object',
     );
   });
 });
@@ -395,7 +395,7 @@ describe('inject sub-keys that are not booleans', () => {
     ['runtime', 0],
   ])('throws for inject.%s: %j', (key, value) => {
     expect(() => resolveOptions({ inject: { [key]: value } } as never, plain)).toThrow(
-      `astro-mermaid-kit: inject.${key} must be a boolean`,
+      `mermaid-kit: inject.${key} must be a boolean`,
     );
   });
 
@@ -419,7 +419,7 @@ describe('captions', () => {
 
   it('throws on a bad wording at config time', () => {
     expect(() => resolveOptions({ captions: { types: { x: {} } } } as never, plain)).toThrow(
-      'astro-mermaid-kit: captions.types.x.label',
+      'mermaid-kit: captions.types.x.label',
     );
   });
 });
@@ -462,7 +462,7 @@ describe('resolveMermaidConfig', () => {
 
   it('throws on a bad palette, as the integration does', () => {
     expect(() => resolveMermaidConfig({ palette: { light: { node: 'red' } } }, 'light')).toThrow(
-      'astro-mermaid-kit: palette light.node',
+      'mermaid-kit: palette light.node',
     );
   });
 });

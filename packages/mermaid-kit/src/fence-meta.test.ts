@@ -60,9 +60,7 @@ describe('resolveFences', () => {
   });
 
   it.each([true, 'none', 'Marked', ['marked'], null])('throws on %j', (option) => {
-    expect(() => resolveFences(option)).toThrow(
-      /^astro-mermaid-kit: fences must be 'all' or 'marked'/,
-    );
+    expect(() => resolveFences(option)).toThrow(/^mermaid-kit: fences must be 'all' or 'marked'/);
   });
 });
 
@@ -187,7 +185,7 @@ describe('planFence', () => {
     (meta) => {
       for (const fences of ['all', 'marked'] as const) {
         expect(() => planFence(meta, fences)).toThrow(
-          /^astro-mermaid-kit: a fence has both code and diagram after its language/,
+          /^mermaid-kit: a fence has both code and diagram after its language/,
         );
       }
     },
